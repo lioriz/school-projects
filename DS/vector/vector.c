@@ -18,7 +18,7 @@ struct Vector
 Vector* VectorCreate(size_t _initialSize, size_t _extensionBblockSize)
 {
 	Vector* vector_t=malloc(sizeof(Vector));
-	if(!vector_t)
+	if(!vector_t || !_initialSize || !_extensionBblockSize)
 	{
 		return NULL;
 	}
@@ -81,7 +81,7 @@ ADTErr  VectorAdd(Vector *_vector,  int  _item)
 ADTErr  VectorDelete(Vector *_vector,  int* _item)
 {
 	int* arr_tmp;
-	if(!_vector)
+	if(!_vector || !_item)
 	{
 		return ERR_NOT_INITIALIZED;
 	}
@@ -90,6 +90,7 @@ ADTErr  VectorDelete(Vector *_vector,  int* _item)
 		return ERR_UNDERFLOW;
 	}
 	(_vector->m_nItems) --;
+	
 	/*if the difirence betwin the number of items and the actual size is bigger then twise the size of the block size and the actual size is bigger
 	  then the original size, short the arrey by one block size*/
 	if(_vector->m_allocatedSize - _vector->m_nItems >= 2*_vector->m_blockSize &&
@@ -106,44 +107,84 @@ ADTErr  VectorDelete(Vector *_vector,  int* _item)
 	return ERR_OK;
 }
 
+/*********************/
+/*VectorGet*/
+/*********************/
+ADTErr  VectorGet(const Vector *_vector, size_t _index, int *_item)
+{
+	
+	if(!_vector || !_item)
+	{
+		return ERR_NOT_INITIALIZED;
+	}
+	if(_index>=_vector->m_nItems)
+	{
+		return ERR_OVERFLOW;
+	}
+	*_item=_vector->m_items[_index];
+	return ERR_OK;
+}
 
+/*********************/
+/*VectorSet*/
+/*********************/
+ADTErr  VectorSet(Vector *_vector, size_t _index, int  _item)
+{
+	if(!_vector)
+	{
+		return ERR_NOT_INITIALIZED;
+	}
+	if(_index>=_vector->m_nItems)
+	{
+		return ERR_OVERFLOW;
+	}
+	_vector->m_items[_index]=_item;
+	return ERR_OK;
+}
 
+/*********************/
+/*VectorItemsNum*/
+/*********************/
+ADTErr  VectorItemsNum(const Vector *_vector, size_t* _numOfItems)
+{
+	if(!_vector || !_numOfItems)
+	{
+		return ERR_NOT_INITIALIZED;
+	}
+	*_numOfItems=_vector->m_nItems;
+	return ERR_OK;
+}
 
+/*********************/
+/*VectorPrint*/
+/*********************/
+void    VectorPrint(const Vector *_vector)
+{
+	int i;
+	if(!_vector)
+	{
+		printf("ERR NOT INITIALIZED.\n");
+		return;
+	}
+	for(i=0 ; i<_vector->m_nItems ; i++)
+	{
+		printf("Item number %d is %d.\n", i+1, _vector->m_items[i]);
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/*********************/
+/*SmallPrint*/
+/*********************/
+void    SmallPrint(const Vector *_vector)
+{
+	int i;
+	if(!_vector)
+	{
+		printf("ERR NOT INITIALIZED.\n");
+		return;
+	}
+	printf("The number of items is %lu, the original size is %lu, the curent size is %lu, the block size is %lu.\n", _vector->m_nItems, _vector->m_originalSize, _vector->m_allocatedSize, _vector->m_blockSize);
+}
 
 
 
