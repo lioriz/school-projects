@@ -194,7 +194,7 @@ int main()
 	VectorDestroy(vector);
 	vector=NULL;
 	status = VectorGet(vector, 4, &item);
-	if(status==ERR_NOT_INITIALIZED)
+	if(status ==  ERR_NOT_INITIALIZED)
 	{
 		printf("get T2 OK\n");
 		SmallPrint(vector);
@@ -263,7 +263,7 @@ int main()
 	VectorFill(vector, 10);
 	for(i=0 ; i<0 ; ++i)
 	{
-		arr[i] = vector->m_items[i];
+		VectorGet(vector, i, arr[i]);
 	}
 	if(!CheckVector(vector, arr))
 	{
