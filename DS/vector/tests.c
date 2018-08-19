@@ -1,6 +1,5 @@
 #include "vector.h"
-#include <stdio.h>
-#include <stdlib.h>
+
 
 struct Vector
 {
@@ -11,273 +10,525 @@ struct Vector
     size_t  m_blockSize;	  /**< the chunk size to be allocated when no space*/
     size_t  m_magic;
 };
-
-
-
-/**********************/
-/*********main*********/
-/**********************/
-int main()
-{
-	Vector* vector=NULL;
 	ADTErr status;
 	int i, item, arr[100];
-	int* itemNull=NULL;
+	int* itemNull = NULL;
+	size_t itemNum;
+	size_t* itemNumNULL = NULL;
 /*********************/
 /*VectorCreate*/
 /*********************/
-	/*create T1 | norma, input*/	
-	vector=VectorCreate(3, 4);
-	if(vector==NULL)
+void TestCreate(Vector* _vector)
+{
+	/*create T1 | normal, input*/	
+	_vector=VectorCreate(3, 4);
+	if(_vector == NULL)
 	{
-		printf("problem with create T1\n");
-		SmallPrint(vector);
+		printf("problem with create vector with normal input.\n");
+		SmallPrint(_vector);
 	}
 	else
 	{
-		printf("create T1 OK\n");
-		SmallPrint(vector);
+		printf("create vector with normal input is ok\n");
+		SmallPrint(_vector);
 	}
-	VectorDestroy(vector);
 	/*create T2 | initial size is zero*/	
-	vector=VectorCreate(0, 4);
-	if(vector==NULL)
+	VectorDestroy(_vector);
+	_vector = VectorCreate(0, 4);
+	if(_vector == NULL)
 	{
-		printf("problem with create T2\n");
-		SmallPrint(vector);
+		printf("problem with create vector when initial size is zero\n");
+		SmallPrint(_vector);
 	}
 	else
 	{
-		printf("create T2 OK\n");
-		SmallPrint(vector);
+		printf("create vector when initial size is zero is ok.\n");
+		SmallPrint(_vector);
 	}
-	VectorDestroy(vector);
 	/*create T3 | block size is zero*/	
-	vector=VectorCreate(3, 0);
-	if(vector==NULL)
+	VectorDestroy(_vector);
+	_vector = VectorCreate(3, 0);
+	if(_vector == NULL)
 	{
-		printf("problem with create T3\n");
-		SmallPrint(vector);
+		printf("problem with create vector when block size is zero.\n");
+		SmallPrint(_vector);
 	}
 	else
 	{
-		printf("create T3 OK\n");
-		SmallPrint(vector);
+		printf("create vector when block size is zero is ok.\n");
+		SmallPrint(_vector);
 	}
-	VectorDestroy(vector);
-	/*create T4 | initial and block size is zero*/	
-	vector=VectorCreate(0, 0);
-	if(vector==NULL)
+	/*create T4 | initial and block size are zero*/	
+	VectorDestroy(_vector);
+	_vector = VectorCreate(0, 0);
+	if(_vector == NULL)
 	{
-		printf("create T3 OK\n");
-		SmallPrint(vector);
+		printf("create vector when initial size & block size are zero is ok.\n");
+		SmallPrint(_vector);
 	}
 	else
 	{
-		printf("problem with create T3\n");
-		SmallPrint(vector);
+		printf("problem with create vector when initial size & block size are zero.\n");
+		SmallPrint(_vector);
 	}
-	VectorDestroy(vector);
+}
 /*********************/
 /*VectorAdd*/
 /*********************/
-	vector=VectorCreate(3, 3);
-	/*add T1 | normal input*/
-	status = VectorAdd(vector, 4);
-	if(status!=ERR_OK)
+void TestAdd(Vector* _vector)
+{
+	ADTErr status;
+	int i, arr[100] = {0};
+	VectorDestroy(_vector);
+	/*add T1 | NULL vector*/
+	_vector = NULL;
+	status = VectorAdd(_vector, 4);
+	if(status == ERR_NOT_INITIALIZED)
 	{
-		printf("add T1 OK\n");
-		SmallPrint(vector);
+		printf("add item with NUll vector is ok\n");
+		SmallPrint(_vector);
 	}
 	else
 	{
-		printf("problem with add T1\n");
-		SmallPrint(vector);
+		printf("problem add item with NUll vector\n");
+		SmallPrint(_vector);
 	}
-	/*add T2 | NULL vector*/
-	VectorDestroy(vector);
-	vector=NULL;
-	status = VectorAdd(vector, 4);
-	if(status==ERR_NOT_INITIALIZED)
+	/*add T2 | over flow (block size is zero)*/
+	_vector = VectorCreate(1, 0);
+	status = VectorAdd(_vector, 4);
+	status = VectorAdd(_vector, 3);
+	status = VectorAdd(_vector, 3);
+	if(status == ERR_OVERFLOW)
 	{
-		printf("add T2 OK\n");
-		SmallPrint(vector);
-	}
-	else
-	{
-		printf("problem with add T2\n");
-		SmallPrint(vector);
-	}
-	/*add T3 | over flow (block size is zero)*/
-	vector=VectorCreate(1, 0);
-	status = VectorAdd(vector, 4);
-	status = VectorAdd(vector, 3);
-	status = VectorAdd(vector, 3);
-	if(status==ERR_OVERFLOW)
-	{
-		printf("add T3 OK\n");
-		SmallPrint(vector);
+		printf("add item when block size is zero is ok\n");
+		SmallPrint(_vector);
 	}
 	else
 	{
-		printf("problem with add T3\n");
-		SmallPrint(vector);
+		printf("problem add item when block size is zero is ok\n");
+		SmallPrint(_vector);
 	}
-	/*add T4 | add after destroy*/
-	VectorDestroy(vector);
-	status = VectorAdd(vector, 3);
-	if(status==ERR_NOT_INITIALIZED)
+	/*add T3 | add after destroy*/
+	VectorDestroy(_vector);
+	status = VectorAdd(_vector, 3);
+	if(status == ERR_NOT_INITIALIZED)
 	{
-		printf("add T4 OK\n");
-		SmallPrint(vector);
+		printf("add item after destroy vector is ok\n");
+		SmallPrint(_vector);
 	}
 	else
 	{
-		printf("problem with add T4\n");
-		SmallPrint(vector);
+		printf("problem add item after destroy vector is ok\n");
+		SmallPrint(_vector);
 	}
-	/*add T5 | multiple realloc*//*TODO add chackvector*/
-	vector=VectorCreate(4, 2);
-	for(i=0 ; i < 40 ; ++i)
+	/*add T4, T5| multiple realloc, multipple value*/
+	/*add T5 | multiple realloc*/
+	_vector=VectorCreate(2, 2);
+	for(i=0 ; i < 10 ; ++i)
 	{
-		status = VectorAdd(vector, i);
-		if(status==ERR_REALLOCATION_FAILED)
+		arr[i] = i;
+		status = VectorAdd(_vector, i);
+		if(status == ERR_REALLOCATION_FAILED)
 		{	
-			printf("add T5 reallocation broblem, item=%d.\n", i);
-			SmallPrint(vector);
+			printf("reallocation broblem, item=%d.\n", i);
+			SmallPrint(_vector);
 		}
-		else if(status==!ERR_OK)
+		else if(status != ERR_OK)
 		{
-			printf("problem with add T5, item=%d.\n", i);
-			SmallPrint(vector);
+			printf("problem multiple adding, item=%d.\n", i);
+			SmallPrint(_vector);
 		}
 		else
 		{
-			printf("add T5 ok, item=%d.\n", i);
-			SmallPrint(vector);
+			printf("multiple adding is ok, item=%d.\n", i);
+			SmallPrint(_vector);
 		}
 	}
-	/*add T6 | initial size zero*/
-	VectorDestroy(vector);
-	vector=VectorCreate(0, 2);
-	status = VectorAdd(vector, 5);
-	status = VectorAdd(vector, i);
-	if(status==!ERR_OK)
+	/*add T5| multipple value*/
+	if(! CheckVector(_vector, arr))
 	{
-		printf("problem with add T6.\n");
-		SmallPrint(vector);
+		printf("adding normal values is ok.\n");
+		SmallPrint(_vector);
+	}
+	else 
+	{
+		printf("problem adding normal values.\n");
+		SmallPrint(_vector);
+	}
+	
+	
+	/*add T6 | initial size zero*/
+	VectorDestroy(_vector);
+	_vector = VectorCreate(0, 2);
+	status = VectorAdd(_vector, 5);
+	status = VectorAdd(_vector, 3);
+	if(status != ERR_OK)
+	{
+		printf("problem add item when initial size is zero.\n");
+		SmallPrint(_vector);
 	}
 	else
 	{
-		printf("add T6 ok.\n");
-		SmallPrint(vector);
+		printf("add item when initial size is zero is ok.\n");
+		SmallPrint(_vector);
 	}
+}
 /*********************/
 /*VectorGet*/
 /*********************/
-	/*get T1 | normal input*/
-	VectorDestroy(vector);
-	vector=VectorCreate(3, 3);
-	status=VectorGet(vector, 0, &item);
-	if(status==!ERR_OK)
-	{
-		printf("problem with get T1 value is %d.\n", item);
-		SmallPrint(vector);
-	}
-	else
-	{
-		printf("get T1 ok, item is %d.\n", item);
-		SmallPrint(vector);
-	}
-	/*get T2 | NULL vector, item*/
-	/*get T2.1 | NULL vector*/
-	VectorDestroy(vector);
-	vector=NULL;
-	status = VectorGet(vector, 4, &item);
+void TestGet(Vector* _vector)
+{
+	ADTErr status;
+	int item, arr[100];
+	int* itemNull = NULL;
+	size_t index;
+	/*get T1 | NULL vector, item*/
+	/*get T1.1 | NULL vector*/
+	VectorDestroy(_vector);
+	_vector=NULL;
+	status = VectorGet(_vector, 4, &item);
 	if(status ==  ERR_NOT_INITIALIZED)
 	{
-		printf("get T2 OK\n");
-		SmallPrint(vector);
+		printf("get item with NULL vector is ok\n");
+		SmallPrint(_vector);
 	}
 	else
 	{
-		printf("problem with get T2\n");
-		SmallPrint(vector);
+		printf("problem get item with NULL vector\n");
+		SmallPrint(_vector);
 	}
-	/*get T2.2 | NULL *item*/
-	vector=VectorCreate(3, 3);
-	status = VectorGet(vector, 4, itemNull);
-	if(status==ERR_NOT_INITIALIZED)
+	/*get T1.2 | NULL *item*/
+	_vector = VectorCreate(3, 3);
+	status = VectorGet(_vector, 4, itemNull);
+	if(status == ERR_NOT_INITIALIZED)
 	{
-		printf("get T2 OK\n");
-		SmallPrint(vector);
+		printf("get item witv NULL pointer is ok\n");
+		SmallPrint(_vector);
 	}
 	else
 	{
-		printf("problem with get T2\n");
-		SmallPrint(vector);
+		printf("problem get item witv NULL pointer\n");
+		SmallPrint(_vector);
 	}
-	/*get T3 | get after destroy*/
-	VectorDestroy(vector);
-	status = VectorGet(vector, 2, &item);
-	if(status==ERR_NOT_INITIALIZED)
+	/*get T2 | get after destroy*/
+	VectorDestroy(_vector);
+	status = VectorGet(_vector, 2, &item);
+	if(status == ERR_NOT_INITIALIZED)
 	{
-		printf("get T3 OK\n");
-		SmallPrint(vector);
+		printf("get item after vector destroy is ok\n");
+		SmallPrint(_vector);
 	}
 	else
 	{
-		printf("problem with get T3\n");
-		SmallPrint(vector);
+		printf("problem get item after vector destroy\n");
+		SmallPrint(_vector);
 	}
-	/*get T4 | bad index*/
-	vector=VectorCreate(3, 3);
-	VectorFill(vector, 10);
-	/*get T4.1 | index equel to number of item*/
-	status = VectorGet(vector, vector->m_nItems, &item);
-	if(status==ERR_WRONG_INDEX)
+	/*get T3 | bad index*/
+	_vector = VectorCreate(3, 3);
+	VectorFill(_vector, 10);
+	/*get T3.1 | index equel to number of item*/
+	status = VectorGet(_vector, _vector->m_nItems, &item);
+	if(status == ERR_WRONG_INDEX)
 	{
-		printf("get T4.1 OK\n");
-		SmallPrint(vector);
+		printf("get item when index is equel to number of item is ok\n");
+		SmallPrint(_vector);
 	}
 	else
 	{
-		printf("problem with get T4.1\n");
-		SmallPrint(vector);
+		printf("problem get item when index is equel to number of item\n");
+		SmallPrint(_vector);
 	}
-	/*get T4.2 | index higher then number of item*/
-	status = VectorGet(vector, vector->m_nItems+4, &item);
-	if(status==ERR_WRONG_INDEX)
+	/*get T3.2 | index higher then number of item*/
+	status = VectorGet(_vector, _vector->m_nItems + 4, &item);
+	if(status == ERR_WRONG_INDEX)
 	{
-		printf("get T4.2 OK\n");
-		SmallPrint(vector);
+		printf("get item when index is higher then number of item is ok\n");
+		SmallPrint(_vector);
 	}
 	else
 	{
-		printf("problem with get T4.2\n");
-		SmallPrint(vector);
+		printf("problem get item when index is higher then number of item\n");
+		SmallPrint(_vector);
 	}
-	/*get T5 | check vector*/
-	VectorDestroy(vector);
-	vector=VectorCreate(3, 3);
-	VectorFill(vector, 10);
-	for(i=0 ; i<0 ; ++i)
+	/*get T4 | check vector(normal values)*/
+	for(index=0 ; index<10 ; ++index)
 	{
-		VectorGet(vector, i, arr[i]);
+		VectorGet(_vector, index, &arr[index]);
 	}
-	if(!CheckVector(vector, arr))
+	if(!CheckVector(_vector, arr))
 	{
-		printf("get T5 OK\n");
-		SmallPrint(vector);
+		printf("get multiples items is ok\n");
+		SmallPrint(_vector);
 	}
 	else
 	{
-		printf("problem with get T5\n");
-		SmallPrint(vector);
+		printf("problem get multiples items\n");
+		SmallPrint(_vector);
 	}
-	
-	
-	
-	
-return 0;
 }
+/*********************/
+/*VectorSet*/
+/*********************/
+void TestSet(Vector* _vector)
+{
+	ADTErr status;
+	int arr[100];
+	size_t index;
+	/*set T1 | normal input*/
+	VectorDestroy(_vector);
+	_vector=VectorCreate(3, 3);
+	status = VectorSet(_vector, 0, 2);
+	if(status == ERR_OK && _vector->m_items[0] == 2)
+	{
+		printf("set item with good index is ok.\n");
+		SmallPrint(_vector);
+	}
+	else
+	{
+		printf("problem set item with good index.\n");
+		SmallPrint(_vector);
+	}
+	/*set T2 | NULL vector*/
+	VectorDestroy(_vector);
+	_vector = NULL;
+	VectorSet(_vector, 0, 2);
+	if(status == ERR_NOT_INITIALIZED)
+	{
+		printf("set item witv NULL vector is ok.\n");
+		SmallPrint(_vector);
+	}
+	else
+	{
+		printf("problem set item witv NULL vector.\n");
+		SmallPrint(_vector);
+	}
+	/*set T3 | set after destroy*/
+	VectorDestroy(_vector);
+	VectorSet(_vector, 0, 2);
+	if(status == ERR_NOT_INITIALIZED)
+	{
+		printf("set item after destroy is ok\n");
+		SmallPrint(_vector);
+	}
+	else
+	{
+		printf("problem set item after destroy.\n");
+		SmallPrint(_vector);
+	}
+	/*set T4 | bad index*/
+	_vector = VectorCreate(3, 3);
+	VectorFill(_vector, 10);
+	/*set T4.1 | index equel to number of item*/
+	status = VectorSet(_vector, _vector->m_nItems, 4);
+	if(status == ERR_WRONG_INDEX)
+	{
+		printf("set item when index is equel to number of item is ok\n");
+		SmallPrint(_vector);
+	}
+	else
+	{
+		printf("problem set item when index is equel to number of item\n");
+		SmallPrint(_vector);
+	}
+	/*set T4.2 | index higher then number of item*/
+	status = VectorSet(_vector, _vector->m_nItems + 4, 3);
+	if(status == ERR_WRONG_INDEX)
+	{
+		printf("set item when index is higher then number of item is ok\n");
+		SmallPrint(_vector);
+	}
+	else
+	{
+		printf("problem set item when index is higher then number of item\n");
+		SmallPrint(_vector);
+	}
+	/*set T5 | check vector*/
+	VectorDestroy(_vector);
+	_vector = VectorCreate(3, 2);
+	VectorFill(_vector, 10);
+	for(index=0 ; index<10 ; ++index)
+	{
+		arr[index]=(int)index * 3;
+		status=VectorSet(_vector, index, arr[index]);
+	}
+	
+	if(!CheckVector(_vector, arr))
+	{
+		printf("set item witv multiple items is ok.\n");
+		SmallPrint(_vector);
+	}
+	else
+	{
+		printf("problem set item witv multiple items.\n");
+		SmallPrint(_vector);
+	}
+}
+/*********************/
+/*VectorDelete*/
+/*********************/
+void TestDelete(Vector* _vector)
+{
+	ADTErr status;
+	int i, item, arr[100];
+	int* itemNull = NULL;
+	/*delete T1 | NULL vector, item*/
+	/*delete T1.1 | NULL vector*/
+	VectorDestroy(_vector);
+	_vector = NULL;
+	status = VectorDelete(_vector, &item);
+	if(status ==  ERR_NOT_INITIALIZED)
+	{
+		printf("delete item witv NULL vector is ok\n");
+		SmallPrint(_vector);
+	}
+	else
+	{
+		printf("problem delete item witv NULL vector\n");
+		SmallPrint(_vector);
+	}
+	/*delete T1.2 | NULL *item*/
+	_vector=VectorCreate(3, 3);
+	status = VectorDelete(_vector, itemNull);
+	if(status==ERR_NOT_INITIALIZED)
+	{
+		printf("delete item witv NULL pointer is ok\n");
+		SmallPrint(_vector);
+	}
+	else
+	{
+		printf("problem delete item witv NULL pointer\n");
+		SmallPrint(_vector);
+	}
+	/*delete T2 | delete after destroy*/
+	VectorDestroy(_vector);
+	VectorDelete(_vector, &item);
+	if(status == ERR_NOT_INITIALIZED)
+	{
+		printf("delete itam after destroy is ok.\n");
+		SmallPrint(_vector);
+	}
+	else
+	{
+		printf("problem delete itam after destroy.\n");
+		SmallPrint(_vector);
+	}
+	/*delete T3 | underflow*/
+	_vector=VectorCreate(3, 3);
+	VectorDelete(_vector, &item);
+	if(status == ERR_UNDERFLOW)
+	{
+		printf("delete underflow is ok.\n");
+		SmallPrint(_vector);
+	}
+	else
+	{
+		printf("problem delete underflow.\n");
+		SmallPrint(_vector);
+	}
+	/*delete T4 T5 T6*/
+	VectorFill(_vector, 10);
+	for(i=0 ; i<10 ; ++i)
+	{
+		status = VectorDelete(_vector, &item);
+		arr[9-i]=item;
+	}
+	/*delete T4 | nItem check*/
+	status = VectorDelete(_vector, &item);
+	if(_vector->m_nItems == 0 || status == ERR_OK)
+	{
+		printf("delete item nItem is ok.\n");
+		SmallPrint(_vector);
+	}
+	else
+	{
+		printf("problem delete item nItem.\n");
+		SmallPrint(_vector);
+	}
+	/*delete T5 | realloc/multiple delete*/
+	if(status != ERR_OK)
+	{
+		printf("problem with multiple delete.\n");
+		SmallPrint(_vector);
+	}
+	else
+	{
+		printf("multiple delete is ok.\n");
+		SmallPrint(_vector);
+	}
+	/*delete T6 | check vector*/
+	VectorFill(_vector, 10);
+	if(!CheckVector(_vector, arr))
+	{
+		printf("delete values are ok.\n");
+		SmallPrint(_vector);
+	}
+	else
+	{
+		printf("problem with delete values.\n");
+		SmallPrint(_vector);
+	}
+} 
+/*********************/
+/*VectorItemNum*/
+/*********************/
+void TestItemNum(Vector* _vector)
+{
+	ADTErr status;
+	size_t itemNum;
+	size_t* itemNumNULL = NULL;
+	/*itemNum T1 | NULL vector, *numOfItems*/
+	/*itemNum T1.1 | NULL vector*/
+	VectorDestroy(_vector);
+	_vector = NULL;
+	status = VectorItemsNum(_vector, &itemNum);
+	if(status ==  ERR_NOT_INITIALIZED)
+	{
+		printf("itemNum with NULL vector is ok\n");
+		SmallPrint(_vector);
+	}
+	else
+	{
+		printf("problem itemNum with NULL vector\n");
+		SmallPrint(_vector);
+	}
+	/*itemNum T1.2 | NULL *numOfItems*/
+	_vector = VectorCreate(3, 3);
+	status = VectorItemsNum(_vector, itemNumNULL);
+	if(status == ERR_NOT_INITIALIZED)
+	{
+		printf("itemNum witv NULL pointer is ok\n");
+		SmallPrint(_vector);
+	}
+	else
+	{
+		printf("problem itemNum witv NULL pointer\n");
+		SmallPrint(_vector);
+	}
+	/*itemNum T2 | check value*/
+	VectorFill(_vector, 10);
+	status = VectorItemsNum(_vector, &itemNum);
+	if(status == ERR_OK || itemNum == 10)
+	{
+		printf("itemNum value is ok\n");
+		SmallPrint(_vector);
+	}
+	else
+	{
+		printf("problem with itemNum T2\n");
+		SmallPrint(_vector);
+	}
+	/*itemNum T3 | delete after destroy*/
+	VectorDestroy(_vector);
+	VectorItemsNum(_vector, &itemNum);
+	if(status == ERR_NOT_INITIALIZED)
+	{
+		printf("itemNum after destroy is ok.\n");
+		SmallPrint(_vector);
+	}
+	else
+	{
+		printf("problem itemNum after destroy.\n");
+		SmallPrint(_vector);
+	}
+}
+

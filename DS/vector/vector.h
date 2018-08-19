@@ -1,9 +1,11 @@
 #ifndef __VECTORS_H__
-#define __VECTORS_H__/*TODO add to each include whay we add them*/
-#include <stddef.h>
-#include "ADTDefs.h"
+#define __VECTORS_H__
+#include <stddef.h>/*for size_t*/
+#include "ADTDefs.h"/*for the enom*/
+#include <stdio.h>/*for the in/out function*/
+#include <stdlib.h>/*for the allocation function*/
 
-typedef struct Vector Vector;/*TODO add to each function what out put we could expect from it*/
+typedef struct Vector Vector;
 
 Vector* VectorCreate(size_t _initialSize, size_t _extensionBblockSize);
 void    VectorDestroy(Vector* _vector);

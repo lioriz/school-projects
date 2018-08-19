@@ -18,48 +18,44 @@ struct Vector
 /*********************/
 /*VectorCreate*/
 /*********************/
-/*TODO change the varyebels to be without _, _ is only for function varyebals*/
-Vector* VectorCreate(size_t _initialSize, size_t _extensionBblockSize)/*TODO add spaces betwin each word (+/-/= operators consider words)*/
+Vector* VectorCreate(size_t _initialSize, size_t _extensionBblockSize)
 {
-	Vector* vector_t=malloc(sizeof(Vector));
-	if(!vector_t || !_initialSize || !_extensionBblockSize)
+	Vector* vector_t = malloc(sizeof(Vector));
+	if(!vector_t || ( ! _initialSize && ! _extensionBblockSize))
 	{
 		return NULL;
 	}
-	vector_t->m_items=malloc(_initialSize*sizeof(int));
-	if(!vector_t->m_items)
+	vector_t->m_items = malloc(_initialSize * sizeof(int));
+	if( ! vector_t->m_items)
 	{
 		free(vector_t);
 		return NULL;
 	}
-	vector_t->m_originalSize=_initialSize;
-	vector_t->m_allocatedSize=_initialSize;
-	vector_t->m_nItems=0;
-	vector_t->m_blockSize=_extensionBblockSize;
+	vector_t->m_originalSize = _initialSize;
+	vector_t->m_allocatedSize = _initialSize;
+	vector_t->m_nItems = 0;
+	vector_t->m_blockSize = _extensionBblockSize;
 	vector_t->m_magic = MAGIC;
 	return vector_t;
 }
 /*********************/
 /*VectorDestroy*/
-/*********************//*TODO change the terms in the destroy*/
+/*********************/
 
 void VectorDestroy(Vector* _vector)
 {
-	_vector->m_magic = 0;
-	if(_vector)
+	if(_vector->m_items)
 	{
-		if(_vector->m_items)
-		{
-			free(_vector->m_items);
-		}
+		_vector->m_magic = 0;
 		free(_vector->m_items);
+		free(_vector);
 	}
 }
 
 /*********************/
 /*VectorAdd*/
-/*********************//*TODO add option of over flow*/
-ADTErr  VectorAdd(Vector *_vector,  int  _item)/*check if blick size is zero*/
+/*********************/
+ADTErr  VectorAdd(Vector* _vector,  int  _item)
 {
 	int* arr_tmp;
 	if(!_vector || _vector->m_magic!=MAGIC)
@@ -72,23 +68,23 @@ ADTErr  VectorAdd(Vector *_vector,  int  _item)/*check if blick size is zero*/
 		{
 			return ERR_OVERFLOW;
 		}
-		arr_tmp=realloc(_vector->m_items, sizeof(int)*(_vector->m_allocatedSize+_vector->m_blockSize));
-		if(!arr_tmp)
+		arr_tmp = realloc(_vector->m_items, sizeof(int) * (_vector->m_allocatedSize + _vector->m_blockSize));
+		if(! arr_tmp)
 		{
 			return ERR_REALLOCATION_FAILED;
 		}
-		_vector->m_items=arr_tmp;
+		_vector->m_items = arr_tmp;
 		(_vector->m_allocatedSize) += _vector->m_blockSize;
 	}
-	_vector->m_items[_vector->m_nItems]=_item;
-	(_vector->m_nItems) ++;
+	_vector->m_items[_vector->m_nItems] = _item;
+	++ (_vector->m_nItems);
 	return ERR_OK;
 }
 
 /*********************/
 /*VectorDelete*/
 /*********************/
-ADTErr  VectorDelete(Vector *_vector,  int* _item)/*missing in to *_item*/
+ADTErr  VectorDelete(Vector* _vector,  int* _item)/*missing in to *_item*/
 {
 	int* arr_tmp;
 	if(!_vector || !_item)
@@ -99,14 +95,13 @@ ADTErr  VectorDelete(Vector *_vector,  int* _item)/*missing in to *_item*/
 	{
 		return ERR_UNDERFLOW;
 	}
-	(_vector->m_nItems) --;
+	-- (_vector->m_nItems);
 	
-	/*if the difirence betwin the number of items and the actual size is bigger then twise the size of the block size and the actual size is bigger
-	  then the original size, short the arrey by one block size*/
+	/*if the difirence betwin the number of items and the actual size is bigger then twise the size of the block size and the actual size is bigger then the original size, short the arrey by one block size*/
 	if(_vector->m_allocatedSize - _vector->m_nItems >= 2*_vector->m_blockSize &&
 	                        _vector->m_allocatedSize > _vector->m_originalSize)
 	{
-		arr_tmp=realloc(_vector->m_items, sizeof(int)*(_vector->m_allocatedSize+_vector->m_blockSize));
+		arr_tmp=realloc(_vector->m_items, sizeof(int)*(_vector->m_allocatedSize - _vector->m_blockSize));
 		if(!arr_tmp)
 		{
 			return ERR_REALLOCATION_FAILED;/*you dont have to return reallocation fail because the action of delite file was executed so the user dont care about the realloc*/
@@ -120,18 +115,18 @@ ADTErr  VectorDelete(Vector *_vector,  int* _item)/*missing in to *_item*/
 /*********************/
 /*VectorGet*/
 /*********************/
-ADTErr  VectorGet(const Vector *_vector, size_t _index, int *_item)
+ADTErr  VectorGet(const Vector* _vector, size_t _index, int* _item)
 {
 	
-	if(!_vector || !_item || _vector->m_magic!=MAGIC)
+	if(!_vector || !_item || _vector->m_magic != MAGIC)
 	{
 		return ERR_NOT_INITIALIZED;
 	}
-	if(_index>=_vector->m_nItems)
+	if(_index >= _vector->m_nItems)
 	{
 		return ERR_WRONG_INDEX;
 	}
-	*_item=_vector->m_items[_index];
+	*_item = _vector->m_items[_index];
 	return ERR_OK;
 }
 
@@ -140,7 +135,7 @@ ADTErr  VectorGet(const Vector *_vector, size_t _index, int *_item)
 /*********************/
 ADTErr  VectorSet(Vector *_vector, size_t _index, int  _item)
 {
-	if(!_vector)
+	if(!_vector || _vector->m_magic != MAGIC)
 	{
 		return ERR_NOT_INITIALIZED;
 	}
@@ -157,7 +152,7 @@ ADTErr  VectorSet(Vector *_vector, size_t _index, int  _item)
 /*********************/
 ADTErr  VectorItemsNum(const Vector *_vector, size_t* _numOfItems)
 {
-	if(!_vector || !_numOfItems)
+	if(!_vector || !_numOfItems || _vector->m_magic != MAGIC)
 	{
 		return ERR_NOT_INITIALIZED;
 	}
