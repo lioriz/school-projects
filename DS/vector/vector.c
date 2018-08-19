@@ -95,7 +95,7 @@ ADTErr  VectorDelete(Vector* _vector,  int* _item)/*missing in to *_item*/
 	{
 		return ERR_UNDERFLOW;
 	}
-	-- (_vector->m_nItems);
+	*_item = _vector->m_items[-- (_vector->m_nItems)];
 	
 	/*if the difirence betwin the number of items and the actual size is bigger then twise the size of the block size and the actual size is bigger then the original size, short the arrey by one block size*/
 	if(_vector->m_allocatedSize - _vector->m_nItems >= 2*_vector->m_blockSize &&

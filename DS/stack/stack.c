@@ -1,5 +1,6 @@
 #include "stack.h"
 #include "vector.h"
+#include <stdlib.h>
 struct Stack
 {
     Vector *m_vector;
@@ -69,10 +70,10 @@ int     StackIsEmpty(Stack* _stack)
 {
 	size_t num=0;
 	VectorItemsNum(_stack->m_vector, &num);
-	return ( num ) ? 1 : 0; /*one for empty*/
+	return ( num ) ? 0 : 1; /*one for empty*/
 }
 /******************/
-/*StackIsEmpty*/
+/*StackPrint*/
 /******************/
 void    StackPrint(  Stack *_stack)
 {

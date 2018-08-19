@@ -1,9 +1,6 @@
 #ifndef __VECTORS_H__
 #define __VECTORS_H__
-#include <stddef.h>/*for size_t*/
 #include "ADTDefs.h"/*for the enom*/
-#include <stdio.h>/*for the in/out function*/
-#include <stdlib.h>/*for the allocation function*/
 
 typedef struct Vector Vector;
 

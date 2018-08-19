@@ -79,7 +79,6 @@ void TestAdd(Vector* _vector)
 {
 	ADTErr status;
 	int i, arr[100] = {0};
-	VectorDestroy(_vector);
 	/*add T1 | NULL vector*/
 	_vector = NULL;
 	status = VectorAdd(_vector, 4);

@@ -1,6 +1,7 @@
 #ifndef __STACK_H__
 #define __STACK_H__ 
 #include "vector.h"
+
 typedef struct Stack Stack;
 
 Stack*  StackCreate( size_t _size, size_t _blockSize);
