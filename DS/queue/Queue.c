@@ -70,13 +70,12 @@ ADTErr QueueRemove(Queue *_queue, int *_item)
 		return ERR_UNDERFLOW;
 	}
 	*_item = _queue->m_items[_queue->m_head];
-	_queue->m_head = ++_queue->m_head % _queue->m_size;
+	_queue->m_head = (_queue->m_head + 1) % (_queue->m_size);
 	-- _queue->m_nItems;
 	return ERR_OK;	
 }
 int    QueueIsEmpty(const Queue *_queue)
 {
-	int i;
 	if(IS_INVALID(_queue))
 	{
 		return ERR_NOT_INITIALIZED;
@@ -85,10 +84,12 @@ int    QueueIsEmpty(const Queue *_queue)
 }
 void   QueuePrint(const Queue *_queue)
 {
+	size_t i, j=1;
 	printf("the size is %lu, the number of items is %lu, the head is in index %lu, the tail is in index %lu.\n", _queue->m_size, _queue->m_nItems, _queue->m_head, _queue->m_tail);
-	for(i=0 ; i < _queue->m_nItems ; ++i)
+	for(i=_queue->m_head ; i < _queue->m_tail ; ++i)
 	{
-		printf("item %d is %d.\n", i+1, _queue->m_items[i]);
+		printf("item %lu, in index %lu is %d.\n", j, i, _queue->m_items[i]);
+		++ j;
 	}
 }
 
