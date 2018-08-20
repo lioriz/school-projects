@@ -3,13 +3,9 @@
 int Fibonachy(_n)
 {
 	int fibNum_1 = 0,fibNum_2 = 1 , i, tmp;
-	if(_n == 0)
+	if(_n <= 1)
 	{
-		return fibNum_1;
-	}
-	if(_n == 1)
-	{
-		return fibNum_2;
+		return _n;
 	}
 	for(i=_n ; i > 1 ; --i)
 	{
@@ -22,13 +18,9 @@ int Fibonachy(_n)
 
 int FibonachyRec(_n)
 {
-	if(_n == 1)
+	if(_n <= 1)
 	{
-		return 1;
-	}
-	if(_n == 0)
-	{
-		return 0;
+		return _n;
 	}
 	return FibonachyRec(_n-1)+FibonachyRec(_n-2);
 }
