@@ -16,13 +16,13 @@ double avg(double* _arr, int _size)
 	{
 		return 0;
 	}
-	return (*_arr + avg(_arr + 1, _size-1))*(_size-1)/_size;
+	return (*_arr + avg(_arr + 1, _size-1)*(_size-1))/_size;
 }
 
 int main()
 {
-	double avgr, arr[]={1, 2, 3, 4};
-	avgr = avg(arr, 4);
+	double avgr, arr[]={ 1, 2, 3 };
+	avgr = avg(arr, 3);
 	printf("%.2f\n", avgr);
 	return 0;
 }
