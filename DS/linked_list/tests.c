@@ -21,6 +21,26 @@ Person* PersonCreate(int _id, char* _name, int _age)
 	person_t->m_next = NULL;
 	return person_t;
 } 
+/******PERSON_CREATE_AMOUNT*******/
+
+/*Person* PersonCreate(int _id, char* _name, int _age)
+{
+	int i;
+	Person*  person_t = malloc(sizeof(Person));
+	if(person_t == NULL)
+	{
+		return NULL;
+	}
+	person_t->m_id = _id;
+	for(i = 0 ; _name[i] == '\0' ; i++)
+	{
+	person_t->m_name[i] = _name[i];	
+	}
+	person_t->m_age = _age;
+	person_t->m_next = NULL;
+	return person_t;
+}*/
+
 /******PERSON_DESTROY*******/
 void PersonDestroy(Person* _head)
 {
