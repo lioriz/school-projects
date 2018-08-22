@@ -35,7 +35,7 @@ NodeCreate
 ************************************************/
 Node* NodeCreate(_data)
 { 
-	Node* node = malloc(sizeof(node));
+	Node* node = malloc(sizeof(Node));
 	if(node == NULL)
 	{
 		return NULL;
@@ -85,6 +85,7 @@ ADTErr ListPushHead(List* _list, int _data)
 	{
 		return ERR_NOT_INITIALIZED;
 	}
+	node->m_prev = &_list->m_head;
 	if(_list->m_head.m_next == &_list->m_tail)
 	{
 		node->m_next = &_list->m_tail;
@@ -93,19 +94,19 @@ ADTErr ListPushHead(List* _list, int _data)
 	}
 	node->m_next = _list->m_head.m_next;
 	_list->m_head.m_next = node;
-	node->m_prev = &_list->m_head;
 	return ERR_OK; 
 }
 /***********************************************
-ListPusfTail
+ListPushfTail
 ************************************************/
-ADTErr ListPusfTail(List* _list, int _data)
+ADTErr ListPushfTail(List* _list, int _data)
 {
 	Node* node = NodeCreate(_data);
 	if(IS_INVALID(_list) || node == NULL)
 	{
 		return ERR_NOT_INITIALIZED;
 	}
+	node->m_next = &_list->m_tail;
 	if(_list->m_head.m_next == &_list->m_tail)
 	{
 		node->m_prev = &_list->m_head;
@@ -113,15 +114,88 @@ ADTErr ListPusfTail(List* _list, int _data)
 		return ERR_OK; 
 	}
 	node->m_prev = _list->m_tail.m_prev;
-	node->m_next = &_list->m_tail;
 	_list->m_tail.m_prev = node;
 	return ERR_OK;
 }
 /***********************************************
 ListPopHead
 ************************************************/
-ADTErr ListPopHead(List* _list, int* _data);
-ADTErr ListPopTail(List* _list, int* _data);
-size_t ListCountItems(List* _list);
+ADTErr ListPopHead(List* _list, int* _data)
+{
+	Node* node_tmp = NULL;
+	if(IS_INVALID(_list) || _data == NULL)
+	{
+		return ERR_NOT_INITIALIZED;
+	}
+	if(_list->m_head.m_next == &_list->m_tail)
+	{
+		return ERR_UNDERFLOW;
+	}
+	*_data = _list->m_head.m_next->m_data;
+	node_tmp = _list->m_head.m_next;
+	_list->m_head.m_next = _list->m_head.m_next->m_next;
+	free(node_tmp);
+	return ERR_OK;
+}
+/***********************************************
+ListPopTail
+************************************************/
+ADTErr ListPopTail(List* _list, int* _data)
+{
+	Node* node_tmp = NULL;
+	if(IS_INVALID(_list) || _data == NULL)
+	{
+		return ERR_NOT_INITIALIZED;
+	}
+	if(_list->m_head.m_next == &_list->m_tail)
+	{
+		return ERR_UNDERFLOW;
+	}
+	*_data = _list->m_tail.m_prev->m_data;
+	node_tmp = _list->m_tail.m_prev;
+	_list->m_tail.m_prev = _list->m_tail.m_prev->m_prev;
+	free(node_tmp);
+	return ERR_OK;
+}
+/***********************************************
+ListCountItems
+************************************************/
+size_t ListCountItems(List* _list)
+{
+	size_t count = 0;
+	Node* node_tmp;
+	if(IS_INVALID(_list))
+	{
+		return 0;
+	}
+	node_tmp = _list->m_head.m_next;
+	while(node_tmp != &_list->m_tail)
+	{
+		 ++ count;
+		 node_tmp = node_tmp->m_next;
+	}
+	return count; 
+}
+/***********************************************
+ListPrint
+************************************************/
+void ListPrint(List* _list)
+{
+	int count = 1;
+	Node* node_tmp = _list->m_head.m_next;
+	while(node_tmp != &_list->m_tail)
+	{
+		 ++ count;
+		 printf("item %d is %d.\n", count, node_tmp->m_data);
 
-void ListPrint(List* _list);
+		 node_tmp = node_tmp->m_next;
+	}
+	printf("the list list is over\n");
+
+}
+
+
+
+
+
+
