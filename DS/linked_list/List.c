@@ -23,12 +23,12 @@ Person* ListRemoveHead(Person* _head, Person** _item)
 	{
 		return _head;
 	}
-	*_item = _head;
+	*_item = _head; /*TODO add remove old head m_next*/
 	return _head->m_next;
 }
 Person* ListInsertByKey(Person* _head, int _key, Person* _p)
 {
-	Person* head_tmp = _head;
+	Person* head_tmp = _head;/*TODO use key and not _p->m_id, */
 	if(_head == NULL)
 	{
 		return _p;
@@ -59,8 +59,12 @@ Person* ListInsertByKey(Person* _head, int _key, Person* _p)
 	while(head_tmp == NULL);
 	return _head;
 }
-Person* ListInsertByKeyRec(Person* _head, int _key, Person* _p);
-Person* ListRemoveByKey(Person* _head, int _key, Person** _p);
-Person* ListRemoveByKeyRec(Person* _head, int _key, Person** _p);
+Person* ListInsertByKeyRec(Person* _head, int _key, Person* _p);/*TODO the principale is to return the vakue from the recursion.
+head->next = recursion();
+return head;
+תנאי עצירה כשהמפתח מתאים או כשהראש הוא NULL
+*/
+Person* ListRemoveByKey(Person* _head, int _key, Person** _p);/*TODO pay atention to the index*/
+Person* ListRemoveByKeyRec(Person* _head, int _key, Person** _p);/*TODO same principale*/
 
 void PrintList(Person* _head);
