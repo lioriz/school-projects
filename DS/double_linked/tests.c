@@ -3,36 +3,26 @@
 #include <stdlib.h>
 #include <assert.h>
 #include "mu_test.h"
-/*#define ARR_SIZE(arr) (sizeof(arr) / sizeof(arr[0])*/
-int CheckVector( int* _arr1, int* _arr2, int _size)
-{
-	int i;
-	for(i = 0 ; i < _size ; ++i)
-	{
-		ASSERT_THAT(_arr1[i] != _arr2[i]);
-	
-	}
-	return 0;
-}
+
 /*side_function*/
-int ListFillHead(List* _list, size_t _size)
+int ListFillHead(List* _list, int _size)
 {
 	int i;
 	for(i=0 ; i<_size ; ++i)
 	{
 		ASSERT_THAT(ListPushHead(_list, i) == ERR_OK);	
 	}
-	return 0;
+	return PASS;
 }
 
-int ListFillTail(List* _list, size_t _size)
+int ListFillTail(List* _list, int _size)
 {
 	int i;
 	for(i=0 ; i<_size ; ++i)
 	{
 		ASSERT_THAT(ListPushfTail(_list, i) == ERR_OK);	
 	}
-	return 0;
+	return PASS;
 }
 /*create*/
 UNIT(list_create_normal)
@@ -78,7 +68,8 @@ END_UNIT
 UNIT(list_head_pop_normal)
 	int i, arr[10] = {0};
 	List* list = ListCreate();
-	ListFillHead(list, 10);
+	ListFillTail(list, 10);	
+	ListPrint(list);
 	for(i=0 ; i<10 ; ++i)
 	{
 		ASSERT_THAT(ListPopTail(list, &arr[i]) == ERR_OK);
@@ -110,6 +101,7 @@ UNIT(list_head_pop_check_values)
 	int i, arr[10] = {0};
 	List* list = ListCreate();
 	ListFillTail(list, 10);
+	ListPrint(list);
 	for(i=0 ; i<10 ; ++i)
 	{
 		ASSERT_THAT(ListPopHead(list, &arr[i]) == ERR_OK);
@@ -122,6 +114,7 @@ UNIT(list_tail_pop_normal)
 	int i, arr[10] = {0};
 	List* list = ListCreate();
 	ListFillTail(list, 10);
+	ListPrint(list);
 	for(i=0 ; i<10 ; ++i)
 	{
 		ASSERT_THAT(ListPopTail(list, &arr[i]) == ERR_OK);
@@ -153,6 +146,7 @@ UNIT(list_tail_pop_check_values)
 	int i, arr[10] = {0};
 	List* list = ListCreate();
 	ListFillHead(list, 10);
+	ListPrint(list);
 	for(i=0 ; i<10 ; ++i)
 	{
 		ASSERT_THAT(ListPopTail(list, &arr[i]) == ERR_OK);
@@ -164,6 +158,7 @@ END_UNIT
 UNIT(list_count_items)
 	List* list = ListCreate();
 	ListFillHead(list, 10);
+	ListPrint(list);
 	ASSERT_THAT(ListCountItems(list) == 10);
 	ListDestroy(list);
 END_UNIT

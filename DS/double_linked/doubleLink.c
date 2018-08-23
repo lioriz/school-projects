@@ -17,6 +17,23 @@ struct List
 	Node m_head;
 	Node m_tail;
 };
+/*TODO side function is empty*/
+/***********************************************
+ListPush
+************************************************/
+ADTErr ListPush(Node* _before, Node* _node)
+{
+	if(_before == NULL || _node == NULL)
+	{
+		return ERR_NOT_INITIALIZED;
+	}
+	_node->m_prev = _before;
+	_node->m_next = _before->m_next;
+	_before->m_next->m_prev = _node ;
+	_before->m_next = _node;
+	return ERR_OK;
+}
+
 /***********************************************
 ListClean
 ************************************************/
@@ -33,7 +50,7 @@ void ListClean(Node* _head, Node* _tail)
 /***********************************************
 NodeCreate
 ************************************************/
-Node* NodeCreate(_data)
+Node* NodeCreate(int _data)
 { 
 	Node* node = malloc(sizeof(Node));
 	if(node == NULL)
@@ -77,49 +94,41 @@ void ListDestroy(List* _list)
 }
 /***********************************************
 ListPushHead
-************************************************/
+************************************************//*TODO side function for push with one verible*/
 ADTErr ListPushHead(List* _list, int _data)
 {
-	Node* node = NodeCreate(_data);
-	if(IS_INVALID(_list) || node == NULL)
+	Node* node;
+	if(IS_INVALID(_list))
 	{
 		return ERR_NOT_INITIALIZED;
 	}
-	node->m_prev = &_list->m_head;
-	if(_list->m_head.m_next == &_list->m_tail)
+	node = NodeCreate(_data);
+	if(node == NULL)
 	{
-		node->m_next = &_list->m_tail;
-		_list->m_tail.m_prev = node;
-		return ERR_OK; 
+		return ERR_ALLOCATION_FAILED;
 	}
-	node->m_next = _list->m_head.m_next;
-	_list->m_head.m_next = node;
-	return ERR_OK; 
+	return ListPush(&_list->m_head, node); 
 }
 /***********************************************
 ListPushfTail
 ************************************************/
 ADTErr ListPushfTail(List* _list, int _data)
 {
-	Node* node = NodeCreate(_data);
-	if(IS_INVALID(_list) || node == NULL)
+	Node* node;
+	if(IS_INVALID(_list))
 	{
 		return ERR_NOT_INITIALIZED;
 	}
-	node->m_next = &_list->m_tail;
-	if(_list->m_head.m_next == &_list->m_tail)
+	node = NodeCreate(_data);
+	if(node == NULL)
 	{
-		node->m_prev = &_list->m_head;
-		_list->m_head.m_next = node;
-		return ERR_OK; 
+		return ERR_ALLOCATION_FAILED;
 	}
-	node->m_prev = _list->m_tail.m_prev;
-	_list->m_tail.m_prev = node;
-	return ERR_OK;
+	return ListPush(_list->m_tail.m_prev, node); 
 }
 /***********************************************
 ListPopHead
-************************************************/
+************************************************//*TODO side function for pop with one verible*/
 ADTErr ListPopHead(List* _list, int* _data)
 {
 	Node* node_tmp = NULL;
@@ -181,16 +190,21 @@ ListPrint
 ************************************************/
 void ListPrint(List* _list)
 {
-	int count = 1;
-	Node* node_tmp = _list->m_head.m_next;
+	int count = 0;
+	Node* node_tmp;
+	if(IS_INVALID(_list))
+	{
+		printf("the list is null\n");
+		return;
+	}
+	node_tmp = _list->m_head.m_next;
 	while(node_tmp != &_list->m_tail)
 	{
 		 ++ count;
 		 printf("item %d is %d.\n", count, node_tmp->m_data);
-
 		 node_tmp = node_tmp->m_next;
 	}
-	printf("the list list is over\n");
+	printf("the list is over number of nodes is %d\n", count);
 
 }
 
