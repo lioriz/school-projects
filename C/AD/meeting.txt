@@ -1,0 +1,6 @@
+Meeting number 1, start time 0.30, end time 1.70, room number 45.
+Meeting number 2, start time 7.00, end time 8.00, room number 34.
+Meeting number 3, start time 7.00, end time 8.00, room number 34.
+Meeting number 4, start time 10.00, end time 11.00, room number 56.
+Meeting number 5, start time 16.00, end time 19.00, room number 56.
+Meeting number 6, start time 23.00, end time 24.00, room number 13.

@@ -9,7 +9,7 @@ int main()
 	unsigned int capacity=0, room_number;
 	float st, et;
 	int i=0, option;
-	char* fileName[64];
+	char fileName[64];
 	enum status status;
 	printf("Welcome to Daily Appointment Diary\n");
 	printf("Please enter the capacity of your meeting for tmorrow\n");
@@ -24,7 +24,14 @@ int main()
 	status = MeetingFileInsert(fileName, tomorrow);
 	switch(status)
 	{
-		case
+		case ERR_FILE_NOT_EXIST:
+			printf("invalid file name.\n");
+			break;
+		case OK:
+			printf("the file was inserted.\n");
+			break;
+		default:
+			break;
 	}
 	while(option!=5)
 	{
@@ -32,7 +39,7 @@ int main()
 		printf("To remove meeting, press 2.\n"); 
 		printf("To find meeding by start time, press 3.\n");
 		printf("To print the Appointment Diary, press 4.\n");
-		printf("To destroy the Apoointment Diary and Exit, press 5.\n");  
+		printf("To save the meetings, destroy the Apoointment Diary and Exit, press 5.\n");  
 		scanf("%d", &option); 
 		switch(option)
 		{
@@ -84,6 +91,7 @@ int main()
 				print_AD(tomorrow);
 				break;
 			case destroy_AD_e:
+				SaveAD(tomorrow, fileName);
 				destroy_AD(tomorrow);
 				break;
 			default:

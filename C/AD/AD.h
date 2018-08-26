@@ -16,18 +16,18 @@ struct calendar_arr {
 };
 
 enum status{	OK, 
-				MALLOC_FAIL, 
-				REALLOC_FAIL, 
-				INVALID_INPUT,
-				ERR_FILE_NOT_EXIST
-				}; 
+		MALLOC_FAIL, 
+		REALLOC_FAIL, 
+		INVALID_INPUT,
+		ERR_FILE_NOT_EXIST
+		}; 
 
 enum option{	create_meeting_e=1, 
-				remove_meeting_e, 
-				find_meeting_e, 
-				print_AD_e, 
-				destroy_AD_e
-				};
+		remove_meeting_e, 
+		find_meeting_e, 
+		print_AD_e, 
+		destroy_AD_e
+		};
 
 struct calendar_arr* create_AD(unsigned int _capacity);
 struct  meeting* create_meeting(float _st, float _et, unsigned int _room_number);
@@ -36,7 +36,8 @@ enum status remove_meeting(struct calendar_arr* _tomorrow, float _st);
 int find_meeting(struct calendar_arr* _tomorrow, float _st);
 void print_AD(struct calendar_arr* _tomorrow);
 void destroy_AD(struct calendar_arr* _tomorrow);
-enum status MeetingFileInsert(char* fileName, struct calendar_arr _calendar);
+enum status MeetingFileInsert(char* fileName, struct calendar_arr* _calendar);
+void SaveAD(struct calendar_arr* _tomorrow, char* _fileName);
 
 
 #endif

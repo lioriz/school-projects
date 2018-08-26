@@ -88,7 +88,7 @@ enum status insert(struct calendar_arr* _tomorrow, struct  meeting* _new_meeting
 	}
 	if(_new_meeting->et <= _tomorrow->AD_arr[0]->st)
 	{
-		right_shift(_tomorrow->AD_arr, 0, _tomorrow->NOM);
+		right_shift(_tomorrow->AD_arr, 0, (int)_tomorrow->NOM);
 		_tomorrow->AD_arr[0]=_new_meeting;
 		(_tomorrow->NOM)++;
 		return OK;
@@ -97,12 +97,12 @@ enum status insert(struct calendar_arr* _tomorrow, struct  meeting* _new_meeting
 	{
 		if(_new_meeting->st >= _tomorrow->AD_arr[i]->et && _new_meeting->et <= _tomorrow->AD_arr[i+1]->st)
 		{
-		right_shift(_tomorrow->AD_arr, i, _tomorrow->NOM);
+		right_shift(_tomorrow->AD_arr, i, (int)_tomorrow->NOM);
 		_tomorrow->AD_arr[i+1]=_new_meeting;
 		(_tomorrow->NOM)++;
-		return OK;
 		}
 	}
+	return OK;
 }
 /********************/
 /*right_shift*/
@@ -149,7 +149,7 @@ enum status remove_meeting(struct calendar_arr* _tomorrow, float _st)
 	if(i==_tomorrow->NOM)
 		return INVALID_INPUT;
 	free(_tomorrow->AD_arr[i_st]);
-	left_shift(_tomorrow->AD_arr, i_st, _tomorrow->NOM);
+	left_shift(_tomorrow->AD_arr, i_st, (int)_tomorrow->NOM);
 	(_tomorrow->NOM)--;
 	return OK;
 }
@@ -200,22 +200,69 @@ void destroy_AD(struct calendar_arr* _tomorrow)
 /********************/
 /*MeetingFileInsert*/
 /********************/
-enum status MeetingFileInsert(char* _fileName, struct calendar_arr _calndar)
+enum status MeetingFileInsert(char* _fileName, struct calendar_arr* _calendar)
 {
 	FILE* adf = fopen(_fileName, "r");
-	char* fileMeeting[128] = {0};
-	int st, et, room;
+	float st, et;
+	unsigned int room;
+	struct  meeting* new_meeting;
+	enum status status;
 	if(adf == NULL)
 	{
 		return ERR_FILE_NOT_EXIST;
 	}
 	while(1)
 	{
-		fscanf(adf, "%f %f %d\n" st, et, room); 
+		fscanf(adf, "%f %f %u\n", &st, &et, &room); 
+		if(feof(adf))
+		{
+			break;
+		}
+		new_meeting=create_meeting(st, et, room);
+		if(!new_meeting)
+		{
+			
+			printf("memory problem or invalid input in MeetingFileInsert.\n");
+			printf("st %.2f et %.2f room %d.\n", st, et, room);
+			
+			continue;
+		}
+		status=insert(_calendar, new_meeting);
+		if(status==INVALID_INPUT)
+		{
+			printf("invalid input in MeetingFileInsert.\n");
+		printf("st %.2f et %.2f room %d.\n", st, et, room);
+			continue;
+		}
+		else if(status==REALLOC_FAIL)
+		{
+			printf("memory problem in MeetingFileInsert.\n");
+			printf("st %.2f et %.2f room %d.\n", st, et, room);
+		}
+		
 	}
+	fclose(adf);
+	return OK;
 	 	
 }
-
+/********************/
+/*SaveAD*/
+/********************/
+void SaveAD(struct calendar_arr* _tomorrow, char* _fileName)
+{
+	FILE* adf = fopen(_fileName, "w");
+	int i;
+	if(adf == NULL)
+	{
+		printf("Can not save the file.\n");
+		return;
+	}
+	for(i=0 ; i<_tomorrow->NOM ; i++)
+	{
+		fprintf(adf, "Meeting number %d, start time %.2f, end time %.2f, room number %d.\n", i+1, _tomorrow->AD_arr[i]->st, _tomorrow->AD_arr[i]->et, _tomorrow->AD_arr[i]->room_num);
+	}
+	fclose(adf);
+}
 
 
 
