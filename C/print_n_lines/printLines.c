@@ -41,7 +41,7 @@ void printLines(char* _c, size_t _n)
 			lines[lineCount % _n] = lineStart;
 			++ lineCount;
 	}
-	while(!feof(fp));
+	while(1);
 	if(lineCount < _n)
 	{
 		fseek(fp, 0, 0);
