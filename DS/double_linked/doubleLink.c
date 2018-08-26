@@ -52,7 +52,7 @@ NodeCreate
 ************************************************/
 Node* NodeCreate(int _data)
 { 
-	Node* node = malloc(sizeof(Node));
+	Node* node = malloc(24);
 	if(node == NULL)
 	{
 		return NULL;
@@ -143,6 +143,7 @@ ADTErr ListPopHead(List* _list, int* _data)
 	*_data = _list->m_head.m_next->m_data;
 	node_tmp = _list->m_head.m_next;
 	_list->m_head.m_next = _list->m_head.m_next->m_next;
+	_list->m_head.m_next->m_prev = &_list->m_head;
 	free(node_tmp);
 	return ERR_OK;
 }
@@ -163,6 +164,7 @@ ADTErr ListPopTail(List* _list, int* _data)
 	*_data = _list->m_tail.m_prev->m_data;
 	node_tmp = _list->m_tail.m_prev;
 	_list->m_tail.m_prev = _list->m_tail.m_prev->m_prev;
+	_list->m_tail.m_prev->m_next = &_list->m_tail;
 	free(node_tmp);
 	return ERR_OK;
 }
