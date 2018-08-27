@@ -259,7 +259,7 @@ void SaveAD(struct calendar_arr* _tomorrow, char* _fileName)
 	}
 	for(i=0 ; i<_tomorrow->NOM ; i++)
 	{
-		fprintf(adf, "Meeting number %d, start time %.2f, end time %.2f, room number %d.\n", i+1, _tomorrow->AD_arr[i]->st, _tomorrow->AD_arr[i]->et, _tomorrow->AD_arr[i]->room_num);
+		fprintf(adf, "%.2f %.2f %d\n",_tomorrow->AD_arr[i]->st, _tomorrow->AD_arr[i]->et, _tomorrow->AD_arr[i]->room_num);
 	}
 	fclose(adf);
 }
