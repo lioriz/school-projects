@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
-#define LENGT(arr) (sizeof(arr) / sizeof(arr[0]))
+
 #define MAGIC 123456789
 #define IS_INVALID(V) ((V) == NULL || (V)->m_magik != MAGIC)
 
@@ -102,7 +102,7 @@ ADTErr  VectorDelete(Vector* _vector,  int* _item)
 	                        _vector->m_allocatedSize > _vector->m_originalSize)
 	{
 		arr_tmp=realloc(_vector->m_items, sizeof(int)*(_vector->m_allocatedSize - _vector->m_blockSize));
-		if(!arr_tmp)
+		if(arr_tmp == NULL)
 		{
 			return ERR_REALLOCATION_FAILED;/*you dont have to return reallocation fail because the action of delite file was executed so the user dont care about the realloc*/
 		}
@@ -118,7 +118,7 @@ ADTErr  VectorDelete(Vector* _vector,  int* _item)
 ADTErr  VectorGet(const Vector* _vector, size_t _index, int* _item)
 {
 	
-	if(!_vector || !_item || _vector->m_magic != MAGIC)
+	if(IS_INVALID(_vector) || _item == NULL)
 	{
 		return ERR_NOT_INITIALIZED;
 	}
@@ -135,7 +135,7 @@ ADTErr  VectorGet(const Vector* _vector, size_t _index, int* _item)
 /*********************/
 ADTErr  VectorSet(Vector *_vector, size_t _index, int  _item)
 {
-	if(!_vector || _vector->m_magic != MAGIC)
+	if(IS_INVALID(_vector))
 	{
 		return ERR_NOT_INITIALIZED;
 	}
@@ -152,7 +152,7 @@ ADTErr  VectorSet(Vector *_vector, size_t _index, int  _item)
 /*********************/
 ADTErr  VectorItemsNum(const Vector *_vector, size_t* _numOfItems)
 {
-	if(!_vector || !_numOfItems || _vector->m_magic != MAGIC)
+	if(IS_INVALID(_vector) || !_numOfItems)
 	{
 		return ERR_NOT_INITIALIZED;
 	}
@@ -166,7 +166,7 @@ ADTErr  VectorItemsNum(const Vector *_vector, size_t* _numOfItems)
 void    VectorPrint(const Vector *_vector)
 {
 	int i;
-	if(!_vector)
+	if(IS_INVALID(_vector))
 	{
 		printf("ERR NOT INITIALIZED.\n");
 		return;
@@ -174,45 +174,6 @@ void    VectorPrint(const Vector *_vector)
 	for(i=0 ; i<_vector->m_nItems ; i++)
 	{
 		printf("Item number %d is %d.\n", i+1, _vector->m_items[i]);
-	}
-}
-/*********************/
-/*ChackVector*/
-/*********************/
-int CheckVector(Vector* _vector, int* _ref)
-{
-	int i;
-	for(i = 0 ; i < _vector->m_nItems ; ++i)
-	{
-		if(_vector->m_items[i] != _ref[i])
-		{
-			return 1;
-		}
-	}
-		return 0;
-}
-/*********************/
-/*SmallPrint*/
-/*********************/
-void   SmallPrint(const Vector* _vector)
-{
-	if(!_vector)
-	{
-		printf("ERR NOT INITIALIZED.\n");
-		return;
-	}
-	printf("The number of items is %lu, the original size is %lu, the curent size is %lu, the block size is %lu.\n", _vector->m_nItems, _vector->m_originalSize, _vector->m_allocatedSize, _vector->m_blockSize);
-}
-
-/*********************/
-/*VectorFill*/
-/*********************/
-void VectorFill(Vector* _vector, int max)
-{
-	int i;
-	for(i=0 ; i < max ; ++i)
-	{
-		VectorAdd(_vector, i);
 	}
 }
 

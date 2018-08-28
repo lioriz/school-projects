@@ -16,7 +16,5 @@ ADTErr  VectorItemsNum(const Vector *_vector, size_t* _numOfItems);
 
 /*  Unit-Test functions  */
 void    VectorPrint(const Vector *_vector);
-void   	SmallPrint(const Vector *_vector);
-int 	CheckVector(Vector* _vector, int* _ref);
-void 	VectorFill(Vector* _vector, int max);
+
 #endif /*__VECTORS_H__*/

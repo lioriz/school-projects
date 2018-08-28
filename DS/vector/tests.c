@@ -1,20 +1,54 @@
 #include "vector.h"
+#define LENGT(arr) (sizeof(arr) / sizeof(arr[0]))
+#include "mu_test.h"
+#include 
 
-
-struct Vector
+/*********************/
+/*ChackVector*/
+/*********************/
+int CheckVector(Vector* _vector, int* _ref)
 {
-    int*    m_items;          /**< The items */	
-    size_t  m_originalSize;   /**< original allocated space for items */
-    size_t  m_allocatedSize;  /**< actual allocated space for items	*/
-    size_t  m_nItems; 	      /**< actual number of items */
-    size_t  m_blockSize;	  /**< the chunk size to be allocated when no space*/
-    size_t  m_magic;
-};
-	ADTErr status;
-	int i, item, arr[100];
-	int* itemNull = NULL;
-	size_t itemNum;
-	size_t* itemNumNULL = NULL;
+	int i;
+	for(i = 0 ; i < _vector->m_nItems ; ++i)
+	{
+		if(_vector->m_items[i] != _ref[i])
+		{
+			return 1;
+		}
+	}
+		return 0;
+}
+/*********************/
+/*SmallPrint*/
+/*********************/
+void   SmallPrint(const Vector* _vector)
+{
+	if(!_vector)
+	{
+		printf("ERR NOT INITIALIZED.\n");
+		return;
+	}
+	printf("The number of items is %lu, the original size is %lu, the curent size is %lu, the block size is %lu.\n", _vector->m_nItems, _vector->m_originalSize, _vector->m_allocatedSize, _vector->m_blockSize);
+}
+
+/*********************/
+/*VectorFill*/
+/*********************/
+void VectorFill(Vector* _vector, int max)
+{
+	int i;
+	for(i=0 ; i < max ; ++i)
+	{
+		VectorAdd(_vector, i);
+	}
+}
+
+UNIT(queue_create_normal)
+	
+	Queue* queue = NULL;
+		
+END_UNIT
+
 /*********************/
 /*VectorCreate*/
 /*********************/
@@ -530,4 +564,10 @@ void TestItemNum(Vector* _vector)
 		SmallPrint(_vector);
 	}
 }
+
+TEST_SUITE(framework test)
+	
+	TEST(queue_create_normal)
+
+END_SUITE
 
