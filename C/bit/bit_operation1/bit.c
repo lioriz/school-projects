@@ -15,7 +15,7 @@ struct BitMap
 /***********
 BitPrint
 ************/
-void BitPrint(int _num)
+void BitPrint(unsigned int _num)
 {
 	int i;
 	char s_byte[33];
@@ -38,7 +38,7 @@ BitMap* BitMapCreate(unsigned int _m_NOF)
 	{
 		return NULL;
 	}
-	bm->m_bits = malloc(sizeof(int)*_m_NOF/__CHAR_BIT__);
+	bm->m_bits = calloc(0, sizeof(int) * ((_m_NOF - 1) / __CHAR_BIT__) + 1);
 	if(bm->m_bits == NULL)
 	{
 		free(bm);
@@ -66,13 +66,14 @@ BitOn
 ************/
 int BitOn(BitMap* _bitMap, unsigned int _bn)
 {
-	int i, bit = 1, shift;
-	if(_bitMap == NULL || _bn >= _bitMap->m_NOF)
+	int i, bit = 1, shift , bn_t;
+	if(_bitMap == NULL || _bn >= _bitMap->m_NOF || _bn < 1)
 	{
 		return 0;
 	}
-	i = _bn / INT_BIT;
-	shift = (int)_bn - i * INT_BIT;
+	bn_t = _bn - 1;
+	i = bn_t / INT_BIT;
+	shift = bn_t % INT_BIT;
 	bit <<= shift;
 	_bitMap->m_bits[i] |= bit;
 	BitPrint(_bitMap->m_bits[i]);
@@ -83,13 +84,14 @@ BitOff
 ************/
 int BitOff(BitMap* _bitMap, unsigned int _bn)
 {
-	int i, bit = 1, shift;
-	if(_bitMap == NULL || _bn >= _bitMap->m_NOF)
+	int i, bit = 1, shift , bn_t;
+	if(_bitMap == NULL || _bn >= _bitMap->m_NOF || _bn < 1)
 	{
 		return 0;
 	}
-	i = _bn / INT_BIT;
-	shift = (int)_bn - i * INT_BIT;
+	bn_t = _bn - 1;
+	i = bn_t / INT_BIT;
+	shift = bn_t % INT_BIT;
 	bit <<= shift;
 	bit =~ bit;
 	_bitMap->m_bits[i] &= bit;
@@ -101,14 +103,16 @@ IsBitOn
 ************/
 int IsBitOn(BitMap* _bitMap, unsigned int _bn)
 {
-	int i, bit = 1, shift;
-	if(_bitMap == NULL || _bn >= _bitMap->m_NOF)
+	int i, bit = 1, shift , bn_t;
+	if(_bitMap == NULL || _bn >= _bitMap->m_NOF || _bn < 1)
 	{
-		return -1;
+		return 0;
 	}
-	i = _bn / INT_BIT;
-	shift = (int)_bn - i * INT_BIT;
-	bit *= _bitMap->m_bits[i];
+	bn_t = _bn - 1;
+	i = bn_t / INT_BIT;
+	shift = bn_t % INT_BIT;
+	bit <<= shift;
+	bit &= _bitMap->m_bits[i];
 	return bit ? 1 : 0;
 }
 
