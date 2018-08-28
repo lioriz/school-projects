@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
-#define LENGT(arr) sizeof(arr) / sizeof(arr[0])
+#define LENGT(arr) (sizeof(arr) / sizeof(arr[0]))
 #define MAGIC 123456789
 #define IS_INVALID(V) ((V) == NULL || (V)->m_magik != MAGIC)
 
@@ -21,12 +21,12 @@ struct Vector
 Vector* VectorCreate(size_t _initialSize, size_t _extensionBblockSize)
 {
 	Vector* vector_t = malloc(sizeof(Vector));
-	if(!vector_t || ( ! _initialSize && ! _extensionBblockSize))
+	if(IS_INVALID(vector_t) || ( ! _initialSize && ! _extensionBblockSize))
 	{
 		return NULL;
 	}
 	vector_t->m_items = malloc(_initialSize * sizeof(int));
-	if( ! vector_t->m_items)
+	if(vector_t->m_items == NULL)
 	{
 		free(vector_t);
 		return NULL;
@@ -44,7 +44,7 @@ Vector* VectorCreate(size_t _initialSize, size_t _extensionBblockSize)
 
 void VectorDestroy(Vector* _vector)
 {
-	if(_vector->m_items)
+	if( ! IS_INVALID(_vector))
 	{
 		_vector->m_magic = 0;
 		free(_vector->m_items);
@@ -58,18 +58,18 @@ void VectorDestroy(Vector* _vector)
 ADTErr  VectorAdd(Vector* _vector,  int  _item)
 {
 	int* arr_tmp;
-	if(!_vector || _vector->m_magic!=MAGIC)
+	if(IS_INVALID(_vector))
 	{
 		return ERR_NOT_INITIALIZED;
 	}
 	if(_vector->m_allocatedSize == _vector->m_nItems)
 	{
-		if(_vector->m_blockSize)
+		if(_vector->m_blockSize == 0)
 		{
 			return ERR_OVERFLOW;
 		}
 		arr_tmp = realloc(_vector->m_items, sizeof(int) * (_vector->m_allocatedSize + _vector->m_blockSize));
-		if(! arr_tmp)
+		if(arr_tmp == NULL)
 		{
 			return ERR_REALLOCATION_FAILED;
 		}
@@ -84,14 +84,14 @@ ADTErr  VectorAdd(Vector* _vector,  int  _item)
 /*********************/
 /*VectorDelete*/
 /*********************/
-ADTErr  VectorDelete(Vector* _vector,  int* _item)/*missing in to *_item*/
+ADTErr  VectorDelete(Vector* _vector,  int* _item)
 {
-	int* arr_tmp;
-	if(!_vector || !_item)
+	int* arr_tmp;	
+	if(IS_INVALID(_vector) || _item == NULL)
 	{
 		return ERR_NOT_INITIALIZED;
 	}
-	if(!_vector->m_nItems)
+	if(_vector->m_nItems == 0)
 	{
 		return ERR_UNDERFLOW;
 	}
