@@ -50,6 +50,7 @@ void VectorDestroy(Vector* _vector)
 		free(_vector->m_items);
 		free(_vector);
 	}
+	_vector = NULL;
 }
 
 /*********************/
@@ -141,7 +142,7 @@ ADTErr  VectorSet(Vector *_vector, size_t _index, int  _item)
 	}
 	if(_index>=_vector->m_nItems)
 	{
-		return ERR_OVERFLOW;
+		return ERR_WRONG_INDEX;
 	}
 	_vector->m_items[_index]=_item;
 	return ERR_OK;

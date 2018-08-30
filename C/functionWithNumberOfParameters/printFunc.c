@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdarg.h>
 
-void enterTxt(char* copy, int* i_copy, char* txt_out, int* i_txt_out)
+void enterTxt(char* copy, int* i_copy, char* txt_out, int* i_txt_out)/*TODO add multiple function*/
 {
 	char* token;
 	int step;
@@ -79,8 +79,8 @@ void vargPrint(const char* txt, ...)
 
 int main()
 {
-	char str[] = "%s my name is %s, my age is %d, %%%%, my hight is %f, %% I leave in tel aviv.";
-	vargPrint(str, "Hi" ,"lior", 30, 1.82);
+	char str[] = "%s my name is %s%s, my age is %d, %%%%, my hight is %f, %% I leave in tel aviv.";
+	vargPrint(str, "Hi" ,"Lior"," Izrael", 30, 1.82);
 	return 0;	
 }
 
