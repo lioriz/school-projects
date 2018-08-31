@@ -4,7 +4,7 @@
 #include <stdlib.h>
 
 #define MAGIC 123456789
-#define IS_INVALID(V) ((V) == NULL || (V)->m_magik != MAGIC)
+#define IS_INVALID(V) ((V) == NULL || (V)->m_magic != MAGIC)
 
 struct Vector
 {
@@ -21,7 +21,7 @@ struct Vector
 Vector* VectorCreate(size_t _initialSize, size_t _extensionBblockSize)
 {
 	Vector* vector_t = malloc(sizeof(Vector));
-	if(IS_INVALID(vector_t) || ( ! _initialSize && ! _extensionBblockSize))
+	if(vector_t == NULL || (_initialSize == 0 && _extensionBblockSize == 0))
 	{
 		return NULL;
 	}
