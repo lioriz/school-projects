@@ -35,12 +35,9 @@ void ListPrint(Node* _lst)
 Node* ListFlip(Node* _node)
 {
 	Node* node_t;
-	if(_node->m_next->m_next == NULL)
+	if(_node == NULL || _node->m_next == NULL)
 	{
-		node_t = _node->m_next;
-		_node->m_next->m_next = _node;
-		_node->m_next = NULL;
-		return node_t;
+		return _node;
 	}
 	node_t = ListFlip(_node->m_next);
 	_node->m_next->m_next = _node;

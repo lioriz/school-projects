@@ -2,12 +2,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #define MAGIC 8263452
-#define IS_INVALID(V) (V == NULL || V->m_magic != MAGIC)
+#define IS_INVALID(V) ((V) == NULL || (V)->m_magic != MAGIC)
 
 
 struct Node
 {
     int     m_data;
+    Node* 	m_father;
     Node*   m_left;
     Node*   m_right;
 };
@@ -17,8 +18,6 @@ struct Tree
     Node*	m_root;
     int		m_magic;
 };
-
-
 
 void TreePrintPreOrder(Node* _root);
 void TreePrintInOrder(Node* _root);
@@ -201,14 +200,15 @@ ADTErr NodeInsert(Node** _rootPointer, Node** _nodePointer)
 	*_rootPointer = *_nodePointer;
 	return ERR_OK; 
 	}
-	else if((*_nodePointer)->m_data <(*_rootPointer)->m_data)
+	if((*_nodePointer)->m_data < (*_rootPointer)->m_data)
 	{
 		return NodeInsert(&(*_rootPointer)->m_left, _nodePointer);
 	}
-	else if((*_nodePointer)->m_data > (*_rootPointer)->m_data)
+	if((*_nodePointer)->m_data > (*_rootPointer)->m_data)
 	{
 		return NodeInsert(&(*_rootPointer)->m_right, _nodePointer);
 	}
+	free(*_nodePointer);
 	return  ERR_ALREADY_EXISTS;
 }
 
@@ -232,19 +232,15 @@ int DataFound(Node* _root, int _data)
 	{
 		return 0;
 	}
-	else if(_data == _root->m_data)
+	if(_data == _root->m_data)
 	{
 		return 1;
 	}
-	else if(_data < _root->m_data)
+	if(_data < _root->m_data)
 	{
 		return DataFound(_root->m_left, _data);
 	}
-	else if(_data > _root->m_data)
-	{
-		return DataFound(_root->m_right, _data);
-	}
-	return 0;
+	return DataFound(_root->m_right, _data);
 }
 
 

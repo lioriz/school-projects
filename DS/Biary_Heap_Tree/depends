@@ -1,0 +1,3 @@
+Heap.o: Heap.c
+HeapTestMU.o: HeapTestMU.c
+vector.o: vector.c ../include/Vector.h ../include/ADTDefs.h
