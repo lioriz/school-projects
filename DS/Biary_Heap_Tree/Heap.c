@@ -22,13 +22,16 @@ struct Heap
 
 void Heapify(Heap* _heap, size_t _index);
 void swap(Heap* _heap, size_t _index_1, size_t _index_2);
+void HeapifyUp(Heap* _heap, size_t _index);
+
 
 /*****************
 HeapBuild
 ******************/
 Heap* HeapBuild(Vector* _vector)
 {
-	size_t itemNum, i;
+	size_t itemNum;
+	int i;
 	Heap* heap;
 	/*check if the vector is initialized*/
 	if(_vector == NULL)
@@ -48,7 +51,7 @@ Heap* HeapBuild(Vector* _vector)
 	/*sort the vector with the maximum element on the top*/
 	for(i = (itemNum / 2) ; i >= 0 ; -- i)
 	{
-		Heapify(heap, i);
+		Heapify(heap, (size_t)i);
 	}	
 	heap->m_magic = MAGIC;
 	return heap;
@@ -103,13 +106,127 @@ void swap(Heap* _heap, size_t _index_1, size_t _index_2)
 	VectorGet(_heap->m_vec, _index_2, &item_2);
 	VectorSet(_heap->m_vec, _index_1, item_2);
 	VectorSet(_heap->m_vec, _index_2, item_1);
-	printf("swap\n");
+}
+/*****************
+HeapDestroy
+******************/
+void HeapDestroy(Heap* _heap)
+{
+	if(! IS_INVALID(_heap))
+	{
+		_heap->m_magic = -1;
+		free(_heap);
+		_heap = NULL;
+	}
+}
+/*****************
+HeapInsert
+******************/
+ADTErr HeapInsert(Heap* _heap, int _element)
+{
+	int status;
+	if(IS_INVALID(_heap))
+	{
+		return ERR_NOT_INITIALIZED;
+	}
+	status = VectorAdd(_heap->m_vec, _element);
+	if(status != ERR_OK)
+	{
+		return status;
+	}
+	++ _heap->m_heapSize;
+	HeapifyUp(_heap, _heap->m_heapSize);
+	return ERR_OK;
+}
+/*****************
+HeapifyUp
+******************/
+void HeapifyUp(Heap* _heap, size_t _index)
+{
+	int  pap, element;
+	size_t i_pap;
+	if(_index == 0)
+	{
+		return;
+	}
+	i_pap = (_index % 2) ? PAP_L(_index) : PAP_R(_index);
+	VectorGet(_heap->m_vec, i_pap, &pap);
+	VectorGet(_heap->m_vec, _index, &element);
+	if(pap < element)
+	{
+		swap(_heap, _index, i_pap);
+		HeapifyUp(_heap, i_pap);
+	}
+}
+/*****************
+HeapMax
+******************/
+ADTErr HeapMax(const Heap* _heap, int *_element)
+{
+	if(IS_INVALID(_heap) || NULL == _element)
+	{
+		return ERR_NOT_INITIALIZED;
+	}
+	if(_heap->m_heapSize == 0)
+	{
+		return ERR_UNDERFLOW;
+	}
+	VectorGet(_heap->m_vec, 0, _element);
+	return ERR_OK;
+}
+/*****************
+HeapExtractMax
+******************/
+ADTErr HeapExtractMax(Heap* _heap, int *_element)
+{
+	int tmp;
+	if(IS_INVALID(_heap) || NULL == _element)
+	{
+		return ERR_NOT_INITIALIZED;
+	}
+	if(_heap->m_heapSize == 0)
+	{
+		return ERR_UNDERFLOW;
+	}
+	VectorGet(_heap->m_vec, 0, _element);
+	swap(_heap, _heap->m_heapSize, 0);
+	-- _heap->m_heapSize;
+	VectorDelete(_heap->m_vec, &tmp);
+	Heapify(_heap, 0);
+	return ERR_OK;
+}
+/*****************
+HeapSize
+******************/
+int HeapSize(const Heap* _heap)
+{
+	if(IS_INVALID(_heap))
+	{
+		return -1;
+	}
+	return _heap->m_heapSize;
+}
+/*****************
+HeapPrint
+******************/
+void HeapPrint(const Heap* _heap)
+{
+	int i, element;
+	if(IS_INVALID(_heap))
+	{
+		return;
+	}
+	for(i = 0 ; i < _heap->m_heapSize ; ++ i)
+	{
+		VectorGet(_heap->m_vec, (size_t)i, &element);
+		printf("%d ", element);
+	}
+	printf("\n");
 }
 
 
-void HeapDestroy(Heap* _heap);
-ADTErr HeapInsert(Heap* _heap, int _element);
-ADTErr HeapMax(const Heap* _heap, int *_element);
-ADTErr HeapExtractMax(Heap* _heap, int *_element);
-int HeapSize(const Heap* _heap);
-void HeapPrint(const Heap* _heap);
+
+
+
+
+
