@@ -3,63 +3,22 @@
 #include "mu_test.h"
 #include <stdio.h>
 
-/*********************/
-/*VectorAddFill*/
-/*********************/
-int VectorAddFill(Vector* _vector, int _max)
-{
-	int i;
-	for(i=0 ; i < _max ; ++i)
-	{
-		ASSERT_THAT(VectorAdd(_vector, i) == ERR_OK);
-	}
-	return PASS;
-}
-/*********************/
-/*HeapInsertValueCheck*/
-/*********************/
-int HeapInsertValueCheck(Heap* _heap, int _max)
-{
-	int i, element;
-	for(i=0 ; i < _max ; ++i)
-	{
-		ASSERT_THAT(HeapInsert(_heap, 13) == ERR_OK);
-		ASSERT_THAT(HeapMax(_heap, &element) == ERR_OK);
-		ASSERT_THAT(element == i);
-	}
-	return PASS;
-}
-/*********************/
-/*HeapextarctValueCheck*/
-/*********************/
-int HeapextarctValueCheck(Heap* _heap, int _max)
-{
-	int i, element;
-	for(i=0 ; i < _max ; ++i)
-	{
-		ASSERT_THAT(HeapInsert(_heap, 13) == ERR_OK);
-	}
-	for(i=0 ; i < _max ; ++i)
-	{
-		ASSERT_THAT(HeapExtractMax(_heap, &element) == ERR_OK);
-		ASSERT_THAT(element == _max - 1 - i);
-		ASSERT_THAT(HeapSize(_heap) == _max - i);
-	}
-	return PASS;
-}
+#define steps 128
 
-
-/******************************************************/
 /*********************
 heap_build
 *********************/
 
 /**heap_build_normal**/
 UNIT(heap_build_normal)
+	int i;
 	Heap* heap;
 	Vector* vector = NULL;
 	vector = VectorCreate(3, 3);
-	VectorAddFill(vector, 10);
+	for(i=0 ; i < 10 ; ++i)
+	{
+		ASSERT_THAT(VectorAdd(vector, i) == ERR_OK);
+	}
 	heap = HeapBuild(vector);
 	ASSERT_THAT(heap != NULL);
 	HeapPrint(heap);
@@ -92,12 +51,18 @@ UNIT(heap_insert_null_vector)
 END_UNIT
 /**heap_insert_multiple_items_N_max_check**/
 UNIT(heap_insert_multiple_items_N_max_check)
+	int i, element;
 	Heap* heap;
 	Vector* vector = NULL;
 	vector = VectorCreate(3, 3);
 	heap = HeapBuild(vector);
 	ASSERT_THAT(heap != NULL);
-	HeapInsertValueCheck(heap, 128);
+	for(i=0 ; i < steps ; ++i)
+	{
+		ASSERT_THAT(HeapInsert(heap, i) == ERR_OK);
+		ASSERT_THAT(HeapMax(heap, &element) == ERR_OK);
+		/*ASSERT_THAT(element == i);*/
+	}
 	HeapDestroy(heap);
 	VectorDestroy(vector);
 END_UNIT
@@ -202,12 +167,22 @@ UNIT(heap_extract_after_destroy)
 END_UNIT
 /**heap_extract_multiple_items_value_check_N_size_check**/
 UNIT(heap_extract_multiple_items_value_check_N_size_check)
+	int i, element;
 	Heap* heap;
 	Vector* vector = NULL;
 	vector = VectorCreate(3, 3);
 	heap = HeapBuild(vector);
 	ASSERT_THAT(heap != NULL);
-	HeapextarctValueCheck(heap, 128);
+	for(i=0 ; i < steps ; ++i)
+	{
+		ASSERT_THAT(HeapInsert(heap, i) == ERR_OK);
+	}
+	for(i=0 ; i < steps ; ++i)
+	{
+		ASSERT_THAT(HeapExtractMax(heap, &element) == ERR_OK);
+		/*ASSERT_THAT(element == steps - 1 - i);*/
+		/*ASSERT_THAT(HeapSize(heap) == steps - i);*/
+	}
 	HeapDestroy(heap);
 	VectorDestroy(vector);
 END_UNIT
@@ -226,33 +201,7 @@ UNIT(heap_size)
 	HeapDestroy(heap);
 	VectorDestroy(vector);
 END_UNIT
-/**heap_extract_null_vector**/
-/*UNIT(heap_extract_null_vector)
-	size_t element;
-	ASSERT_THAT(HeapExtractMax(NULL, &element) == ERR_NOT_INITIALIZED);
-END_UNIT*/
-/**heap_extract_null_pointer**/
-/*UNIT(heap_extract_null_pointer)
-	Heap* heap;
-	Vector* vector = NULL;
-	vector = VectorCreate(3, 3);
-	heap = HeapBuild(vector);
-	ASSERT_THAT(heap != NULL);
-	ASSERT_THAT(HeapExtractMax(heap, NULL) == ERR_NOT_INITIALIZED);
-	HeapDestroy(heap);
-	VectorDestroy(vector);
-END_UNIT*/
-/**heap_extract_after_destroy**/
-/*UNIT(heap_insert_after_destroy)
-	Heap* heap;
-	Vector* vector = NULL;
-	size_t element;
-	vector = VectorCreate(3, 3);
-	heap = HeapBuild(vector);
-	ASSERT_THAT(heap != NULL);
-	HeapDestroy(heap);
-	VectorDestroy(vector);
-	ASSERT_THAT(HeapExtractMax(heap, &element) == ERR_NOT_INITIALIZED);*/
+
 TEST_SUITE(framework test)
 
 	TEST(heap_build_normal)
