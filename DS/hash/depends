@@ -1,0 +1,2 @@
+HashSetMU.o: HashSetMU.c
+HashSet.o: HashSet.c

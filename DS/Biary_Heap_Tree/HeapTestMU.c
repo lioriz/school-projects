@@ -61,7 +61,7 @@ UNIT(heap_insert_multiple_items_N_max_check)
 	{
 		ASSERT_THAT(HeapInsert(heap, i) == ERR_OK);
 		ASSERT_THAT(HeapMax(heap, &element) == ERR_OK);
-		/*ASSERT_THAT(element == i);*/
+		ASSERT_THAT(element == i);
 	}
 	HeapDestroy(heap);
 	VectorDestroy(vector);
@@ -179,9 +179,9 @@ UNIT(heap_extract_multiple_items_value_check_N_size_check)
 	}
 	for(i=0 ; i < steps ; ++i)
 	{
+		ASSERT_THAT(HeapSize(heap) == steps - i);
 		ASSERT_THAT(HeapExtractMax(heap, &element) == ERR_OK);
-		/*ASSERT_THAT(element == steps - 1 - i);*/
-		/*ASSERT_THAT(HeapSize(heap) == steps - i);*/
+		ASSERT_THAT(element == steps - 1 - i);
 	}
 	HeapDestroy(heap);
 	VectorDestroy(vector);

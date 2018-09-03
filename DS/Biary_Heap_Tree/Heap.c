@@ -8,6 +8,7 @@
 #define LEFT(I) (I) * 2 + 1
 #define RIGHT(I) (I) * 2 + 2
 #define PAPA(I) (((I) - 1) / 2) 
+#define IS_NOT_EXIST(I) ((I) >= _heap->m_heapSize)
 #define IS_INVALID(H) ((H) == NULL || (H)->m_magic != MAGIC)
 
 struct Heap
@@ -29,15 +30,19 @@ HeapBuild
 Heap* HeapBuild(Vector* _vector)
 {
 	size_t itemNum;
-	int i;
+	int i, status;
 	Heap* heap;
 	
 	if(_vector == NULL)
 	{
 		return NULL;
 	}
-	/*TODO check if vector initialized*/
-	VectorItemsNum(_vector, &itemNum);
+
+	status = VectorItemsNum(_vector, &itemNum);
+	if(status != ERR_OK)
+	{
+		return NULL;
+	}
 
 	heap = (Heap*)malloc(sizeof(Heap));
 	if(NULL == heap)
@@ -62,15 +67,15 @@ static void Heapify(Heap* _heap, size_t _index)
 {
 	int left, right, pap;
 	
-	if(LEFT(_index) >= _heap->m_heapSize)
+	if(IS_NOT_EXIST(LEFT(_index)))
 	{
 		return;
 	}
 	
 	VectorGet(_heap->m_vec, _index, &pap);
 	VectorGet(_heap->m_vec, LEFT(_index), &left);
-	/*TODO macro exist*/
-	if(RIGHT(_index) >= _heap->m_heapSize)
+
+	if(IS_NOT_EXIST(RIGHT(_index)))
 	{
 		if(left > pap)
 		{

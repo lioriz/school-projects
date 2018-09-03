@@ -9,7 +9,9 @@ typedef enum
     ERR_REALLOCATION_FAILED,
     ERR_UNDERFLOW,
     ERR_OVERFLOW,
-    ERR_WRONG_INDEX
+    ERR_WRONG_INDEX,
+    ERR_ALREADY_EXISTS,
+    ERR_NOT_FOUND
     /* Stack  Errors */
 } ADTErr;
 
