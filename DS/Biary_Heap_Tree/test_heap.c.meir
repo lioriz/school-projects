@@ -1,0 +1,210 @@
+#include <stdio.h>
+
+#include "Heap.h"
+#include "mu_test.h"
+
+UNIT(heap_build_null_vector)
+    ASSERT_THAT( HeapBuild(NULL) == NULL );
+END_UNIT
+
+UNIT(heap_build_valid)
+    int max;
+    Heap *h;
+    Vector *v = VectorCreate(1, 2);
+    VectorAdd(v, 3);
+    VectorAdd(v, 2);
+    VectorAdd(v, 5);
+    h = HeapBuild(v);
+    ASSERT_THAT( h != NULL && VectorGet(v, 0, &max) == ERR_OK && (max == 5) );
+END_UNIT
+
+
+
+UNIT(heap_insert_null_heap)
+    ASSERT_THAT( HeapInsert(NULL, 3) == ERR_NOT_INITIALIZED );
+END_UNIT
+
+UNIT(heap_insert_valid)
+    int max;
+    Heap *h;
+    Vector *v = VectorCreate(1, 2);
+    VectorAdd(v, 3);
+    VectorAdd(v, 2);
+    h = HeapBuild(v);
+    ASSERT_THAT( HeapInsert(h, 6) == ERR_OK );
+    ASSERT_THAT( VectorGet(v, 0, &max) == ERR_OK && (max == 6) );
+    ASSERT_THAT( HeapInsert(h, 1) == ERR_OK );
+    ASSERT_THAT( VectorGet(v, 0, &max) == ERR_OK && (max == 6) );
+END_UNIT
+
+
+
+UNIT(heap_max_null_heap)
+    int max;
+    ASSERT_THAT( HeapMax(NULL, &max) == ERR_NOT_INITIALIZED );
+END_UNIT
+
+UNIT(heap_max_null_element)
+    Vector *v = VectorCreate(1, 2);
+    Heap *h;
+    VectorAdd(v, 1);
+    h = HeapBuild(v);
+    ASSERT_THAT( HeapMax(h, NULL) == ERR_NOT_INITIALIZED );
+END_UNIT
+
+UNIT(heap_max_empty_heap)
+    int max;
+    Vector *v = VectorCreate(1, 2);
+    Heap *h = HeapBuild(v);
+    ASSERT_THAT( HeapMax(h, &max) == ERR_UNDERFLOW );
+END_UNIT
+
+UNIT(heap_max_valid)
+    int max;
+    Heap *h;
+    Vector *v = VectorCreate(1, 2);
+    VectorAdd(v, 1);
+    VectorAdd(v, 8);
+    VectorAdd(v, 4);
+    h = HeapBuild(v);
+    ASSERT_THAT( HeapMax(h, &max) == ERR_OK && max == 8 );
+END_UNIT
+
+
+
+UNIT(heap_extract_max_null_heap)
+    int max;
+    ASSERT_THAT( HeapExtractMax(NULL, &max) == ERR_NOT_INITIALIZED );
+END_UNIT
+
+UNIT(heap_extract_max_null_element)
+    Vector *v = VectorCreate(1, 2);
+    Heap *h;
+    VectorAdd(v, 1);
+    h = HeapBuild(v);
+    ASSERT_THAT( HeapExtractMax(h, NULL) == ERR_NOT_INITIALIZED );
+END_UNIT
+
+UNIT(heap_extract_max_empty_heap)
+    int max;
+    Vector *v = VectorCreate(1, 2);
+    Heap *h = HeapBuild(v);
+    ASSERT_THAT( HeapExtractMax(h, &max) == ERR_UNDERFLOW );
+END_UNIT
+
+UNIT(heap_extract_max_valid)
+    int max, value;
+    Heap *h;
+    Vector *v = VectorCreate(1, 2);
+    VectorAdd(v, 1);
+    VectorAdd(v, 8);
+    VectorAdd(v, 4);
+    h = HeapBuild(v);
+    ASSERT_THAT( HeapExtractMax(h, &max) == ERR_OK && max == 8 );
+    ASSERT_THAT( VectorGet(v, 0, &value) == ERR_OK && value == 4 );
+    ASSERT_THAT( VectorGet(v, 1, &value) == ERR_OK && value == 1 );
+END_UNIT
+
+
+
+UNIT(heap_size_null_heap)
+    ASSERT_THAT( HeapSize(NULL) == -1 );
+END_UNIT
+
+UNIT(heap_size_valid)
+    Heap *h;
+    Vector *v = VectorCreate(1, 2);
+    VectorAdd(v, 1);
+    VectorAdd(v, 8);
+    VectorAdd(v, 4);
+    h = HeapBuild(v);
+    ASSERT_THAT( HeapSize(h) == 3 );
+END_UNIT
+
+UNIT(heap_size_after_extract_max)
+    int max;
+    Heap *h;
+    Vector *v = VectorCreate(1, 2);
+    VectorAdd(v, 1);
+    VectorAdd(v, 8);
+    VectorAdd(v, 4);
+    h = HeapBuild(v);
+    HeapExtractMax(h, &max);
+    ASSERT_THAT( HeapSize(h) == 2 );
+END_UNIT
+
+UNIT(heap_size_after_insert)
+    Heap *h;
+    Vector *v = VectorCreate(1, 2);
+    VectorAdd(v, 1);
+    VectorAdd(v, 8);
+    VectorAdd(v, 4);
+    h = HeapBuild(v);
+    HeapInsert(h, 2);
+    ASSERT_THAT( HeapSize(h) == 4 );
+END_UNIT
+
+
+UNIT(heap_destroy_null_heap)
+    HeapDestroy(NULL);
+END_UNIT
+
+UNIT(heap_destroy_valid)
+    Heap *h;
+    Vector *v = VectorCreate(1, 2);
+    VectorAdd(v, 1);
+    h = HeapBuild(v);
+    HeapDestroy(h);
+    ASSERT_THAT( HeapSize(h) == -1 );
+END_UNIT
+
+
+
+UNIT(heap_print_null_heap)
+    HeapPrint(NULL);
+END_UNIT
+
+UNIT(heap_print_valid)
+    Heap *h;
+    Vector *v = VectorCreate(1, 2);
+    VectorAdd(v, 1);
+    VectorAdd(v, 6);
+    VectorAdd(v, 3);
+    VectorAdd(v, 9);
+    VectorAdd(v, 2);
+    h = HeapBuild(v);
+    HeapPrint(h);
+END_UNIT
+
+
+
+TEST_SUITE(Max Heap Tester)
+
+    TEST(heap_build_null_vector)
+	TEST(heap_build_valid)
+
+    TEST(heap_insert_null_heap)
+    TEST(heap_insert_valid)
+
+    TEST(heap_max_null_heap)
+    TEST(heap_max_null_element)
+    TEST(heap_max_empty_heap)
+    TEST(heap_max_valid)
+
+    TEST(heap_extract_max_null_heap)
+    TEST(heap_extract_max_null_element)
+    TEST(heap_extract_max_empty_heap)
+    TEST(heap_extract_max_valid)
+
+    TEST(heap_size_null_heap)
+    TEST(heap_size_valid)
+    TEST(heap_size_after_extract_max)
+    TEST(heap_size_after_insert)
+
+    TEST(heap_destroy_null_heap)
+    TEST(heap_destroy_valid)
+
+    TEST(heap_print_null_heap)
+    TEST(heap_print_valid)
+
+END_SUITE
