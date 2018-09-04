@@ -72,7 +72,7 @@ ADTErr BubbleSort (int* _arr, size_t _len)
 		return ERR_NOT_INITIALIZED;
 	}
 	
-	for(i = 0 ; i < _len ; ++i) /*giong over the array*/
+	for(i = 0 ; i < _len ; ++i) /*giong over the array and check for each element if sorted*/
 	{
 		isSorted = BiggestToEnd(_arr, 1, (int)(_len - i));/*giong over the array, swap the biggest element to the end*/
 		if(isSorted == SORTED) break;
@@ -102,12 +102,12 @@ ADTErr ShakeSort  (int* _arr, size_t _len)
 		return ERR_NOT_INITIALIZED;
 	}
 	
-	for(i = 0 ; i < _len ; ++i) /*giong over the array*/
+	for(i = 0 ; i < _len ; ++i) /*giong over the array and check for each element if sorted*/
 	{
 		isSorted = BiggestToEnd(_arr, (i + 1), (int)(_len - i));/*giong over the array, swap the biggest element to the end*/
 		if(isSorted == SORTED) break;
 				
-		isSorted = SmallestToBeginning(_arr, (int)(_len - 1 - i), i);/*giong over the array, swap the smallest element to the beggining*/
+		isSorted = SmallestToBeginning(_arr, (int)(_len - 1 - i), i);/*giong over the array, swap the smallest element to the begining*/
 		if(isSorted == SORTED) break;
 	}
 	
@@ -133,7 +133,7 @@ ADTErr InsertionSort (int* _arr, size_t _len)
 		return ERR_NOT_INITIALIZED;
 	}
 	
-	for(i = 1 ; i < _len ; ++i)/*giong over the array*/
+	for(i = 1 ; i < _len ; ++i)/*giong over the array and check for each element if sorted*/
 	{
 		if(_arr[i] < _arr[i - 1])/*check if the previous element is bigger*/
 		{
