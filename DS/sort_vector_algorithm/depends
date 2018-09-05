@@ -1,0 +1,4 @@
+SortingMU.o: SortingMU.c ../include/SortingArr.h ../include/ADTDefs.h \
+ ../include/mu_test.h
+Sorting.o: Sorting.c
+Vector.o: Vector.c ../include/Vector.h ../include/ADTDefs.h
