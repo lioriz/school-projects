@@ -129,14 +129,16 @@ ADTErr MergeSortFunc (Vector* _vecFrom, Vector* _vecTo, int _from, int _to, KeyC
 	
 	return ERR_OK;
 }
-
-insertVal(Vector* _vec, int* _vecIndex, int* _fromIndex, int* _fromLen, int _fromVal)
-				{ 
-					VectorSet(_vec, _vecIndex, _fromVal);
-					++_vecIndex;
-					++_fromIndex;
-					--_fromLen;
-				}
+/*******************
+INSERT_VAL
+*******************/
+void insertVal(Vector* _vec, int* _vecIndex, int* _fromIndex, int* _fromLen, int _fromVal)
+{ 
+	VectorSet(_vec, _vecIndex, _fromVal);
+	++*_vecIndex;
+	++*_fromIndex;
+	--*_fromLen;
+}
 /*******************
 MERGE_VEC_FUNC
 *******************/
