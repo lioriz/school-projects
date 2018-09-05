@@ -185,7 +185,7 @@ UNIT(hash_multiple_test)
 	int i;
 	size_t maxCollisionsEver;
 	float averageCollisions;
-	set = HashSetCreate(STEPS, 0.9, HashFunc);
+	set = HashSetCreate(STEPS, 0.7, HashFunc);
 	for(i = 1 ; i < STEPS ; ++i)
 	{
 		ASSERT_THAT(HashSetInsert(set, (size_t)i) == ERR_OK);
@@ -202,6 +202,7 @@ UNIT(hash_multiple_test)
 	}
 	HashSetDestroy(set);
 END_UNIT
+
 TEST_SUITE(framework test)
 
 	TEST(hash_create_normal)

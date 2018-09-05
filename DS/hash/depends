@@ -1,2 +1,3 @@
-HashSetMU.o: HashSetMU.c
-HashSet.o: HashSet.c
+HashSet.o: HashSet.c ../include/HashSet.h ../include/ADTDefs.h
+HashSetMU_lior.o: HashSetMU_lior.c ../include/HashSet.h \
+ ../include/ADTDefs.h ../include/mu_test.h

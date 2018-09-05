@@ -4,7 +4,6 @@
 #include "HashSet.h"
 
 #define MAGIC 0x76256ad76ec
-#define MIN_VAL 1
 
 #define IS_INVALID(H) ((H) == NULL || (H)->m_magic != MAGIC)
 #define HASH_TEST(KEY, CARDINALITY) KEY % CARDINALITY
@@ -16,7 +15,7 @@ struct HashSet
     size_t  	m_magic;
 /*        Array of items    */
     int*    	m_items;
-/*        arrey size    */
+/*        Array size    */
     size_t  	m_size;
 /*        max capacity    */
     size_t  	m_capacity;
@@ -62,7 +61,7 @@ HashSet* HashSetCreate(size_t _capacity, float _loadFactor, size_t (*_hashFuncti
 {
 	HashSet* set;
 	int cardinality;
-	if(0 == _capacity || 0 == _loadFactor)
+	if(0 == _capacity || 0 == _loadFactor || NULL == _hashFunction)
 	{
 		return NULL;
 	}
@@ -75,7 +74,7 @@ HashSet* HashSetCreate(size_t _capacity, float _loadFactor, size_t (*_hashFuncti
 		cardinality += 2;
 	}
 	/*allocate the hash and the arrey(hash->m_items)*/
-	set = (HashSet*)malloc(sizeof(HashSet));
+	set = (HashSet*) malloc(sizeof(HashSet));
 	if(NULL == set)
 	{
 		return NULL;
@@ -88,7 +87,6 @@ HashSet* HashSetCreate(size_t _capacity, float _loadFactor, size_t (*_hashFuncti
 		return NULL;
 	}
 	/*initialize the hash struct*/
-	set->m_magic = MAGIC;
 	set->m_size = cardinality;
 	set->m_capacity = _capacity;
 	set->m_noItems = 0;
@@ -96,6 +94,7 @@ HashSet* HashSetCreate(size_t _capacity, float _loadFactor, size_t (*_hashFuncti
 	set->m_insertCount = 0; 
 	set->m_totalRehash = 0;
 	set->m_hashFunc = *_hashFunction;
+	set->m_magic = MAGIC;
 	
 	return set;
 }
@@ -120,17 +119,28 @@ HashSetInsert
 ADTErr HashSetInsert(HashSet* _set, size_t _data)
 {
 	size_t key, reHashCount = 0;
-	if(IS_INVALID(_set) || _data <= 0)
+	if(IS_INVALID(_set) || _data == 0)
 	{
 		return ERR_NOT_INITIALIZED;
 	}
-	/*check if the arrey is full*/
+	/*check if the array is full*/
 	if(_set->m_noItems == _set->m_capacity)
 	{
 		return ERR_OVERFLOW;
 	}
-	key = _set->m_hashFunc(_data);
+	key = _set->m_hashFunc(_data);/*TODO not use the word key, write this two lines in one line*/
 	key = HASH_TEST(key, _set->m_size);
+	
+	
+/*TODO change the while
+
+for(index = HASH(_set, _data ; 
+	NOT_FREE(_set, index) ;
+	index = REHASH(_set, index))
+
+*/
+
+
 	while(1)
 	{
 		if(_set->m_items[key] <= 0)
@@ -148,7 +158,9 @@ ADTErr HashSetInsert(HashSet* _set, size_t _data)
 		key = _set->m_hashFunc(key + _data);
 		key = HASH_TEST(key, _set->m_size);
 	}
+	
 	_set->m_totalRehash = _set->m_totalRehash + reHashCount;
+	
 	if(_set->m_maxRehashedOps < reHashCount)
 	{
 		_set->m_maxRehashedOps = reHashCount;
@@ -161,13 +173,15 @@ HashSetRemove
 ADTErr HashSetRemove(HashSet* _set, size_t _data)
 {
 	size_t key, reHashCount = 0;
-	if(IS_INVALID(_set) || _data <= 0)
+
+	if(IS_INVALID(_set) || _data == 0)
 	{
 		return ERR_NOT_INITIALIZED;
 	}
 	/*check if the arrey is full*/
 	key = _set->m_hashFunc(_data);
 	key = HASH_TEST(key, _set->m_size);
+	
 	while(reHashCount <= _set->m_maxRehashedOps)
 	{
 		if(_set->m_items[key] == _data)
@@ -180,6 +194,7 @@ ADTErr HashSetRemove(HashSet* _set, size_t _data)
 		key = _set->m_hashFunc(key + _data);
 		key = HASH_TEST(key, _set->m_size);
 	}
+	
 	return ERR_NOT_FOUND;
 }
 /*****************
@@ -188,7 +203,7 @@ HashSetContains
 int HashSetContains(const HashSet* _set, size_t _data)
 {
 	size_t key, reHashCount = 0;
-	if(IS_INVALID(_set) || _data <= 0)
+	if(IS_INVALID(_set) || _data == 0)
 	{
 		return 0;
 	}
@@ -212,11 +227,7 @@ HashSetSize
 *****************/
 size_t HashSetSize(const HashSet* _set)
 {
-	if(IS_INVALID(_set))
-	{
-		return 0;
-	}
-	return _set->m_noItems;
+	return (IS_INVALID(_set)) ? 0 : _set->m_noItems;
 }
 /*****************
 HashSetStatistics
