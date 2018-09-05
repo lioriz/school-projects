@@ -1,3 +1,0 @@
-SortingMU.o: SortingMU.c ../include/Vector.h ../include/ADTDefs.h \
- ../include/Sorting.h ../include/mu_test.h
-Sorting.o: Sorting.c ../include/Sorting.h ../include/ADTDefs.h
