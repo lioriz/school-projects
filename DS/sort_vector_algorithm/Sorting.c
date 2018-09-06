@@ -5,6 +5,24 @@
 #include "Sorting.h"
 #define AVERAGE(A, B) (((A) + (B)) / 2)
 
+typedef int (*GetKey)(int _value);
+
+static int base;
+static int dig;
+
+/*********************
+GetKey
+*********************/
+static int Key(int _value)
+{
+	int i;
+	for(i = 0 ; i < dig - 1 ; ++i)
+	{
+		_value /= base;
+	}
+	return _value % base;
+}
+
 /*******************
 BIGGEST_TO_END
 *******************/
@@ -203,7 +221,6 @@ Vector* SortCreateVector(size_t _len)
 	}
 	return vec;
 }
-
 /*******************
 BUBBLESORT
 *******************/
@@ -400,60 +417,130 @@ COUNTINGSORT
 ADTErr CountingSort (Vector* _vec, int _maxValue)
 {
 	size_t len;
-	int value, count1, count2, i;
-	Vector *vecB, *vecC;/*vecB- temporary vector for the sotrted lisc. vecC- list of the values*/
+	int value, i;
+	int *tmpArr, *valueList;/*tmpArr- temporary array for the sotrted list. valueList- list of the values*/
 	
-	if(NULL == _vec)
+	if(VectorItemsNum(_vec, &len) != ERR_OK) return ERR_NOT_INITIALIZED;
+	
+	tmpArr = (int*)malloc(len * sizeof(int));
+	if(NULL == tmpArr) return ERR_ALLOCATION_FAILED;
+
+	
+	valueList = (int*)calloc((_maxValue + 1) , sizeof(int));
+	if(NULL == valueList)
 	{
-		return ERR_NOT_INITIALIZED;
-	}
-	
-	VectorItemsNum(_vec, &len);
-	vecB = SortCreateVector(len);
-	
-	if(NULL == vecB)
-	{
+		free(tmpArr);
 		return ERR_ALLOCATION_FAILED;
 	}
 	
-	vecC = SortCreateVector(_maxValue);
-	
-	if(NULL == vecB)
+	for(i = 0 ; i < len ; ++i)/*the number of repitition of every value in the list*/
 	{
-		free(vecB);
-		return ERR_ALLOCATION_FAILED;
-	}
-	
-	for(i = 0 ; i < _maxValue + 1 ; ++i)/*the number of repitition of every value in the list list*/
-	{
-		VectorGet(_vec, i, &value);
-		VectorGet(vecC, value, &count1);
-		VectorSet(vecC, value, count1 + 1);
+		VectorGet(_vec, (size_t)i, &value);
+		++valueList[value];
 	}
 	
 	for(i = 1 ; i < _maxValue + 1 ; ++i)/*the cumulative amount of the elment, representing their place in the sort list*/
 	{
-		VectorGet(vecC, i - 1, &count1);
-		VectorGet(vecC, i, &count2);
-		VectorSet(vecC, i, count1 + count2);
+		valueList[i] += valueList[i - 1];
 	}
 	
-	for(i = len - 1 ; i >= 0 ; --i)/*to keep the sort stability, going over the vector _vec from the end, put every value in his place according to vecC[value] and subtract vecC[value] by one*/
+	for(i = len - 1 ; i >= 0 ; --i)/*to keep the sort stability, going over the vector _vec from the end, put every value in his place according to valueList*/
 	{
-		VectorGet(_vec, i, &value);
-		VectorGet(vecC, value, &count1);
-		VectorSet(vecB, count1, value);
-		VectorSet(vecC, value, count1 - 1);
+		VectorGet(_vec, (size_t)i, &value);
+		tmpArr[valueList[value] - 1] = value;
+		--valueList[value];
 	}
 	
-	for(i = 0 ; i < len ; ++i)/*copy the list from temporery vector vecB to the vector _vec*/
+	for(i = 0 ; i < len ; ++i)/*copy the list from temporery array to vector _vec*/
 	{
-		VectorGet(vecB, i, &value);
-		VectorSet(_vec, i, value);
+		VectorSet(_vec, (size_t)i, tmpArr[i]);
 	}
+	
+	free(tmpArr);
+	free(valueList);
 	
 	return ERR_OK;
 }
+/*******************
+RADIX_COUNTING_SORT
+*******************/
+
+void RadixCountingSort (Vector* _vec, int _maxValue, GetKey _func)
+{
+	size_t len;
+	int value, i;
+	int *tmpArr, *valueList;/*tmpArr- temporary array for the sotrted list. valueList- list of the values*/
+	
+	if(VectorItemsNum(_vec, &len) != ERR_OK) return;
+	
+	tmpArr = (int*)malloc(len * sizeof(int));
+	if(NULL == tmpArr) return;
+
+	
+	valueList = (int*)calloc((_maxValue + 1) , sizeof(int));
+	if(NULL == valueList)
+	{
+		free(tmpArr);
+		return;
+	}
+	
+	for(i = 0 ; i < len ; ++i)/*the number of repitition of every value in the list acording to his key*/
+	{
+		VectorGet(_vec, (size_t)i, &value);
+		++valueList[_func(value)];
+	}
+	
+	for(i = 1 ; i < _maxValue + 1 ; ++i)/*the cumulative amount of the elment, representing their place in the sort list*/
+	{
+		valueList[i] += valueList[i - 1];
+	}
+	
+	for(i = len - 1 ; i >= 0 ; --i)/*to keep the sort stability, going over the vector _vec from the end, put every value in his place according to valueList*/
+	{
+		VectorGet(_vec, (size_t)i, &value);
+		tmpArr[valueList[_func(value)] - 1] = value;
+		--valueList[_func(value)];
+	}
+	
+	for(i = 0 ; i < len ; ++i)/*copy the list from temporery array to vector _vec*/
+	{
+		VectorSet(_vec, (size_t)i, tmpArr[i]);
+	}
+	
+	free(tmpArr);
+	free(valueList);
+	
+	return;
+}
+/*******************
+RADIXSORT
+*******************/
+/**
+ * @brief Radix Sort
+ * 	Sort the numbers by digits in some base (Radix), using stable counting sort
+ * for each digit
+ * Complexity:
+ * 		Time  - O(d*n), where d is number of digits 
+ *		Space - O(n + radix)
+ * @param[in-out]	_vector: to be sorted
+ * @param[in]		_radix: the calculation base
+ * @return ERR_OK on success
+ */
+ADTErr RadixSort(Vector* _vec, int _radix, int _nDigits)
+{
+	base = _radix;
+	for(dig  = 1 ; dig <= _nDigits ; ++dig)
+	{
+		RadixCountingSort (_vec, _radix -1, Key);
+	}
+	return ERR_OK;
+}
+
+
+
+
+
+
 
 
 

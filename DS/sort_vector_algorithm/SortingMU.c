@@ -1,8 +1,12 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
 
 #include "Sorting.h"
 #include "mu_test.h"
 
+#define EVEN_STEPS 16000
+#define ODD_STEPS 16001
 
 /*********************
 KeyCompare
@@ -20,27 +24,53 @@ static  int Descending(int _first, int _second)
 /*********************
 VectorInput
 *********************/
-static void VectorInput(Vector* _vec, char* _funcName)
+static void VectorInput(Vector* _vecEven, Vector* _vecOdd, char* _funcName)
 {
-	int i, len, element;
+	int i, element;
 	
-	printf("\n*******************************************\n    %s  \n\n", _funcName);
+	printf("\n****************************************************\n    %s  \n\n", _funcName);
 	
-	printf("Please enter vector size.\n");
-	scanf("%d", &len);
-	
-	printf("Please enter the elements:\n");
-	
-	for(i = 0 ; i < len ; ++i)
+	srand (time(NULL));
+	for(i = 0 ; i < EVEN_STEPS ; ++i)
 	{
-		scanf("%d", &element);
-		VectorAdd(_vec, element);
+		element = rand() % 1000;     /*element in the range 0 to 999*/
+		VectorAdd(_vecEven, element);
+	}
+	
+	for(i = 0 ; i < ODD_STEPS ; ++i)
+	{
+		element = rand() % 1000;     
+		VectorAdd(_vecOdd, element);
 	}
 }
+
+/*********************
+VectorTestInput
+*********************/
+/*static void VectorTestInput(Vector* _vecEven, Vector* _vecOdd, char* _funcName)
+{
+	int i, element;
+	
+	printf("\n**************************TEST**********************\n    %s  \n\n", _funcName);
+	
+	srand (time(NULL));
+	for(i = 0 ; i < 8 ; ++i)
+	{
+		element = rand() % 6 + 1;     
+		VectorAdd(_vecEven, element);
+	}
+	
+	for(i = 0 ; i < 7 ; ++i)
+	{
+		element = rand() % 6 + 1;     
+		VectorAdd(_vecOdd, element);
+	}
+}*/
+
 /*********************
 PrintVector
 *********************/
-static void PrintVector(Vector* _vec)
+/*static void PrintVector(Vector* _vec)
 {
 	int i, element;
 	size_t len;
@@ -54,7 +84,7 @@ static void PrintVector(Vector* _vec)
 	}
 	
 	printf("\n\n");
-}
+}*/
 /*********************
 SortStatus
 *********************/
@@ -92,141 +122,282 @@ bubble_sort
 *********************/
 /**bubble_sort_acsending**/
 UNIT(bubble_sort_acsending)
-	Vector* vec;
-	vec = VectorCreate(3, 3);
-	VectorInput(vec, "bubble_sort_acsending");
-	PrintVector(vec);
-	ASSERT_THAT(BubbleSort (vec, Acsending) == ERR_OK);
-	PrintVector(vec);
-	ASSERT_THAT(SortStatus(vec, Acsending) == SORTED);
-	VectorDestroy(vec);
+	Vector* vecEven;
+	Vector* vecOdd;
+	clock_t t;
+	
+	vecEven = VectorCreate(3, 3);
+	vecOdd = VectorCreate(3, 3);
+	
+	VectorInput(vecEven, vecOdd, "bubble_sort_acsending");
+	
+	t = clock();
+	ASSERT_THAT(BubbleSort (vecEven, Acsending) == ERR_OK);
+	t = clock() - t;
+	ASSERT_THAT(SortStatus(vecEven, Acsending) == SORTED);
+	printf ("bubble_sort (%f seconds).\n", ((float)t)/CLOCKS_PER_SEC);
+	
+	ASSERT_THAT(BubbleSort (vecOdd, Acsending) == ERR_OK);
+	ASSERT_THAT(SortStatus(vecOdd, Acsending) == SORTED);
+	
+	VectorDestroy(vecEven);
+	VectorDestroy(vecOdd);
 END_UNIT
 /**bubble_sort_decsending**/
 UNIT(bubble_sort_decsending)
-	Vector* vec;
-	vec = VectorCreate(3, 3);
-	VectorInput(vec, "bubble_sort_decsending");
-	PrintVector(vec);
-	ASSERT_THAT(BubbleSort (vec, Descending) == ERR_OK);
-	PrintVector(vec);
-	ASSERT_THAT(SortStatus(vec, Descending) == SORTED);
-	VectorDestroy(vec);
+	Vector* vecEven;
+	Vector* vecOdd;
+	
+	vecEven = VectorCreate(3, 3);
+	vecOdd = VectorCreate(3, 3);
+	
+	VectorInput(vecEven, vecOdd, "bubble_sort_decsending");
+	
+	ASSERT_THAT(BubbleSort (vecEven, Descending) == ERR_OK);
+	ASSERT_THAT(SortStatus(vecEven, Descending) == SORTED);
+	
+	ASSERT_THAT(BubbleSort (vecOdd, Descending) == ERR_OK);
+	ASSERT_THAT(SortStatus(vecOdd, Descending) == SORTED);
+	
+	VectorDestroy(vecEven);
+	VectorDestroy(vecOdd);
 END_UNIT
 /*********************
 shake_sort
 *********************/
 /**shake_sort_acsending**/
 UNIT(shake_sort_acsending)
-	Vector* vec;
-	vec = VectorCreate(3, 3);
-	VectorInput(vec, "shake_sort_acsending");
-	PrintVector(vec);
-	ASSERT_THAT(ShakeSort (vec, Acsending) == ERR_OK);
-	PrintVector(vec);
-	ASSERT_THAT(SortStatus(vec, Acsending) == SORTED);
-	VectorDestroy(vec);
+	Vector* vecEven;
+	Vector* vecOdd;
+	clock_t t;
+	
+	vecEven = VectorCreate(3, 3);
+	vecOdd = VectorCreate(3, 3);
+	
+	VectorInput(vecEven, vecOdd, "shake_sort_acsending");
+	
+	t = clock();
+	ASSERT_THAT(ShakeSort (vecEven, Acsending) == ERR_OK);
+	t = clock() - t;
+	ASSERT_THAT(SortStatus(vecEven, Acsending) == SORTED);
+	printf ("shake_sort (%f seconds).\n", ((float)t)/CLOCKS_PER_SEC);
+	
+	ASSERT_THAT(ShakeSort (vecOdd, Acsending) == ERR_OK);
+	ASSERT_THAT(SortStatus(vecOdd, Acsending) == SORTED);
+	
+	VectorDestroy(vecEven);
+	VectorDestroy(vecOdd);
 END_UNIT
 /**shake_sort_decsending**/
 UNIT(shake_sort_decsending)
-	Vector* vec;
-	vec = VectorCreate(3, 3);
-	VectorInput(vec, "shake_sort_decsending");
-	PrintVector(vec);
-	ASSERT_THAT(ShakeSort (vec, Descending) == ERR_OK);
-	PrintVector(vec);
-	ASSERT_THAT(SortStatus(vec, Descending) == SORTED);
-	VectorDestroy(vec);
+	Vector* vecEven;
+	Vector* vecOdd;
+	
+	vecEven = VectorCreate(3, 3);
+	vecOdd = VectorCreate(3, 3);
+	
+	VectorInput(vecEven, vecOdd, "shake_sort_decsending");
+	
+	ASSERT_THAT(ShakeSort (vecEven, Descending) == ERR_OK);
+	ASSERT_THAT(SortStatus(vecEven, Descending) == SORTED);
+	
+	ASSERT_THAT(ShakeSort (vecOdd, Descending) == ERR_OK);
+	ASSERT_THAT(SortStatus(vecOdd, Descending) == SORTED);
+	
+	VectorDestroy(vecEven);
+	VectorDestroy(vecOdd);
 END_UNIT
 /*********************
 insertion_sort
 *********************/
 /**insertion_sort_acsending**/
 UNIT(insertion_sort_acsending)
-	Vector* vec;
-	vec = VectorCreate(3, 3);
-	VectorInput(vec, "insertion_sort_acsending");
-	PrintVector(vec);
-	ASSERT_THAT(InsertionSort (vec, Acsending) == ERR_OK);
-	PrintVector(vec);
-	ASSERT_THAT(SortStatus(vec, Acsending) == SORTED);
-	VectorDestroy(vec);
+	Vector* vecEven;
+	Vector* vecOdd;
+	clock_t t;
+	
+	vecEven = VectorCreate(3, 3);
+	vecOdd = VectorCreate(3, 3);
+	
+	VectorInput(vecEven, vecOdd, "insertion_sort_acsending");
+	
+	t = clock();
+	ASSERT_THAT(InsertionSort (vecEven, Acsending) == ERR_OK);
+	t = clock() - t;
+	ASSERT_THAT(SortStatus(vecEven, Acsending) == SORTED);
+	printf ("insertion_sort (%f seconds).\n", ((float)t)/CLOCKS_PER_SEC);
+	
+	ASSERT_THAT(InsertionSort (vecOdd, Acsending) == ERR_OK);
+	ASSERT_THAT(SortStatus(vecOdd, Acsending) == SORTED);
+	
+	VectorDestroy(vecEven);
+	VectorDestroy(vecOdd);
 END_UNIT
 /**insertion_sort_decsending**/
 UNIT(insertion_sort_decsending)
-	Vector* vec;
-	vec = VectorCreate(3, 3);
-	VectorInput(vec, "insertion_sort_decsending");
-	PrintVector(vec);
-	ASSERT_THAT(InsertionSort (vec, Descending) == ERR_OK);
-	PrintVector(vec);
-	ASSERT_THAT(SortStatus(vec, Descending) == SORTED);
-	VectorDestroy(vec);
+	Vector* vecEven;
+	Vector* vecOdd;
+	
+	vecEven = VectorCreate(3, 3);
+	vecOdd = VectorCreate(3, 3);
+	
+	VectorInput(vecEven, vecOdd, "insertion_sort_decsending");
+	
+	ASSERT_THAT(InsertionSort (vecEven, Descending) == ERR_OK);
+	ASSERT_THAT(SortStatus(vecEven, Descending) == SORTED);
+	
+	ASSERT_THAT(InsertionSort (vecOdd, Descending) == ERR_OK);
+	ASSERT_THAT(SortStatus(vecOdd, Descending) == SORTED);
+	
+	VectorDestroy(vecEven);
+	VectorDestroy(vecOdd);
 END_UNIT
 /*********************
 quick_sort
 *********************/
 /**quick_sort_acsending**/
 UNIT(quick_sort_acsending)
-	Vector* vec;
-	vec = VectorCreate(3, 3);
-	VectorInput(vec, "quick_sort_acsending");
-	PrintVector(vec);
-	ASSERT_THAT(QuickSort (vec, Acsending) == ERR_OK);
-	PrintVector(vec);
-	ASSERT_THAT(SortStatus(vec, Acsending) == SORTED);
-	VectorDestroy(vec);
+	Vector* vecEven;
+	Vector* vecOdd;
+	clock_t t;
+	
+	vecEven = VectorCreate(3, 3);
+	vecOdd = VectorCreate(3, 3);
+	
+	VectorInput(vecEven, vecOdd, "quick_sort_acsending");
+	
+	t = clock();
+	ASSERT_THAT(QuickSort (vecEven, Acsending) == ERR_OK);
+	t = clock() - t;
+	ASSERT_THAT(SortStatus(vecEven, Acsending) == SORTED);
+	printf ("quick_sort (%f seconds).\n", ((float)t)/CLOCKS_PER_SEC);
+	
+	ASSERT_THAT(QuickSort (vecOdd, Acsending) == ERR_OK);
+	ASSERT_THAT(SortStatus(vecOdd, Acsending) == SORTED);
+	
+	VectorDestroy(vecEven);
+	VectorDestroy(vecOdd);
 END_UNIT
 /**quick_sort_decsending**/
 UNIT(quick_sort_decsending)
-	Vector* vec;
-	vec = VectorCreate(3, 3);
-	VectorInput(vec, "quick_sort_decsending");
-	PrintVector(vec);
-	ASSERT_THAT(QuickSort (vec, Descending) == ERR_OK);
-	PrintVector(vec);
-	ASSERT_THAT(SortStatus(vec, Descending) == SORTED);
-	VectorDestroy(vec);
+	Vector* vecEven;
+	Vector* vecOdd;
+	
+	vecEven = VectorCreate(3, 3);
+	vecOdd = VectorCreate(3, 3);
+	
+	VectorInput(vecEven, vecOdd, "quick_sort_decsending");
+	
+	ASSERT_THAT(QuickSort (vecEven, Descending) == ERR_OK);
+	ASSERT_THAT(SortStatus(vecEven, Descending) == SORTED);
+	
+	ASSERT_THAT(QuickSort (vecOdd, Descending) == ERR_OK);
+	ASSERT_THAT(SortStatus(vecOdd, Descending) == SORTED);
+	
+	VectorDestroy(vecEven);
+	VectorDestroy(vecOdd);
 END_UNIT
 /*********************
 merge_sort
 *********************/
 /**merge_sort_acsending**/
 UNIT(merge_sort_acsending)
-	Vector* vec;
-	vec = VectorCreate(3, 3);
-	VectorInput(vec, "merge_sort_acsending");
-	PrintVector(vec);
-	ASSERT_THAT(MergeSort (vec, Acsending) == ERR_OK);
-	PrintVector(vec);
-	ASSERT_THAT(SortStatus(vec, Acsending) == SORTED);
-	VectorDestroy(vec);
+	Vector* vecEven;
+	Vector* vecOdd;
+	clock_t t;
+	
+	vecEven = VectorCreate(3, 3);
+	vecOdd = VectorCreate(3, 3);
+	
+	VectorInput(vecEven, vecOdd, "merge_sort_acsending");
+	
+	t = clock();
+	ASSERT_THAT(MergeSort (vecEven, Acsending) == ERR_OK);
+	t = clock() - t;
+	ASSERT_THAT(SortStatus(vecEven, Acsending) == SORTED);
+	printf ("merge_sort (%f seconds).\n", ((float)t)/CLOCKS_PER_SEC);
+	
+	ASSERT_THAT(MergeSort (vecOdd, Acsending) == ERR_OK);
+	ASSERT_THAT(SortStatus(vecOdd, Acsending) == SORTED);
+	
+	VectorDestroy(vecEven);
+	VectorDestroy(vecOdd);
 END_UNIT
 /**merge_sort_decsending**/
 UNIT(merge_sort_decsending)
-	Vector* vec;
-	vec = VectorCreate(3, 3);
-	VectorInput(vec, "merge_sort_decsending");
-	PrintVector(vec);
-	ASSERT_THAT(MergeSort (vec, Descending) == ERR_OK);
-	PrintVector(vec);
-	ASSERT_THAT(SortStatus(vec, Descending) == SORTED);
-	VectorDestroy(vec);
+	Vector* vecEven;
+	Vector* vecOdd;
+	
+	vecEven = VectorCreate(3, 3);
+	vecOdd = VectorCreate(3, 3);
+	
+	VectorInput(vecEven, vecOdd, "merge_sort_decsending");
+	
+	ASSERT_THAT(MergeSort (vecEven, Descending) == ERR_OK);
+	ASSERT_THAT(SortStatus(vecEven, Descending) == SORTED);
+	
+	ASSERT_THAT(MergeSort (vecOdd, Descending) == ERR_OK);
+	ASSERT_THAT(SortStatus(vecOdd, Descending) == SORTED);
+	
+	VectorDestroy(vecEven);
+	VectorDestroy(vecOdd);
 END_UNIT
 /*********************
 counting_sort
 *********************/
 /**counting_sort**/
 UNIT(counting_sort)
-	Vector* vec;
-	vec = VectorCreate(3, 3);
-	VectorInput(vec, "counting_sort-max_value_9");
-	PrintVector(vec);
-	ASSERT_THAT(CountingSort (vec, 9) == ERR_OK);
-	PrintVector(vec);
-	ASSERT_THAT(SortStatus(vec, Acsending) == SORTED);
-	VectorDestroy(vec);
+	Vector* vecEven;
+	Vector* vecOdd;
+	clock_t t;
+	
+	vecEven = VectorCreate(3, 3);
+	vecOdd = VectorCreate(3, 3);
+	
+	VectorInput(vecEven, vecOdd, "counting_sort");
+	
+	t = clock();
+	ASSERT_THAT(CountingSort (vecEven, 999) == ERR_OK);
+	t = clock() - t;
+	ASSERT_THAT(SortStatus(vecEven, Acsending) == SORTED);
+	printf ("counting_sort (%f seconds).\n", ((float)t)/CLOCKS_PER_SEC);
+	
+	ASSERT_THAT(CountingSort (vecOdd, 999) == ERR_OK);
+	ASSERT_THAT(SortStatus(vecOdd, Acsending) == SORTED);
+	
+	VectorDestroy(vecEven);
+	VectorDestroy(vecOdd);
+END_UNIT
+/*********************
+radix_sort
+*********************/
+/**radix_sort**/
+UNIT(radix_sort)
+	Vector* vecEven;
+	Vector* vecOdd;
+	clock_t t;
+	
+	vecEven = VectorCreate(3, 3);
+	vecOdd = VectorCreate(3, 3);
+	
+	VectorInput(vecEven, vecOdd, "radix_sort");
+	
+	t = clock();
+	ASSERT_THAT(RadixSort (vecEven, 10, 3) == ERR_OK);
+	t = clock() - t;
+	ASSERT_THAT(SortStatus(vecEven, Acsending) == SORTED);
+	printf ("radix_sort (%f seconds).\n", ((float)t)/CLOCKS_PER_SEC);
+	
+	ASSERT_THAT(RadixSort (vecOdd, 10, 3) == ERR_OK);
+	ASSERT_THAT(SortStatus(vecOdd, Acsending) == SORTED);
+	
+	VectorDestroy(vecEven);
+	VectorDestroy(vecOdd);
 END_UNIT
 
+
+
+/*********************************************/
 TEST_SUITE(framework test)
 	
 	/*TEST(bubble_sort_acsending)
@@ -240,6 +411,7 @@ TEST_SUITE(framework test)
 	TEST(merge_sort_acsending)
 	TEST(merge_sort_decsending)*/
 	TEST(counting_sort)
+	TEST(radix_sort)
 			
 END_SUITE
 
