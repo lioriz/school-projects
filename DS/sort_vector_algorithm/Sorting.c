@@ -100,6 +100,60 @@ ADTErr QuickSortFunc(Vector* _vec, int _from, int _to, KeyCompare _func)
 	return ERR_OK;
 }
 /*******************
+MERGE_INSERT_VAL
+*******************/
+/*insert the value to the vector, advence the vector ans the sublist index and short the sublist length*/
+void MergeInsertVal(Vector* _vec, int* _vecIndex, int* _fromIndex, int* _fromLen, int _fromVal)
+{ 
+	VectorSet(_vec, (size_t)*_vecIndex, _fromVal);
+	++*_vecIndex;
+	++*_fromIndex;
+	--*_fromLen;
+}
+/*******************
+MARGE_SUBLISTS
+*******************/
+/*merge and sort the returned sorted sublists into one sorted list*/
+void MargeSublists(Vector* _vecFrom, Vector* _vecTo, int _from, int _to, KeyCompare _func)
+{
+	int leftVal, rightVal, leftLen, rightLen, leftIndex, rightIndex, toIndex; 
+	
+	leftLen = AVERAGE(_from, _to) - _from + 1;/*initialize the sub lists length*/
+	rightLen = _to - AVERAGE(_from, _to);
+	
+	leftIndex = _from;/*initialize the indexes*/
+	rightIndex = AVERAGE(_from, _to) + 1;
+	toIndex = _from;
+	
+	while(leftLen != 0 || rightLen != 0)/*the loop goes on until bouth of the sublists length are zero*/
+	{
+		VectorGet(_vecFrom, leftIndex, &leftVal);
+		VectorGet(_vecFrom, rightIndex, &rightVal);
+		
+		if(leftLen > 0 && rightLen > 0)/*if bouth of the sublists length bigger then zero*/
+		{
+			if(_func(leftVal, rightVal) >= 0)
+			{
+				MergeInsertVal(_vecTo, &toIndex, &leftIndex, &leftLen, leftVal);
+			}
+			else
+			{
+				MergeInsertVal(_vecTo, &toIndex, &rightIndex, &rightLen, rightVal);
+			}
+		}
+		
+		else if(leftLen)/*else, if one sublist length is zero insert the other*/
+		{
+			MergeInsertVal(_vecTo, &toIndex, &leftIndex, &leftLen, leftVal);
+		}
+		
+		else
+		{
+			MergeInsertVal(_vecTo, &toIndex, &rightIndex, &rightLen, rightVal);
+		}
+	}
+}
+/*******************
 MERGE_SORT_FUNC
 *******************/
 /**
@@ -116,70 +170,40 @@ MERGE_SORT_FUNC
  * @param[in]		_compFunc: key comparator
  * @return ERR_OK on success
  */
-ADTErr MergeSortFunc (Vector* _vecFrom, Vector* _vecTo, int _from, int _to, KeyCompare _func)
+void MergeSortFunc (Vector* _vecFrom, Vector* _vecTo, int _from, int _to, KeyCompare _func)
 {
-	if((_to - from) < 1) return ERR_OK;
+	int i, element;
 	
-	MergeSortFunc (_vecFrom, _vecTo, _from, AVERAGE(_from, _to), _func);/*left side*/
-	MergeSortFunc (_vecFrom, _vecTo, AVERAGE(_from, _to) + 1, _to, _func);/*right side*/
+	if((_to - _from) < 1) return;/*stop condition when the vector length is les then one*/
 	
-	MargeVecFunc(_vecFrom, _vecTo, _from, _to, _func);
+	MergeSortFunc (_vecFrom, _vecTo,   _from,                     AVERAGE(_from, _to),   _func);/*left side*/
+	MergeSortFunc (_vecFrom, _vecTo,   AVERAGE(_from, _to) + 1,   _to,                   _func);/*right side*/
 	
-	_vecFrom->m_items = _vecTo->m_items;
+	MargeSublists(_vecFrom, _vecTo, _from, _to, _func);/*merge and sort the returned sorted sublists into one sorted list*/
 	
-	return ERR_OK;
-}
-/*******************
-INSERT_VAL
-*******************/
-void insertVal(Vector* _vec, int* _vecIndex, int* _fromIndex, int* _fromLen, int _fromVal)
-{ 
-	VectorSet(_vec, _vecIndex, _fromVal);
-	++*_vecIndex;
-	++*_fromIndex;
-	--*_fromLen;
-}
-/*******************
-MERGE_VEC_FUNC
-*******************/
-void MargeVecFunc(Vector* _vecFrom, Vector* _vecTo, int _from, int _to, _func)
-{
-	int leftVal, rightVal, leftLen, rightLen, leftIndex, rightIndex, toIndex; 
-	
-	leftLen = AVERAGE(_from, _to) - _from + 1;
-	rightLen = _to - AVERAGE(_from, _to);
-	
-	leftIndex = _from;
-	rightIndex = AVERAGE(_from, _to) + 1;
-	toIndex = _from;
-	
-	while(leftLen == 0 && rightLen == 0)
+	for(i = _from ; i <= _to ; ++i)
 	{
-		VectorGet(_vecFrom, leftIndex, &leftVal);
-		VectorGet(_vecFrom, rightIndex, &rightVal);
-		if(leftLen > 0 && rightLen > 0)
-		{
-			if(leftVal < rightVal)
-			{
-				insertVal(_vecTo, &toIndex, &leftIndex, &leftLen, leftVal);
-			}
-			else
-			{
-				VectorSet(_vecTo, toIndex, rightVal);
-				++toIndex;
-				++rightIndex;
-				--rightLen;
-			}
-		}
-		if(leftVal < rightVal)
-			{
-				VectorSet(_vecTo, toIndex, leftVal);
-				++toIndex;
-				++leftIndex;
-				--leftLen;
-			}
-	}
+		VectorGet(_vecTo, i, &element);
+		VectorSet(_vecFrom, i, element);
+	} 
 }
+/*******************
+SORT_CREATE_VECTOR
+*******************/
+Vector* SortCreateVector(size_t _len)
+{
+	Vector* vec;
+	int i; 
+	
+	vec = VectorCreate(_len, 3);
+	
+	for(i = 0 ; i < _len ; ++i)/*initializing the vector*/
+	{
+		VectorAdd(vec, 0);
+	}
+	return vec;
+}
+
 /*******************
 BUBBLESORT
 *******************/
@@ -312,6 +336,11 @@ ADTErr QuickSort(Vector* _vec, KeyCompare _func)
 {
 	size_t len;
 	
+	if(NULL == _vec)
+	{
+		return ERR_NOT_INITIALIZED;
+	}
+	
 	VectorItemsNum(_vec, &len);
 	
 	return QuickSortFunc(_vec, 0, len - 1, _func);
@@ -330,7 +359,105 @@ MERGESORT
  * @param[in]		_compFunc: key comparator
  * @return ERR_OK on success
  */
-ADTErr MergeSort (Vector* _vec, KeyCompare _func);
+ADTErr MergeSort (Vector* _vec, KeyCompare _func)
+{
+	size_t len;
+	Vector* vecTmp;
+	
+	if(NULL == _vec)
+	{
+		return ERR_NOT_INITIALIZED;
+	}
+	
+	VectorItemsNum(_vec, &len);
+	vecTmp = SortCreateVector(len);
+	
+	if(NULL == vecTmp)
+	{
+		return ERR_ALLOCATION_FAILED;
+	}
+	
+	MergeSortFunc(_vec,  vecTmp, 0, len - 1, _func);
+	VectorDestroy(vecTmp);
+	
+	return ERR_OK;
+}
+/*******************
+COUNTINGSORT
+*******************/
+/**
+ * @brief Counting Sort
+ *  Using the knowledge of the value range, count the number of
+ * appearences of each value in the unsorted array and then rearrange
+ * the values in accending or descending order
+ * Complexity:
+ * 		Time  - O(n + max), where m is high value of range [0,max]
+ *		Space - O(n + max)
+ * @param[in-out]	_vector: to be sorted
+ * @param[]			_maxValue: the value range
+ * @return ERR_OK on success
+ */
+ADTErr CountingSort (Vector* _vec, int _maxValue)
+{
+	size_t len;
+	int value, count1, count2, i;
+	Vector *vecB, *vecC;/*vecB- temporary vector for the sotrted lisc. vecC- list of the values*/
+	
+	if(NULL == _vec)
+	{
+		return ERR_NOT_INITIALIZED;
+	}
+	
+	VectorItemsNum(_vec, &len);
+	vecB = SortCreateVector(len);
+	
+	if(NULL == vecB)
+	{
+		return ERR_ALLOCATION_FAILED;
+	}
+	
+	vecC = SortCreateVector(_maxValue);
+	
+	if(NULL == vecB)
+	{
+		free(vecB);
+		return ERR_ALLOCATION_FAILED;
+	}
+	
+	for(i = 0 ; i < _maxValue + 1 ; ++i)/*the number of repitition of every value in the list list*/
+	{
+		VectorGet(_vec, i, &value);
+		VectorGet(vecC, value, &count1);
+		VectorSet(vecC, value, count1 + 1);
+	}
+	
+	for(i = 1 ; i < _maxValue + 1 ; ++i)/*the cumulative amount of the elment, representing their place in the sort list*/
+	{
+		VectorGet(vecC, i - 1, &count1);
+		VectorGet(vecC, i, &count2);
+		VectorSet(vecC, i, count1 + count2);
+	}
+	
+	for(i = len - 1 ; i >= 0 ; --i)/*to keep the sort stability, going over the vector _vec from the end, put every value in his place according to vecC[value] and subtract vecC[value] by one*/
+	{
+		VectorGet(_vec, i, &value);
+		VectorGet(vecC, value, &count1);
+		VectorSet(vecB, count1, value);
+		VectorSet(vecC, value, count1 - 1);
+	}
+	
+	for(i = 0 ; i < len ; ++i)/*copy the list from temporery vector vecB to the vector _vec*/
+	{
+		VectorGet(vecB, i, &value);
+		VectorSet(_vec, i, value);
+	}
+	
+	return ERR_OK;
+}
+
+
+
+
 
 
 

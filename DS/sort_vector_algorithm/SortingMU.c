@@ -24,7 +24,7 @@ static void VectorInput(Vector* _vec, char* _funcName)
 {
 	int i, len, element;
 	
-	printf("\n    %s  \n\n", _funcName);
+	printf("\n*******************************************\n    %s  \n\n", _funcName);
 	
 	printf("Please enter vector size.\n");
 	scanf("%d", &len);
@@ -105,7 +105,7 @@ END_UNIT
 UNIT(bubble_sort_decsending)
 	Vector* vec;
 	vec = VectorCreate(3, 3);
-	VectorInput(vec, "Descending");
+	VectorInput(vec, "bubble_sort_decsending");
 	PrintVector(vec);
 	ASSERT_THAT(BubbleSort (vec, Descending) == ERR_OK);
 	PrintVector(vec);
@@ -187,11 +187,49 @@ UNIT(quick_sort_decsending)
 	ASSERT_THAT(SortStatus(vec, Descending) == SORTED);
 	VectorDestroy(vec);
 END_UNIT
-
+/*********************
+merge_sort
+*********************/
+/**merge_sort_acsending**/
+UNIT(merge_sort_acsending)
+	Vector* vec;
+	vec = VectorCreate(3, 3);
+	VectorInput(vec, "merge_sort_acsending");
+	PrintVector(vec);
+	ASSERT_THAT(MergeSort (vec, Acsending) == ERR_OK);
+	PrintVector(vec);
+	ASSERT_THAT(SortStatus(vec, Acsending) == SORTED);
+	VectorDestroy(vec);
+END_UNIT
+/**merge_sort_decsending**/
+UNIT(merge_sort_decsending)
+	Vector* vec;
+	vec = VectorCreate(3, 3);
+	VectorInput(vec, "merge_sort_decsending");
+	PrintVector(vec);
+	ASSERT_THAT(MergeSort (vec, Descending) == ERR_OK);
+	PrintVector(vec);
+	ASSERT_THAT(SortStatus(vec, Descending) == SORTED);
+	VectorDestroy(vec);
+END_UNIT
+/*********************
+counting_sort
+*********************/
+/**counting_sort**/
+UNIT(counting_sort)
+	Vector* vec;
+	vec = VectorCreate(3, 3);
+	VectorInput(vec, "counting_sort-max_value_9");
+	PrintVector(vec);
+	ASSERT_THAT(CountingSort (vec, 9) == ERR_OK);
+	PrintVector(vec);
+	ASSERT_THAT(SortStatus(vec, Acsending) == SORTED);
+	VectorDestroy(vec);
+END_UNIT
 
 TEST_SUITE(framework test)
 	
-	TEST(bubble_sort_acsending)
+	/*TEST(bubble_sort_acsending)
 	TEST(bubble_sort_decsending)
 	TEST(shake_sort_acsending)
 	TEST(shake_sort_decsending)
@@ -199,6 +237,9 @@ TEST_SUITE(framework test)
 	TEST(insertion_sort_decsending)
 	TEST(quick_sort_acsending)
 	TEST(quick_sort_decsending)
+	TEST(merge_sort_acsending)
+	TEST(merge_sort_decsending)*/
+	TEST(counting_sort)
 			
 END_SUITE
 
