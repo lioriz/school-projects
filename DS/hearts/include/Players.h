@@ -7,7 +7,7 @@
 typedef struct Player Player;
 
 Player* PlayerCreate(char* _name, int _type);
-void PlayerDestroid(Player* _player);
+void PlayerDestroy(Player* _player);
 ADTErr PlayerTakeCard(Player* _player, int _cardId);
 ADTErr PlayerDisCard(Player* _player, int _cardId);
 int PlayerHaveCard(Player* _player, int _cardId);

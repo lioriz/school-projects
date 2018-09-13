@@ -15,6 +15,7 @@ typedef enum {
 					front,
 					none
 } ExchangeMode;
+
 /*****************
 GameCreate
 *****************/

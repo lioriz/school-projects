@@ -2,18 +2,15 @@
 #define __DEAL_H__
 
 #include "ADTDefs.h"
-/*#include "Trick.h"
 #include "Players.h"
-#include "Vectors.h"*/
 
-typedef struct Player Player;
 
-/*Player* PlayerCreate(char* _name, int _type);
-void PlayerDestroid(Player* _player);
-ADTErr PlayerTakeCard(Player* _player, int _cardId);
-ADTErr PlayerDisCard(Player* _player, int _cardId);
-int PlayerHaveCard(Player* _player, int _cardId);*/
+typedef struct Deal Deal;
+typedef enum ExchangeMode ExchangeMode;
 
+Deal* DealCreate(void);
+void DealDestroy(Deal* _deal);
+ADTErr DealPlay(Player* _player1, Player* _player2, Player* _player3, Player* _player4, ExchangeMode _mode);
 
 
 #endif /*__DEAL_H__*/

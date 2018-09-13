@@ -3,6 +3,7 @@
 
 #include "Players.h"
 #include "Vectors.h"
+#include "Cards.h"
 
 struct Player{
 				char* m_name;
@@ -12,17 +13,13 @@ struct Player{
 				int m_nOfTakes;
 };
 
-typedef enum {
-					clubs,
-					hearts,
-					dimonds,
-					spades
-} CardsSuits;
+
 
 typedef enum {
 					robot,
 					player
 } Type;
+
 /*****************
 PlayerCreate
 *****************/
