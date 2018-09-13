@@ -29,14 +29,17 @@ void PlayerDestroy(Player* _player);
 /**
  * @brief Pleyar Take Card
  * 		.
- * @param[in]	player name as string
- * @param[in]	player type robot/player	
- * @return pointer to player
+ * @param[in]	pointer to player
+ * @param[in]	card id as integer	
+ * @return ERR_OK on success
  */
 ADTErr PlayerTakeCard(Player* _player, int _cardId);
-ADTErr PlayerDisCard(Player* _player, int _cardId);
+
+
+/*TODO Ggive three*/
 int PlayerHaveCard(Player* _player, int _cardId);
-ADTErr PlayerDisCard(Player* _player, Trick* _trick);
+
+ADTErr PlayerPlay(Player* _player, Trick* _trick);
 ADTErr PlayerGetTrick(Player* _player, Trick* _trick);
 
 

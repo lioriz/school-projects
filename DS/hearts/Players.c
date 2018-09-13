@@ -57,9 +57,9 @@ int PlayerHaveCard(Player* _player, int _cardId);
 	printf(the function PlayerHaveCard...);
 }
 /*****************
-PlayerDisCard
+PlayerPlay
 *****************/
-ADTErr PlayerDisCard(Player* _player, Trick* _trick);
+ADTErr PlayerPlay(Player* _player, Trick* _trick);
 {
 	printf(the function PlayerDisCard...);
 }
