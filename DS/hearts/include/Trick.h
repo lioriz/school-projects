@@ -2,7 +2,7 @@
 #define __TRICK_H__
 
 typedef struct {
-				int m_table[4];
+				int* m_table;
 				int m_points;
 				int m_wasHearts;
 } Trick;

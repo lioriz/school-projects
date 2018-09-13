@@ -3,7 +3,7 @@
 
 #include "Players.h"
 #include "Vectors.h"
-#include "Cards.h"
+
 
 struct Player{
 				char* m_name;
@@ -13,23 +13,23 @@ struct Player{
 				int m_nOfTakes;
 };
 
-
-
-typedef enum {
+enum PlayerType{
 					robot,
 					player
-} Type;
+};
 
 /*****************
-PlayerCreate
+Player Create
 *****************/
-Player* PlayerCreate(char* _name, int _type)
+
+Player* PlayerCreate(char* _name, Type _playerType)
 {
 	printf(the function PlayerCreate...);
 }
 /*****************
 PlayerDestroid
 *****************/
+
 void PlayerDestroid(Player* _player);
 {
 	printf(the function PlayerDestroid...);
@@ -37,6 +37,7 @@ void PlayerDestroid(Player* _player);
 /*****************
 PlayerTakeCard
 *****************/
+
 ADTErr PlayerTakeCard(Player* _player, int _cardId);
 {
 	printf(the function PlayerTakeCard...);

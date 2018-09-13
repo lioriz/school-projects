@@ -2,7 +2,6 @@
 #include <stdlib.h>
 
 #include "Deck.h"
-#include "Cards.h"
 
 /*****************
 DeckCreate

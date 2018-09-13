@@ -1,17 +1,39 @@
 #ifndef __DEAL_H__
 #define __DEAL_H__
 
-#include "ADTDefs.h"
 #include "Players.h"
-#include "Deck.h"
+
 
 
 typedef struct Deal Deal;
 typedef enum ExchangeMode ExchangeMode;
 
-Deal* DealCreate(void);
+/**
+ * @brief Deal Create
+ * 		create the deal and initialize the pararmeters.
+ * @param[in]		pointer to players
+ * @return pointer to deal
+ */
+Deal* DealCreate(player* _players);
+
+/**
+ * @brief Deal Destroy
+ * 		destroy the deal 
+ * @param[in]		pointer to deal
+ * @return void
+ */
 void DealDestroy(Deal* _deal);
-ADTErr DealPlay(Player* _players, ExchangeMode _mode);
+
+/**
+ * @brief Deal play
+ * 		start the round and play 13 tricks.
+ *		the function exchange the cards at the beginning of the round.
+ *		the function decide who is the winner in every trick and who will start on the next round.
+ * @param[in]		exchange mode.
+ * @param[in]		game score.
+ * @return ERR_OK on success
+ */
+ADTErr DealPlay(ExchangeMode _mode, int* _score);
 
 
 #endif /*__DEAL_H__*/

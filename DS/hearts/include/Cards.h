@@ -1,6 +1,8 @@
 #ifndef __CARDS_H__
 #define __CARDS_H__
 
+#include "ADTDefs.h"
+
 typedef struct Cards Cards;
 typedef enum CardsSuits CardsSuits;
 
