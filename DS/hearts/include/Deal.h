@@ -25,6 +25,14 @@ Deal* DealCreate(player* _players);
 void DealDestroy(Deal* _deal);
 
 /**
+ * @brief Deal Deal
+ * 		deal the cards to the players.
+ * @param[in]		deck.
+ * @return ERR_OK on success
+ */
+ADTErr DealDeal(Deck* _deck);
+
+/**
  * @brief Deal play
  * 		start the round and play 13 tricks.
  *		the function exchange the cards at the beginning of the round.

@@ -19,7 +19,7 @@ typedef enum PlayerType PlayerType;
 Player* PlayerCreate(char* _name, Type _playerType);
 
 /**
- * @brief Pleyar Sestroy
+ * @brief Player Destroy
  * 		destroy the player.
  * @param[in]	pointer to player
  * @return void
@@ -27,20 +27,62 @@ Player* PlayerCreate(char* _name, Type _playerType);
 void PlayerDestroy(Player* _player);
 
 /**
- * @brief Pleyar Take Card
- * 		.
+ * @brief Player Take Card
+ * 		the player get the card and put it in the vector
  * @param[in]	pointer to player
  * @param[in]	card id as integer	
  * @return ERR_OK on success
  */
 ADTErr PlayerTakeCard(Player* _player, int _cardId);
 
+/**
+ * @brief Player Give Card
+ * 		the player gives card
+ * @param[in]	pointer to player
+ * @param[in/out]	pointer to integer 	
+ * @return ERR_OK on success
+ */
+ADTErr PlayerGiveCard(Player* _player, int* _cardId);
 
-/*TODO Ggive three*/
+/**
+ * @brief Player Have Card
+ * 		check if the player have card
+ * @param[in]	pointer to player
+ * @param[in]	card id as integer	 	
+ * @return 1 if found, 0 if not
+ */
 int PlayerHaveCard(Player* _player, int _cardId);
 
+/**
+ * @brief Player Play
+ * 		the player play with the trick
+ * @param[in]	pointer to player
+ * @param[in/out]	pointer to trick	 	
+ * @return ERR_OK on success
+ */
 ADTErr PlayerPlay(Player* _player, Trick* _trick);
+
+/**
+ * @brief Player Get Trick
+ * 		the player receive the trick
+ * @param[in]	pointer to player
+ * @param[in/out]	pointer to trick	 	
+ * @return ERR_OK on success
+ */
 ADTErr PlayerGetTrick(Player* _player, Trick* _trick);
+
+/**
+ * @brief Player Sort Hand
+ * 		the function sort the cards in the hand
+ * @param[in]	pointer to player
+ * @return ERR_OK on success
+ */
+ADTErr PlayerSortHand(Player* _player);
 
 
 #endif /*__PLAYERS_H__*/
+
+
+
+
+

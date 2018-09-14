@@ -3,9 +3,17 @@
 
 #include "Deck.h"
 
+struct Deck{
+			Cards* m_cards;
+};
+
 /*****************
 DeckCreate
 *****************/
+/*
+	create the deck
+	create the cards
+*/
 Deck* DeckCreate(void);
 {
 	printf(the function DeckCreate...);
@@ -13,21 +21,22 @@ Deck* DeckCreate(void);
 /*****************
 DeckDestroy
 *****************/
+/*
+	destroy the deck
+	destroy the cards
+*/
 void DeckDestroy(Deck* _deck);
 {
 	printf(the function DeckDestroy...);
 }
 /*****************
-DeckSuffle
+DeckShuffle
 *****************/
-ADTErr DeckSuffle(Cards* _cards);
+/*
+	shuffle the cards on thr deck
+*/
+ADTErr DeckShuffle(Cards* _cards);
 {
-	printf(the function DeckSuffle...);
+	printf(the function DeckShuffle...);
 }
-/*****************
-DeckDeal
-*****************/
-ADTErr DeckDeal(Cards* _cards);
-{
-	printf(the function DeckDeal...);
-}
+

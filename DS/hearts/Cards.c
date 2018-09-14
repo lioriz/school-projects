@@ -4,50 +4,98 @@
 #include "Cards.h"
 
 struct Cards{
-				int* m_cards;
-				int m_nOfCards;
+				vector* m_cards; /*vector of the cards*/
 };
 
 enum CardsSuits{
-					clubs,
-					hearts,
-					dimonds,
-					spades
+					CLUBS = 0,
+					HEARTS,
+					DIMONDS,
+					SPADES
+};
+
+enum CardsRank{
+					TWO = 0,
+					THREE,
+					FOUR,
+					FIVE,
+					SIX,
+					SEVEN,
+					EIGHT,
+					NINE,
+					P,
+					Q,
+					K,
+					A
 };
 
 /*****************
+CardsCreate
+*****************/
+/*
+	create the cards and initialize the cards id 
+*/
+Cards* CardsCreate(int _nOfCards);
+
+/*****************
+CardsDestroy
+*****************/
+/*
+	destroy cards
+*/
+Cards* CardsDestroy(Cards* _cards);
+/*****************
 CardsGetSuit
 *****************/
-ADTErr CardsGetSuit(int _cardId);
+/*
+	check the id number of the card and return the suit number
+*/
+CardsSuits CardsGetSuit(int _cardId);
 {
 	printf(the function CardsGetSuit...);
 }
 /*****************
 CardsGetRank
 *****************/
-ADTErr CardsGetRank(int _cardId);
+/*
+	check the id number of the card and return the rank number
+*/
+CardsRank CardsGetRank(int _cardId);
 {
 	printf(the function CardsGetRank...);
 }
 /*****************
 CardsGetId
 *****************/
-ADTErr CardsGetId(int _suit, int _rank);
+/*
+	check the suit and the rank number of the card and return the id number
+*/
+int CardsGetId(int _suit, int _rank);
 {
 	printf(the function CardsGetId...);
 }
 /*****************
-CardsInit
-*****************/
-ADTErr CardsInit(Cards* _cards);
-{
-	printf(the function CardsInit...);
-}
-/*****************
 CardsPrint
 *****************/
-void CardsPrint(int _cards, int _nOfCards);
-{
-	printf(the function CardsPrint...);
-}
+/*
+	Printout the contents of the cards for debugging and testing purposes
+*/
+void CardsPrint(Cards* _cards);
+
+/*****************
+CardsHandPrint
+*****************/
+/*
+	Printout the contents of the cards hand for debugging and testing purposes
+*/
+void CardsHandPrint(CardsSuits _suit, Vector* _cards);
+/*****************
+CardsTrickPrint
+*****************/
+/*
+	Printout the contents of the trick cards for debugging and testing purposes
+*/
+void CardsTrickPrint(int* _table);
+
+
 

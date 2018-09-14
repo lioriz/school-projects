@@ -2,7 +2,6 @@
 #include <stdlib.h>
 
 #include "Deal.h"
-#include "Vectors.h"
 
 struct Deal{
 			player* m_players;
@@ -15,9 +14,10 @@ struct Deal{
 DealCreate
 *****************/
 /*
-	create the deal, the trick
+	create the deal
+	create the trick
 */
-Deal* DealCreate(player* _players);
+Deal* DealCreate(player* _players)
 {
 	printf(the function DealCreate...);
 }
@@ -26,11 +26,24 @@ DealDestroy
 *****************/
 /*
 	destroy the deal
+	destroy the trick
 */
-void DealDestroy(Deal* _deal);
+void DealDestroy(Deal* _deal)
 {
 	printf(the function DealDestroy...);
 }
+
+/*****************
+DealDeal
+*****************/
+/*
+ 	deal the cards to the players
+ */
+ADTErr DealDeal(Deck* _deck)
+{
+	
+}
+
 /*****************
 DealPlay
 *****************/
@@ -44,7 +57,7 @@ DealPlay
 	update the game score
 	
 */
-ADTErr DealPlay(ExchangeMode _mode, int* _score);
+ADTErr DealPlay(ExchangeMode _mode, int* _score)
 {
 	printf(the function DealPlay...);
 }

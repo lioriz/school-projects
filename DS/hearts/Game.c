@@ -31,7 +31,8 @@ Game* GameCreate(void)
 GameDestroy
 *****************/
 /*
-	destroy game.	
+	destroy game.
+	destroy playes.	
 */
 void GameDestroy(Game* _game)
 {
@@ -41,10 +42,13 @@ void GameDestroy(Game* _game)
 GamePlay
 *****************/
 /*
-	create deck
-	saffle deck
-	deal cards
-	call deal until one of the players reach the maximum score
+	call dealcreate to create the deal.
+	call deakcreate to create the deck.
+	call deckshuffle 
+	call dealdeal to deal the cards
+	call dealplay until one of the players reach the maximum score
+	destroy deck.
+	destroy deal.
 */
 ADTErr GamePlay(*Game _game)
 {
