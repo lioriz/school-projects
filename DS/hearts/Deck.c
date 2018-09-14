@@ -4,7 +4,7 @@
 #include "Deck.h"
 
 struct Deck{
-			Cards* m_cards;
+			Cards* m_cards;/*vector of the cards*/
 };
 
 /*****************

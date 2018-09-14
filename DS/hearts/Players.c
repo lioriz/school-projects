@@ -4,15 +4,14 @@
 #include "Players.h"
 
 struct Player{
-				char* m_name;
-				Type m_type;
-				Hand* m_hand;
-				Vector* m_tricks;
-				int m_nOfTakes;
+				char* m_name;/*the name of the player*/
+				PlayerType m_type;/*the type of the player- robot/player*/
+				Hand* m_hand;/*the players cards*/
+				Vector* m_tricks;/*the tricks that the player took*/
+				int m_nOfTakes;/*the number of times the plyer took the trick*/
 };
 
-typedef struct {
-				
+typedef struct {/*the players hand, vector for every suit*/
 				Vector* m_club;
 				Vector* m_spade;
 				Vector* m_dimond;
@@ -31,7 +30,7 @@ Player Create
 	create the player
 	create the hand
 */
-Player* PlayerCreate(char* _name, Type _playerType)
+Player* PlayerCreate(char* _name, PlayerType _playerType)
 {
 	printf(the function PlayerCreate...);
 }

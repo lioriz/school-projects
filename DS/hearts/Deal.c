@@ -4,10 +4,10 @@
 #include "Deal.h"
 
 struct Deal{
-			player* m_players;
-			Trick* m_trick;
-			int m_dealScore;
-			int m_beginer;
+			player* m_players;/*pointer to the players of the game*/
+			Trick* m_trick;/*the trick of the round*/
+			int* m_dealScore;/*array of the players score inthe deal*/
+			int m_beginer;/*the index of the beginner in the players array*/
 };
 
 /*****************

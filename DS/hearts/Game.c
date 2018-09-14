@@ -4,12 +4,12 @@
 #include "Game.h"
 
 struct Game{
-		Player* m_players;
-		int*     m_score;
-		ExchangeMode m_mode;
+		Player* m_players;/*arrays of players*/
+		int*     m_score;/*total score of the players*/
+		ExchangeMode m_mode;/*the exchange mode of the round*/
 };
 
-typedef enum {
+typedef enum {/*excange mode for the three cards at the beginning of each deal*/
 					left,
 					right,
 					front,

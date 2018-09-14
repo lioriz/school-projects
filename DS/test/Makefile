@@ -4,13 +4,13 @@ CFLAGS= -ansi -pedantic -Wall -Werror -g
 LDFLAGS= -g
 
 # Include directory
-INC_DIR=include
+INC_DIR=/include
 
 CFLAGS += -I$(INC_DIR)
 
 # Build Heap
 # this is my target
-TARGET=MainPlay
+TARGET=test
 
 # all .c files in this directory are my sources
 SOURCES=$(wildcard *.c)
