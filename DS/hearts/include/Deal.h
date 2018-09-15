@@ -6,7 +6,13 @@
 
 
 typedef struct Deal Deal;
-typedef enum ExchangeMode ExchangeMode;
+
+typedef enum {/*excange mode for the three cards at the beginning of each deal*/
+					left,
+					right,
+					front,
+					none
+} ExchangeMode;
 
 /**
  * @brief Deal Create
@@ -14,7 +20,7 @@ typedef enum ExchangeMode ExchangeMode;
  * @param[in]		pointer to players
  * @return pointer to deal
  */
-Deal* DealCreate(player* _players);
+Deal* DealCreate(Player* _players);
 
 /**
  * @brief Deal Destroy

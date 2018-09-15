@@ -1,5 +1,6 @@
 #ifndef __VECTORS_H__
 #define __VECTORS_H__
+
 #include "ADTDefs.h"/*for the enom*/
 #include <stddef.h>
 

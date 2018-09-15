@@ -7,7 +7,11 @@
 #include "Deck.h"
 
 typedef struct Player Player;
-typedef enum PlayerType PlayerType;
+
+typedef enum{
+					robot,
+					player
+}PlayerType;
 
 /**
  * @brief Pleyar Create
@@ -16,7 +20,7 @@ typedef enum PlayerType PlayerType;
  * @param[in]	player type robot/player	
  * @return pointer to player
  */
-Player* PlayerCreate(char* _name, Type _playerType);
+Player* PlayerCreate(char* _name, PlayerType _playerType);
 
 /**
  * @brief Player Destroy

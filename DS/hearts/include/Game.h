@@ -25,6 +25,6 @@ void GameDestroy(Game* _game);
  * @param[in]		pointer to game 
  * @return ERR_OK on success
  */
-ADTErr GamePlay(*Game _game);
+ADTErr GamePlay(Game* _game);
 
 #endif /*__GAME_H__*/
