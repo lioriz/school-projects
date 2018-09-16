@@ -8,27 +8,34 @@ typedef struct Deck Deck;
 
 /**
  * @brief Deck Create
- * 		create the Deck and initialize the pararmeters.
- * @param[in]	void
- * @return pointer to deck
+ * 		The function create the Deck and initialize the pararmeters.
+ * @param[in]		void
+ * @return 			pointer to deck
+ * @retval  		NULL on fail
  */
 Deck* DeckCreate(void);
 
 /**
  * @brief Deck Destroy
- * 		destroy the Deck
- * @param[in]	pointer to deck
- * @return void
+ * 		The function destroy the Deck
+ * @param[in]		pointer to deck
+ * @return 			void
  */
 void DeckDestroy(Deck* _deck);
 
 /**
  * @brief Deck Shuffle
- * 		Shuffle the 
- * @param[in]	pointer to deck
- * @return void
+ * 		The function shuffle the cards 
+ * @param[in]		pointer to deck
+ * @return 			ERR_OK on success
+ * @retval 			ERR_NOT_INITIALIZED  error, cards not initilized
  */
-ADTErr DeckShuffle(Cards* _cards);
-ADTErr DeckShuffle(Cards* _cards);
+ADTErr DeckShuffle(Deck* _deck);
+
+/**
+ * @brief Printout the contents of the deck - for debugging and testing purposes
+ * @param[in] 		_deck - Pointer to deck
+ */
+void DeckPrint(Deck* _deck);
 
 #endif /*__DECK_H__*/

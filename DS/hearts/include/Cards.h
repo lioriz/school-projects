@@ -8,26 +8,26 @@
 typedef struct Cards Cards;
 
 typedef enum{
-					CLUBS = 0,
-					HEARTS,
-					SPADES,
-					DIMONDS
+					SUI_CLUBS = 0,
+					SUI_HEARTS,
+					SUI_SPADES,
+					SUI_DIMONDS
 }CardsSuits;
 
 typedef enum{
-					TWO = 0,
-					THREE,
-					FOUR,
-					FIVE,
-					SIX,
-					SEVEN,
-					EIGHT,
-					NINE,
-					TEN,
-					P,
-					Q,
-					K,
-					A
+					RNK_TWO = 0,
+					RNK_THREE,
+					RNK_FOUR,
+					RNK_FIVE,
+					RNK_SIX,
+					RNK_SEVEN,
+					RNK_EIGHT,
+					RNK_NINE,
+					RNK_TEN,
+					RNK_P,
+					RNK_Q,
+					RNK_K,
+					RNK_A
 }CardsRank;
 
 /**
@@ -46,6 +46,15 @@ Cards* CardsCreate(void);
  * @return 			void
  */
 void CardsDestroy(Cards* _cards);
+
+/**
+ * @brief Cards give vector
+ * 		The function gives the vector.
+ * @param[in]		_cards - Pointer to cards
+ * @return 			The cards vector
+ * @retval  		NULL if _cards not initialize
+ */
+Vector* CardsGiveVector(Cards* _cards);
 
 /**
  * @brief Cards Get Suit
@@ -92,7 +101,7 @@ void CardsHandPrint(CardsSuits _suit, Vector* _cards);
  * @param[in]  		_table - Integer array of the tricks table
  * @param[in]  		_nPlays - Number of plays on the trick 
  */
-void CardsTrickPrint(int* _table, int _nPlays);
+void CardsTrickPrint(Vector* _table);
 
 #endif /*__CARDS_H__*/
 

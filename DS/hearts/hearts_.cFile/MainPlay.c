@@ -15,12 +15,27 @@ UNIT(cards_create)
 	CardsPrint(cards);
 	CardsDestroy(cards);
 END_UNIT
+/*********************
+deck_shuffle
+*********************/
+
+/**deck_shuffle**/
+UNIT(deck_shuffle)
+	Deck* deck = NULL;
+	ASSERT_THAT(DeckShuffle(deck) == ERR_NOT_INITIALIZED);
+	deck = DeckCreate();
+	ASSERT_THAT(deck != NULL);
+	ASSERT_THAT(DeckShuffle(deck) == ERR_OK);
+	DeckPrint(deck);
+	DeckDestroy(deck);
+END_UNIT
 
 /***************************************************/
 
 TEST_SUITE(framework test)
 
 	TEST(cards_create)
+	TEST(deck_shuffle)
 	
 END_SUITE
 

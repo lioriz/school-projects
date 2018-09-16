@@ -6,24 +6,27 @@
 typedef struct Game Game;
 /**
  * @brief Game Create
- * 		create the game and initialize the pararmeters.
- * @param[in]		void
- * @return pointer to game
+ * 		The function create the game and initialize the pararmeters.
+ * @param[in]		Void
+ * @return 			Pointer to game
+ * @retval  		NULL on fail
  */
 Game* GameCreate(void);
 /**
  * @brief Game Destroy
- * 		destroy the game.
- * @param[in]		pointer to game 
- * @return void
+ * 		The function destroy the game.
+ * @param[in]		Pointer to game 
+ * @return 			Void
  */
 void GameDestroy(Game* _game);
 /**
  * @brief Game Play
- * 		start the game, create the deck, shaffle the cards, call the deal, decide the exchange
- *		mode.
- * @param[in]		pointer to game 
- * @return ERR_OK on success
+ * 		The function start the game, create the deck, shaffle the cards, call the deal,
+ *		decide the exchange mode.
+ * @param[in]		Pointer to game 
+ * @return 			ERR_OK on success
+ * @retval  		ERR_NOT_INITIALIZED error, game not initialize
+ * @retval  		ERR_ALLOCATION_FAILED error, deal/deck allocation fail
  */
 ADTErr GamePlay(Game* _game);
 

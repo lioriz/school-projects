@@ -9,8 +9,8 @@
 #define IS_INVALID(S) ((S) == NULL || (S)->m_magic != MAGIC)
 
 struct Cards{
-				Vector* m_cards; /*vector of the cards*/
 				size_t m_magic;
+				Vector* m_cards; /*vector of the cards*/
 };
 
 /*arrays of string for the print functions*/
@@ -43,7 +43,11 @@ Cards* CardsCreate(void)
 	/*allocate the cards and the cards vector, 
 	if allocation fail return NULL*/
 	if(!(cards = (Cards*)malloc(sizeof(Cards)))) return NULL;
-	if(!(vector = VectorCreate(NUM_OF_CARDS, 0))) return NULL;
+	if(!(vector = VectorCreate(NUM_OF_CARDS, 0)))
+	{
+		free(cards);
+		return NULL;
+	}
 	
 	cards->m_cards = vector;
 	cards->m_magic = MAGIC;
@@ -73,6 +77,19 @@ void CardsDestroy(Cards* _cards)
 		free(_cards);
 		_cards = NULL;
 	}
+}
+
+/*****************
+CardsGiveVector
+*****************/
+/*
+	The function gives the cards vector.
+*/
+Vector* CardsGiveVector(Cards* _cards)
+{
+	if(IS_INVALID(_cards)) return NULL;
+	
+	return _cards->m_cards;
 }
 /*****************
 CardsGetSuit
@@ -144,12 +161,14 @@ CardsTrickPrint
 /*
 	Printout the contents of the trick cards for debugging and testing purposes
 */
-void CardsTrickPrint(int* _table, int _nPlays)
+void CardsTrickPrint(Vector* _table)
 {
-	int i;
-	for(i = 0 ; i < _nPlays ; ++i)
+	int i, cardId, nItems;
+	VectorItemsNum(_table, (size_t*)&nItems);
+	for(i = 0 ; i < nItems ; ++i)
 	{
-		signalCardPrint(_table[i] / NUM_OF_RANKS, _table[i] % NUM_OF_RANKS);
+		VectorGet(_table, (size_t)i, &cardId);
+		signalCardPrint(cardId / NUM_OF_RANKS, cardId % NUM_OF_RANKS);
 	}
 	printf("\n");
 }

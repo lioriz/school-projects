@@ -13,12 +13,12 @@ typedef struct {/*the players hand, vector for every suit*/
 }Hand;
 
 struct Player{
+				size_t m_magic;
 				char* m_name;/*the name of the player*/
 				PlayerType m_type;/*the type of the player- robot/player*/
 				Hand* m_hand;/*the players cards*/
 				Vector* m_tricks;/*the tricks that the player took*/
 				int m_nOfTakes;/*the number of times the plyer took the trick*/
-				size_t m_magic;
 };
 
 /*****************

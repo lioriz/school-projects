@@ -1,10 +1,12 @@
 #ifndef __PLAYERS_H__
 #define __PLAYERS_H__
 
+#include "Deck.h"
+#include "Trick.h"
+
 #define NUM_OF_PLAYERS 4
 
-#include "Trick.h"
-#include "Deck.h"
+char* names[] = {"avigdor", "izrael", "rock", "climbing"};
 
 typedef struct Player Player;
 
@@ -15,9 +17,9 @@ typedef enum{
 
 /**
  * @brief Pleyar Create
- * 		create the player and initialize the pararmeters.
- * @param[in]	player name as string
- * @param[in]	player type robot/player	
+ * 		The function create the player and initialize the pararmeters.
+ * @param[in]		Player name as string
+ * @param[in]		Player type robot/player	
  * @return pointer to player
  */
 Player* PlayerCreate(char* _name, PlayerType _playerType);
