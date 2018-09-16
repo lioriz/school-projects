@@ -9,7 +9,7 @@
 
 struct Deck{
 			size_t m_magic;
-			Cards* m_deck;/*vector of the cards*/
+			Vector* m_cards;/*vector of the cards*/
 };
 
 /*****************
@@ -17,21 +17,15 @@ DeckCreate
 *****************/
 /*
 	The function create the deck
-	The function create the cards
 */ 
-Deck* DeckCreate(void)
+Deck* DeckCreate(Vector* _cards)
 {
 	Deck* deck;
-	Cards* cards;
 	
+	if(cards == NULL) return NULL;
 	if(!(deck = (Deck*)malloc(sizeof(Deck)))) return NULL;
-	if(!(cards = CardsCreate()))
-	{ 
-		free(deck);
-		return NULL;
-	}
 	
-	deck->m_deck = cards;
+	deck->m_cards = _cards;
 	deck->m_magic = MAGIC;
 	
 	return deck;
@@ -62,21 +56,19 @@ DeckShuffle
 ADTErr DeckShuffle(Deck* _deck)
 {
 	int i, randA, randB, cardA, cardB;
-	Vector* vec;
 	
 	if(IS_INVALID(_deck)) return ERR_NOT_INITIALIZED;
 	
-	vec = CardsGiveVector(_deck->m_deck);
 	srand (time(NULL));
 	
 	for(i = 0 ; i < NUM_OF_CARDS ; i++)
 	{
 		randA = rand() % NUM_OF_CARDS;
 		randB = rand() % NUM_OF_CARDS;
-		VectorGet(vec, (size_t)randA, &cardA);
-		VectorGet(vec, (size_t)randB, &cardB);
-		VectorSet(vec, (size_t)randA, cardB);
-		VectorSet(vec, (size_t)randB, cardA);
+		VectorGet(_deck->m_cards, (size_t)randA, &cardA);
+		VectorGet(_deck->m_cards, (size_t)randB, &cardB);
+		VectorSet(_deck->m_cards, (size_t)randA, cardB);
+		VectorSet(_deck->m_cards, (size_t)randB, cardA);
 	}
 	return ERR_OK;
 }
@@ -86,6 +78,6 @@ DeckPrint
 *****************/
 void DeckPrint(Deck* _deck)
 {
-	CardsPrint(_deck->m_deck);
+	CardsVectorPrint(_deck->m_cards);
 }
 

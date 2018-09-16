@@ -97,11 +97,11 @@ void CardsPrint(Cards* _cards);
 void CardsHandPrint(CardsSuits _suit, Vector* _cards);
 
 /**
- * @brief Printout the contents of the trick cards - for debugging and testing purposes
+ * @brief Printout the contents of the vector cards - for debugging and testing purposes
  * @param[in]  		_table - Integer array of the tricks table
  * @param[in]  		_nPlays - Number of plays on the trick 
  */
-void CardsTrickPrint(Vector* _table);
+void CardsVectorPrint(Vector* _table);
 
 #endif /*__CARDS_H__*/
 

@@ -34,7 +34,7 @@ void PlayerDestroy(Player* _player);
 
 /**
  * @brief Player Take Card
- * 		the player get the card and put it in the vector
+ * 		the player get the card id and put it in the hand
  * @param[in]	pointer to player
  * @param[in]	card id as integer	
  * @return ERR_OK on success
@@ -43,7 +43,7 @@ ADTErr PlayerTakeCard(Player* _player, int _cardId);
 
 /**
  * @brief Player Give Card
- * 		the player gives card
+ * 		the player give card from his hand 
  * @param[in]	pointer to player
  * @param[in/out]	pointer to integer 	
  * @return ERR_OK on success

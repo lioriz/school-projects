@@ -125,28 +125,43 @@ GamePlay
 *****************/
 /*
 	The function call dealcreate to create the deal.
+	The function create the cards.
 	The function call deakcreate to create the deck.
 	The function call deckshuffle. 
 	The function call dealdeal to deal the cards.
 	The function call dealplay until one of the players reach the maximum score.
 	The function destroy deck.
 	The function destroy deal.
+	The function destroy cards.
 */
 ADTErr GamePlay(Game* _game)
 {
+	Cards* cards;
 	Deck* deck;
 	Deal* deal;
+	Vector* cardsVec;
 	int round = 1;
 	
 	if(IS_INVALID(_game)) return ERR_NOT_INITIALIZED;
 	
 	if(!(deal = DealCreate(_game->m_players))) return ERR_ALLOCATION_FAILED;
 	
-	if(!(deck = DeckCreate()))
+	if(!(cards = CardsCreate()))
 	{
 		DealDestroy(deal);
+		CardsDestroy(cards);
 		return ERR_ALLOCATION_FAILED;
 	}
+	
+	cardsVec = CardsGiveVector(cards);
+	
+	if(!(deck = DeckCreate(cardsVec)))
+	{
+		DealDestroy(deal);
+		CardsDestroy(cards);
+		return ERR_ALLOCATION_FAILED;
+	}
+	
 	
 	while(GameMaxScore(_game) < MAX_SCORE)
 	{
@@ -159,6 +174,7 @@ ADTErr GamePlay(Game* _game)
 	
 	printf("Thank you, game is over!\n");
 	
+	CardsDestroy(cards);
 	DealDestroy(deal);
 	DeckDestroy(deck);
 	

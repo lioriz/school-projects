@@ -27,8 +27,8 @@ Deal* DealCreate(Player* _players[]);
 /**
  * @brief Deal Destroy
  * 		The function destroy the deal 
- * @param[in]		pointer to deal
- * @return void
+ * @param[in]		Pointer to deal
+ * @return 			Void
  */
 void DealDestroy(Deal* _deal);
 

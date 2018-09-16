@@ -9,11 +9,11 @@ typedef struct Deck Deck;
 /**
  * @brief Deck Create
  * 		The function create the Deck and initialize the pararmeters.
- * @param[in]		void
- * @return 			pointer to deck
+ * @param[in]		_cards - Cards vector
+ * @return 			Pointer to deck
  * @retval  		NULL on fail
  */
-Deck* DeckCreate(void);
+Deck* DeckCreate(Vector* _cards);
 
 /**
  * @brief Deck Destroy

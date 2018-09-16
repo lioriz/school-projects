@@ -22,13 +22,12 @@ Trick* TrickCreate(int _nPlayers)
 	
 	if(!(trick = (trick*)malloc(sizeof(Trick)))) return NULL;
 	
-	if(!(table = VectorCreate(_nPlayers, 0)))
+	if(!(trick->m_table = VectorCreate(_nPlayers, 0)))
 	{
 		free(trick);
 		return NULL;
 	}
 	
-	trick->m_table = table;
 	trick->m_points = 0;
 	trick->m_wasHeart = 0;
 	
@@ -49,6 +48,7 @@ DealCreate
 *****************/
 /*
 	The function create the deal
+	The function create the cards
 	The function create the trick
 */
 Deal* DealCreate(player* _players)
@@ -70,7 +70,9 @@ Deal* DealCreate(player* _players)
 		return NULL;
 	}
 	
-	deal->m_players = _players
+	deal->m_players = _players;
+	deal->m_magic = MAGIC;
+	return deal;
 }
 /*****************
 DealDestroy
@@ -81,6 +83,13 @@ DealDestroy
 */
 void DealDestroy(Deal* _deal)
 {
+	if(!IS_INVALID(_deal))
+	{
+		TrickDestroy(deal->trick);
+		_deal->m_magic = -1;
+		free(_deal);
+		_deal = NULL;
+	}
 }
 
 /*****************
@@ -91,7 +100,9 @@ DealDeal
 */
 ADTErr DealDeal(Deck* _deck)
 {
-	
+	int i;
+	if(IS_INVALID(_deal)) return ERR_NOT_INITIALIZED;
+	/*TODO write functions to DeckTake & DeckGive*/
 }
 
 /*****************

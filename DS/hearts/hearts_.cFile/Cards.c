@@ -19,9 +19,9 @@ static char* rank[] = {"2","3","4","5","6","7","8","9","10","J","Q","K","A"};
 static char* color[] = {TXT_NORMAL, TXT_RED};
 
 /*****************
-signalCardPrint
+SingleCardPrint
 *****************/
-void signalCardPrint(CardsSuits _suit, CardsRank _rank)
+void SingleCardPrint(CardsSuits _suit, CardsRank _rank)
 {
 	printf("%s%s%s  ", color[_suit % 2], rank[_rank], suit[_suit]);
 }
@@ -133,7 +133,7 @@ void CardsPrint(Cards* _cards)
 	for(i = 0 ; i < NUM_OF_CARDS ; ++i)
 	{
 		VectorGet(_cards->m_cards, (size_t)i, &cardId);
-		signalCardPrint(cardId / NUM_OF_RANKS, cardId % NUM_OF_RANKS);
+		SingleCardPrint(cardId / NUM_OF_RANKS, cardId % NUM_OF_RANKS);
 	}
 	printf("\n");
 }
@@ -151,24 +151,24 @@ void CardsHandPrint(CardsSuits _suit, Vector* _cards)
 	for(i = 0 ; i < nItems ; ++i)
 	{
 		VectorGet(_cards, (size_t)i, &cardId);
-		signalCardPrint(_suit, cardId);
+		SingleCardPrint(_suit, cardId);
 	}
 	printf("\n");
 }
 /*****************
-CardsTrickPrint
+CardsVectorPrint
 *****************/
 /*
-	Printout the contents of the trick cards for debugging and testing purposes
+	Printout the contents of the vector cards for debugging and testing purposes
 */
-void CardsTrickPrint(Vector* _table)
+void CardsVectorPrint(Vector* _cards)
 {
 	int i, cardId, nItems;
-	VectorItemsNum(_table, (size_t*)&nItems);
+	VectorItemsNum(_cards, (size_t*)&nItems);
 	for(i = 0 ; i < nItems ; ++i)
 	{
-		VectorGet(_table, (size_t)i, &cardId);
-		signalCardPrint(cardId / NUM_OF_RANKS, cardId % NUM_OF_RANKS);
+		VectorGet(_cards, (size_t)i, &cardId);
+		SingleCardPrint(cardId / NUM_OF_RANKS, cardId % NUM_OF_RANKS);
 	}
 	printf("\n");
 }
