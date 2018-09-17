@@ -7,7 +7,7 @@
 #define IS_INVALID(S) ((S) == NULL || (S)->m_magic != MAGIC)
 #define NUM_OF_TRICKS 13
 #define FIRST_CARD_ID 0
-#define NUM_OF_EXCHANGE
+#define NUM_OF_EXCHANGE 3
 
 struct Deal{
 			size_t m_magic;
@@ -140,7 +140,7 @@ static void DealExchangemode(Deal* _deal, ExchangeMode _mode)
 {
 	ExMd ExMdFunc[4] = {Left, Right, Front, None};
 	
-	ExMdFunc[_mode](_deal);
+	ExMdFunc[_mode](_deal, _mode);
 }
 
 /*****************
@@ -148,31 +148,35 @@ DealEndTrick
 *****************/
 static void DealEndTrick(Deal* _deal, int* _beginnerIndex)
 {
-	CardsSuits suit
+	CardsSuits suit;
 	int i, cardId, maxRank, points = 0;
 	
-	VectorSet(_deal->m_trick, 0, &cardId);
+	VectorGet(_deal->m_trick->m_table, 0, &cardId);
 	
-	suit = CardsGetSuit(cardid);
-	maxRank = CardGetRank(cardId);
+	suit = CardsGetSuit(cardId);
+	maxRank = CardsGetRank(cardId);
 	*_beginnerIndex = 0;
 	
 	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
 	{
-		VectorSet(_deal->m_trick, 0, &cardId);
+		VectorGet(_deal->m_trick->m_table, 0, &cardId);
 		
-		points += (CardsGetSuit(cardid) == SUI_HEARTS) ? 1 : 
-				  (CardsGetSuit(cardid) == SUI_SPADES && CardGetRank(cardId) == RNK_Q) ? 13 : 0);
+		points += (CardsGetSuit(cardId) == SUI_HEARTS) ? 1 : 
+				  (CardsGetSuit(cardId) == SUI_SPADES && CardsGetRank(cardId) == RNK_Q) ? 13 : 0;
 		
-		if(CardsGetSuit(cardid) == SUI_HEARTS) _deal->m_trick->m_wasHearts = 1;
+		if(CardsGetSuit(cardId) == SUI_HEARTS) _deal->m_trick->m_wasHearts = 1;
 				  
-		if(CardsGetSuit(cardid) == suit && CardGetRank(cardId) > maxRank)
+		if(CardsGetSuit(cardId) == suit && CardsGetRank(cardId) > maxRank)
 		{
-			maxRank = CardGetRank(cardId);
+			maxRank = CardsGetRank(cardId);
 			*_beginnerIndex = i;
 		}
 	}
 	_deal->m_dealScores[*_beginnerIndex] += points;
+	
+	printf("Trick winner is %s", g_names[*_beginnerIndex]);
+	CardsVectorPrint(_deal->m_trick->m_table);
+	
 	PlayerGetTrick(_deal->m_players[*_beginnerIndex], _deal->m_trick);
 }
 
@@ -266,7 +270,9 @@ ADTErr DealPlay(Deal* _deal, ExchangeMode _mode, int** _score)
 {
 	int i, beginnerIndex, nOfTricks;
 	
-	DealExchangemode(Deal* _deal, ExchangeMode _mode);
+	if(IS_INVALID(_deal) || _score == NULL) return ERR_NOT_INITIALIZED;
+	
+	DealExchangemode(_deal, _mode);
 	
 	for(beginnerIndex = 0 ; beginnerIndex < NUM_OF_PLAYERS ; ++beginnerIndex)
 	{
@@ -280,7 +286,7 @@ ADTErr DealPlay(Deal* _deal, ExchangeMode _mode, int** _score)
 		}
 	}
 	
-	DealEndTrick(deal, &beginnerIndex);
+	DealEndTrick(_deal, &beginnerIndex);
 	
 	nOfTricks = 1;
 	
@@ -291,10 +297,14 @@ ADTErr DealPlay(Deal* _deal, ExchangeMode _mode, int** _score)
 			PlayerPlay(_deal->m_players[(beginnerIndex + i) % NUM_OF_PLAYERS], _deal->m_trick);
 		}
 		
-		DealEndTrick(deal, &beginnerIndex);
+		DealEndTrick(_deal, &beginnerIndex);
 		
 		++nOfTricks;
 	}
+	
+	*_score = _deal->m_dealScores;
+	
+	return ERR_OK;
 }
 
 

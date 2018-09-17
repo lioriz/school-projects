@@ -69,7 +69,7 @@ int PlayerHaveCard(Player* _player, int _cardId);
 ADTErr PlayerPlay(Player* _player, Trick* _trick);
 
 /*TODO*/
-PlayerPlayFirst(_deal->m_players[(beginnerIndex + i) % NUM_OF_PLAYERS], _deal->m_trick);
+ADTErr PlayerPlayFirst(Player* _player, Trick* _trick);
 
 /**
  * @brief Player Get Trick
@@ -80,7 +80,7 @@ PlayerPlayFirst(_deal->m_players[(beginnerIndex + i) % NUM_OF_PLAYERS], _deal->m
  */
 ADTErr PlayerGetTrick(Player* _player, Trick* _trick);/*TODO to initialize the trick*/
 
-
+ADTErr PlayersEmptyHands(Player** _players);/*TODO*/
 
 
 #endif /*__PLAYERS_H__*/

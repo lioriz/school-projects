@@ -40,6 +40,8 @@ void GamePrintScores(Game* _game)
 {
 	int i;
 	
+	printf("Deal scores\n");
+	
 	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
 	{
 		printf("The score of Player %d %s is %d.\n", i + 1, g_names[i], _game->m_scores[i]);
@@ -60,7 +62,6 @@ void UpdateScors(Game* _game, int* _scores)
 			{
 				_game->m_scores[j] += SOOTING_THE_MOON;
 			}
-			
 			for(j = i + 1 ; j < NUM_OF_PLAYERS ; ++j)
 			{
 				_game->m_scores[j] += SOOTING_THE_MOON;
@@ -177,7 +178,6 @@ ADTErr GamePlay(Game* _game)
 	if(!(cards = CardsCreate()))
 	{
 		DealDestroy(deal);
-		CardsDestroy(cards);
 		return ERR_ALLOCATION_FAILED;
 	}
 	
@@ -194,10 +194,15 @@ ADTErr GamePlay(Game* _game)
 	while(GameMaxScore(_game) < MAX_SCORE)
 	{
 	DeckShuffle(deck);
+	
 	DealDeal(deal, deck);
 	DealPlay(deal, round % xm_num, &scores);
+	
+	PlayersEmptyHands(_game->m_players);
+	
 	UpdateScors(_game, scores);
 	++round;
+	
 	GamePrintScores(_game);
 	}
 	

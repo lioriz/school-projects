@@ -22,8 +22,12 @@ deck_shuffle
 /**deck_shuffle**/
 UNIT(deck_shuffle)
 	Deck* deck = NULL;
+	Cards* cards;
+	Vector* cardsVec;
 	ASSERT_THAT(DeckShuffle(deck) == ERR_NOT_INITIALIZED);
-	deck = DeckCreate();
+	cards = CardsCreate();
+	cardsVec = CardsGiveVector(cards);
+	deck = DeckCreate(cardsVec);
 	ASSERT_THAT(deck != NULL);
 	ASSERT_THAT(DeckShuffle(deck) == ERR_OK);
 	DeckPrint(deck);
