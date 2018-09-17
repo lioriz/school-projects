@@ -5,6 +5,7 @@
 
 #define MAGIC 0xdea00dea00dea000
 #define IS_INVALID(S) ((S) == NULL || (S)->m_magic != MAGIC)
+#define NUM_OF_TRICKS 13
 
 struct Deal{
 			size_t m_magic;
@@ -98,11 +99,21 @@ DealDeal
 /*
  	The function deal the cards to the players
 */
-ADTErr DealDeal(Deck* _deck)
+ADTErr DealDeal(Deal* _deal, Deck* _deck)
 {
-	int i;
-	if(IS_INVALID(_deal)) return ERR_NOT_INITIALIZED;
-	/*TODO write functions to DeckTake & DeckGive*/
+	int i, j, cardId;
+	
+	if(IS_INVALID(_deal) || IS_INVALID(_deak)) return ERR_NOT_INITIALIZED;
+	
+	for(i = 0 ; i < NUM_OF_TRICKS ; ++i)
+	{
+		for(j = 0 ; j < NUM_OF_PLAYERS ; ++j)
+		{
+			DeckGive(_dack, &cardId);
+			PlayerTakeCard(_deck->m_players[j], cardId);
+		}
+	} 
+	return ERR_OK
 }
 
 /*****************
@@ -117,10 +128,10 @@ DealPlay
 	The function loop of 13 tricks
 	The function update the game score
 	
-*/
-ADTErr DealPlay(ExchangeMode _mode, int* _score, int _round)
+ADTErr DealPlay(ExchangeMode _mode, int* _score, int _round)TODO the scores are for the round
 {
 }
+*/
 
 
 

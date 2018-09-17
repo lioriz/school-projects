@@ -36,9 +36,10 @@ void DealDestroy(Deal* _deal);
  * @brief Deal Deal
  * 		The function deal the cards to the players.
  * @param[in]		deck.
- * @return ERR_OK on success
+ * @return 			ERR_OK on success
+ * @retval 			ERR_NOT_INITIALIZED  error, deck/deal not initilized
  */
-ADTErr DealDeal(Deck* _deck);
+ADTErr DealDeal(Deal* _deal, Deck* _deck);
 
 /**
  * @brief Deal play

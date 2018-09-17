@@ -5,6 +5,7 @@
 
 #define MAGIC 0xcae00cae00cae000
 #define MAX_SCORE 100
+#define SOOTING_THE_MOON 26
 #define IS_INVALID(S) ((S) == NULL || (S)->m_magic != MAGIC)
 
 struct Game{
@@ -33,18 +34,44 @@ int GameMaxScore(Game* _game)
 	return max;
 }
 /*****************
-GamePrintscores
+GamePrintScores
 *****************/
-void GamePrintscores(Game* _game)
+void GamePrintScores(Game* _game)
 {
 	int i;
 	
 	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
 	{
-		printf("The score of Player %d %s is %d.\n", i + 1, names[i], _game->m_scores[i]);
+		printf("The score of Player %d %s is %d.\n", i + 1, _game->m_players[i]->m_name, _game->m_scores[i]);
 	}
 }
-
+/*****************
+UpdateScors
+*****************//*TODO move to Ruls.c*/
+void UpdateScors(Game _game, int* _scors)
+{
+	int i, j;
+	
+	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
+	{
+		if(_scores[i] == SOOTING_THE_MOON)
+		{
+			for(j = 0 ; j < i ; ++j)
+			{
+				_game->m_scores[j] += SOOTING_THE_MOON;
+			}
+			
+			for(j = i + 1 ; j < NUM_OF_PLAYERS ; ++j)
+			{
+				_game->m_scores[j] += SOOTING_THE_MOON;
+			} 
+			
+			return;
+		}
+		
+		_game->m_scores[i] += _scores[i];
+	}
+}
 /****************************************************************/
 /*****************
 GameCreate
@@ -56,7 +83,7 @@ GameCreate
 Game* GameCreate(void)
 {
 	Game* game;
-	int i, *scores;
+	int i;
 	
 	if(!(game = (Game*)malloc(sizeof(Game)))) return NULL;
 	
@@ -66,7 +93,7 @@ Game* GameCreate(void)
 		return NULL;
 	}
 	
-	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)/*TODO change the PlayerType to ((i == 0) ? player : robot)*/
+	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)/*TODO change the PlayerType in PlayerCreate to ((i == 0) ? player : robot)*/
 	{
 		if(!(game->players[i] = PlayerCreate(names[i], robot))) 
 		{
@@ -140,7 +167,7 @@ ADTErr GamePlay(Game* _game)
 	Deck* deck;
 	Deal* deal;
 	Vector* cardsVec;
-	int round = 1;
+	int round = 1, scores[NUM_OF_PLAYERS] = {0};
 	
 	if(IS_INVALID(_game)) return ERR_NOT_INITIALIZED;
 	
@@ -167,12 +194,13 @@ ADTErr GamePlay(Game* _game)
 	{
 	DeckShuffle(deck);
 	DealDeal(deck);
-	DealPlay(round % xm_num, _game->m_scores, round);
+	DealPlay(round % xm_num, scores, round);
+	UpdateScors(_game, scores);
 	++round;
-	GamePrintscores(_game);
+	GamePrintScores(_game);
 	}
 	
-	printf("Thank you, game is over!\n");
+	printf("Thank you, the game is over!\n");
 	
 	CardsDestroy(cards);
 	DealDestroy(deal);

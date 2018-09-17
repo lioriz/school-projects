@@ -74,6 +74,24 @@ ADTErr DeckShuffle(Deck* _deck)
 }
 
 /*****************
+DeckTake
+*****************/
+/*The function add card to the deck*/
+ADTErr DeckTake(Dack* _dack, int _cardId)
+{
+	return (IS_INVALID(_deck)) ? ERR_NOT_INITIALIZED : VectorAdd(_deck->m_cards, _cardId);
+}
+
+/*****************
+DeckGive
+*****************/
+/*The function remove card to the deck*/
+ADTErr DeckGive(Dack* _dack, int* _cardId)
+{
+	return (IS_INVALID(_deck) || _cardId == NULL) ? ERR_NOT_INITIALIZED : VectorDelete(_deck->m_cards, *_cardId);
+}
+
+/*****************
 DeckPrint
 *****************/
 void DeckPrint(Deck* _deck)

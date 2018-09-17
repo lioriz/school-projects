@@ -77,13 +77,7 @@ ADTErr PlayerPlay(Player* _player, Trick* _trick);
  */
 ADTErr PlayerGetTrick(Player* _player, Trick* _trick);
 
-/**
- * @brief Player Sort Hand
- * 		the function sort the cards in the hand
- * @param[in]	pointer to player
- * @return ERR_OK on success
- */
-ADTErr PlayerSortHand(Player* _player);
+
 
 
 #endif /*__PLAYERS_H__*/

@@ -48,7 +48,7 @@ PlayerTakeCard
 /*
 	take card, check the suit, add to hand vector.
 ADTErr PlayerTakeCard(Player* _player, int _cardId)
-{
+{TODO sort after action
 }
 */
 /*****************
@@ -57,7 +57,7 @@ PlayergiveCard
 /*
 	give card base on the status in the hand.
 ADTErr PlayerDisCard(Player* _player, int* _cardId)
-{
+{TODO sort after action
 }
 */
 /*****************
@@ -88,16 +88,7 @@ ADTErr PlayerGetTrick(Player* _player, Trick* _trick)
 {
 }
 */
-/*****************
-PlayerSortHand
-*****************/
-/*
-	the function sort the cards in the hand
-ADTErr PlayerSortHand(Player* _player)
-{
 
-}
- */
 
 
 
