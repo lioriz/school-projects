@@ -144,9 +144,9 @@ static void DealExchangemode(Deal* _deal, ExchangeMode _mode)
 }
 
 /*****************
-DealChangeScore
+DealEndTrick
 *****************/
-static void DealChangeScore(Deal* _deal, int* _beginnerIndex)
+static void DealEndTrick(Deal* _deal, int* _beginnerIndex)
 {
 	CardsSuits suit
 	int i, cardId, maxRank, points = 0;
@@ -163,6 +163,8 @@ static void DealChangeScore(Deal* _deal, int* _beginnerIndex)
 		
 		points += (CardsGetSuit(cardid) == SUI_HEARTS) ? 1 : 
 				  (CardsGetSuit(cardid) == SUI_SPADES && CardGetRank(cardId) == RNK_Q) ? 13 : 0);
+		
+		if(CardsGetSuit(cardid) == SUI_HEARTS) _deal->m_trick->m_wasHearts = 1;
 				  
 		if(CardsGetSuit(cardid) == suit && CardGetRank(cardId) > maxRank)
 		{
@@ -170,7 +172,8 @@ static void DealChangeScore(Deal* _deal, int* _beginnerIndex)
 			*_beginnerIndex = i;
 		}
 	}
-	_deal->m_dealScores[_beginnerIndex] += points;
+	_deal->m_dealScores[*_beginnerIndex] += points;
+	PlayerGetTrick(_deal->m_players[*_beginnerIndex], _deal->m_trick);
 }
 
 /****************************************************/
@@ -277,14 +280,19 @@ ADTErr DealPlay(Deal* _deal, ExchangeMode _mode, int** _score)
 		}
 	}
 	
-	DealChangeScore(deal, &beginnerIndex);
+	DealEndTrick(deal, &beginnerIndex);
 	
 	nOfTricks = 1;
 	
 	while(nOfTricks < NUM_OF_TRICKS)
 	{
+		for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
+		{
+			PlayerPlay(_deal->m_players[(beginnerIndex + i) % NUM_OF_PLAYERS], _deal->m_trick);
+		}
 		
-	
+		DealEndTrick(deal, &beginnerIndex);
+		
 		++nOfTricks;
 	}
 }

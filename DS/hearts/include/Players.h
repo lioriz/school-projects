@@ -78,7 +78,7 @@ PlayerPlayFirst(_deal->m_players[(beginnerIndex + i) % NUM_OF_PLAYERS], _deal->m
  * @param[in/out]	pointer to trick	 	
  * @return ERR_OK on success
  */
-ADTErr PlayerGetTrick(Player* _player, Trick* _trick);
+ADTErr PlayerGetTrick(Player* _player, Trick* _trick);/*TODO to initialize the trick*/
 
 
 
