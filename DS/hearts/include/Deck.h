@@ -42,7 +42,7 @@ ADTErr DeckShuffle(Deck* _deck);
  * @retval 			ERR_OVERFLOW  error, the deck is full
  * @retval 			ERR_REALLOCATION_FAILED  error, allocation fail
  */
-ADTErr DeckTake(Dack* _dack, int _cardId);
+ADTErr DeckTakeCard(Deck* _deck, int _cardId);
 
 /**
  * @brief Deck Take
@@ -54,7 +54,7 @@ ADTErr DeckTake(Dack* _dack, int _cardId);
  * @retval 			ERR_UNDERFLOW  error, the deck is empty
  * @retval 			ERR_REALLOCATION_FAILED  error, allocation fail
  */
-ADTErr DeckGive(Dack* _dack, int* _cardId);
+ADTErr DeckGiveCard(Deck* _deck, int* _cardId);
 
 /**
  * @brief Printout the contents of the deck - for debugging and testing purposes

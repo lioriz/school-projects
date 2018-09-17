@@ -22,7 +22,7 @@ Deck* DeckCreate(Vector* _cards)
 {
 	Deck* deck;
 	
-	if(cards == NULL) return NULL;
+	if(_cards == NULL) return NULL;
 	if(!(deck = (Deck*)malloc(sizeof(Deck)))) return NULL;
 	
 	deck->m_cards = _cards;
@@ -41,7 +41,6 @@ void DeckDestroy(Deck* _deck)
 {
 	if(!IS_INVALID(_deck))
 	{
-		CardsDestroy(_deck->m_deck);
 		_deck->m_magic = -1;		
 		free(_deck);
 		_deck = NULL;
@@ -74,21 +73,23 @@ ADTErr DeckShuffle(Deck* _deck)
 }
 
 /*****************
-DeckTake
+DeckTakeCard
 *****************/
 /*The function add card to the deck*/
-ADTErr DeckTake(Dack* _dack, int _cardId)
+ADTErr DeckTakeCard(Deck* _deck, int _cardId)
 {
-	return (IS_INVALID(_deck)) ? ERR_NOT_INITIALIZED : VectorAdd(_deck->m_cards, _cardId);
+	return (IS_INVALID(_deck)) ? 	ERR_NOT_INITIALIZED : 
+									VectorAdd(_deck->m_cards, _cardId);
 }
 
 /*****************
-DeckGive
+DeckGiveCard
 *****************/
 /*The function remove card to the deck*/
-ADTErr DeckGive(Dack* _dack, int* _cardId)
+ADTErr DeckGiveCard(Deck* _deck, int* _cardId)
 {
-	return (IS_INVALID(_deck) || _cardId == NULL) ? ERR_NOT_INITIALIZED : VectorDelete(_deck->m_cards, *_cardId);
+	return (IS_INVALID(_deck) || _cardId == NULL) ? ERR_NOT_INITIALIZED : 
+													VectorDelete(_deck->m_cards, _cardId);
 }
 
 /*****************

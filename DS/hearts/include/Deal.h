@@ -22,7 +22,7 @@ typedef enum {/*excange mode for the three cards at the beginning of each deal*/
  * @return 			Pointer to deal
  * @retval  		NULL on fail
  */
-Deal* DealCreate(Player* _players[]);
+Deal* DealCreate(Player** _players);
 
 /**
  * @brief Deal Destroy
@@ -50,7 +50,7 @@ ADTErr DealDeal(Deal* _deal, Deck* _deck);
  * @param[in]		game score.
  * @return ERR_OK on success
  */
-ADTErr DealPlay(ExchangeMode _mode, int* _score, int _round);
+ADTErr DealPlay(Deal* _deal, ExchangeMode _mode, int** _score);
 
 
 #endif /*__DEAL_H__*/

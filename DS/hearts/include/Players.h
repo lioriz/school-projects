@@ -6,7 +6,7 @@
 
 #define NUM_OF_PLAYERS 4
 
-char* names[] = {"avigdor", "izrael", "rock", "climbing"};
+char* g_names[] = {"player", "avigdor", "izrael", "rock"};
 
 typedef struct Player Player;
 
@@ -67,6 +67,9 @@ int PlayerHaveCard(Player* _player, int _cardId);
  * @return ERR_OK on success
  */
 ADTErr PlayerPlay(Player* _player, Trick* _trick);
+
+/*TODO*/
+PlayerPlayFirst(_deal->m_players[(beginnerIndex + i) % NUM_OF_PLAYERS], _deal->m_trick);
 
 /**
  * @brief Player Get Trick

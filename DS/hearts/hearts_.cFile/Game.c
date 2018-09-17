@@ -42,13 +42,13 @@ void GamePrintScores(Game* _game)
 	
 	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
 	{
-		printf("The score of Player %d %s is %d.\n", i + 1, _game->m_players[i]->m_name, _game->m_scores[i]);
+		printf("The score of Player %d %s is %d.\n", i + 1, g_names[i], _game->m_scores[i]);
 	}
 }
 /*****************
 UpdateScors
 *****************//*TODO move to Ruls.c*/
-void UpdateScors(Game _game, int* _scors)
+void UpdateScors(Game* _game, int* _scores)
 {
 	int i, j;
 	
@@ -95,11 +95,11 @@ Game* GameCreate(void)
 	
 	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)/*TODO change the PlayerType in PlayerCreate to ((i == 0) ? player : robot)*/
 	{
-		if(!(game->players[i] = PlayerCreate(names[i], robot))) 
+		if(!(game->m_players[i] = PlayerCreate(g_names[i], robot))) 
 		{
 			for(i -= 1 ; i >= 0 ; --i)
 			{
-				PlayerDestroy(players[i]);
+				PlayerDestroy(game->m_players[i]);
 			}
 			free(game->m_players);
 			free(game);
@@ -111,14 +111,13 @@ Game* GameCreate(void)
 	{
 		for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
 		{
-			PlayerDestroy(game->players[i]);
+			PlayerDestroy(game->m_players[i]);
 		}
 		free(game->m_players);
 		free(game);
 		return NULL;
 	}
 	
-	game->m_players = players;
 	game->m_magic = MAGIC;
 	
 	return game;
@@ -153,6 +152,8 @@ GamePlay
 /*
 	The function call dealcreate to create the deal.
 	The function create the cards.
+	The function create the deal.
+	The function create the deck.
 	The function call deakcreate to create the deck.
 	The function call deckshuffle. 
 	The function call dealdeal to deal the cards.
@@ -193,8 +194,8 @@ ADTErr GamePlay(Game* _game)
 	while(GameMaxScore(_game) < MAX_SCORE)
 	{
 	DeckShuffle(deck);
-	DealDeal(deck);
-	DealPlay(round % xm_num, scores, round);
+	DealDeal(deal, deck);
+	DealPlay(deal, round % xm_num, &scores);
 	UpdateScors(_game, scores);
 	++round;
 	GamePrintScores(_game);
