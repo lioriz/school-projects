@@ -18,32 +18,34 @@ typedef enum{
 /**
  * @brief Pleyar Create
  * 		The function create the player and initialize the pararmeters.
- * @param[in]		Player name as string
- * @param[in]		Player type robot/player	
- * @return pointer to player
+ * @param[in]		_name - Player name as string
+ * @param[in]		_playerType - Player type robot/player	
+ * @return 			Pointer to player
+ * @retval  		NULL on fail
  */
 Player* PlayerCreate(char* _name, PlayerType _playerType);
 
 /**
  * @brief Player Destroy
- * 		destroy the player.
- * @param[in]	pointer to player
- * @return void
+ * 		The function destroy the player.
+ * @param[in]		_player - Pointer to player
+ * @return 			Void
  */
 void PlayerDestroy(Player* _player);
 
 /**
  * @brief Player Take Card
- * 		the player get the card id and put it in the hand
- * @param[in]	pointer to player
- * @param[in]	card id as integer	
- * @return ERR_OK on success
+ * 		The function add card to the hand
+ * @param[in]		_player - Pointer to player
+ * @param[in]		_cardId - card id as integer	
+ * @return 			ERR_OK on success
+ * @retval 			ERR_NOT_INITIALIZED  error, _player not initialized
  */
 ADTErr PlayerTakeCard(Player* _player, int _cardId);
 
 /**
  * @brief Player Give Card
- * 		the player give card from his hand 
+ * 		The function delete card from the hand 
  * @param[in]	pointer to player
  * @param[in/out]	pointer to integer 	
  * @return ERR_OK on success
@@ -59,6 +61,8 @@ ADTErr PlayerGiveCard(Player* _player, int* _cardId);
  */
 int PlayerHaveCard(Player* _player, int _cardId);
 
+/*TODO*/
+ADTErr PlayerPlayFirst(Player* _player, Trick* _trick);
 /**
  * @brief Player Play
  * 		the player play with the trick
@@ -68,8 +72,6 @@ int PlayerHaveCard(Player* _player, int _cardId);
  */
 ADTErr PlayerPlay(Player* _player, Trick* _trick);
 
-/*TODO*/
-ADTErr PlayerPlayFirst(Player* _player, Trick* _trick);
 
 /**
  * @brief Player Get Trick

@@ -4,7 +4,6 @@
 #include "Vector.h"
 
 #define NUM_OF_CARDS 52
-#define NUM_OF_RANKS 13
 
 typedef struct Cards Cards;
 
@@ -12,7 +11,9 @@ typedef enum{
 					SUI_CLUBS = 0,
 					SUI_HEARTS,
 					SUI_SPADES,
-					SUI_DIMONDS
+					SUI_DIMONDS,
+					SUI_NUM
+					
 }CardsSuits;
 
 typedef enum{
@@ -28,7 +29,8 @@ typedef enum{
 					RNK_P,
 					RNK_Q,
 					RNK_K,
-					RNK_A
+					RNK_A,
+					NUM_OF_RANKS
 }CardsRank;
 
 /**
