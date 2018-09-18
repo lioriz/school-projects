@@ -50,7 +50,7 @@ ADTErr DealDeal(Deal* _deal, Deck* _deck);
  * @param[in]		game score.
  * @return ERR_OK on success
  */
-ADTErr DealPlay(Deal* _deal, ExchangeMode _mode, int** _score);
+ADTErr DealPlay(Deal* _deal, ExchangeMode _mode, int* _score[NUM_OF_PLAYERS]);
 
 
 #endif /*__DEAL_H__*/

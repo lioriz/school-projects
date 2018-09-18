@@ -5,7 +5,6 @@
 #include "TTY.h"
 
 #define MAGIC 0xcad00cad00cad000
-#define NUM_OF_RANKS 13
 #define IS_INVALID(S) ((S) == NULL || (S)->m_magic != MAGIC)
 
 struct Cards{

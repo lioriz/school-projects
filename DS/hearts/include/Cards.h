@@ -4,6 +4,7 @@
 #include "Vector.h"
 
 #define NUM_OF_CARDS 52
+#define NUM_OF_RANKS 13
 
 typedef struct Cards Cards;
 

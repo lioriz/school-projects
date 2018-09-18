@@ -266,7 +266,7 @@ DealPlay
 	The function loop of 13 tricks
 	The function update the game score
 */
-ADTErr DealPlay(Deal* _deal, ExchangeMode _mode, int** _score)
+ADTErr DealPlay(Deal* _deal, ExchangeMode _mode, int* _score[NUM_OF_PLAYERS])
 {
 	int i, beginnerIndex, nOfTricks;
 	

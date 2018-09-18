@@ -196,7 +196,7 @@ ADTErr GamePlay(Game* _game)
 	DeckShuffle(deck);
 	
 	DealDeal(deal, deck);
-	DealPlay(deal, round % xm_num, &scores);
+	/*TODO DealPlay(deal, round % xm_num, &scores);TODO*/
 	
 	PlayersEmptyHands(_game->m_players);
 	

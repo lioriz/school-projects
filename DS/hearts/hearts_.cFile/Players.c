@@ -7,9 +7,9 @@
 
 typedef struct {/*the players hand, vector for every suit*/
 				Vector* m_club;
+				Vector* m_heart;
 				Vector* m_spade;
 				Vector* m_dimond;
-				Vector* m_heart;
 }Hand;
 
 struct Player{
@@ -20,17 +20,55 @@ struct Player{
 				Vector* m_tricks;/*the tricks that the player took*/
 				int m_nOfTakes;/*the number of times the plyer took the trick*/
 };
-
+/*****************
+HandCreate
+*****************/
+Hand* HandCreate()
+{
+	Hand* hand;
+	
+	if(!(hand = (Hand*)malloc(sizeof(Hand))) return NULL;
+	
+	if(!(hand->m_club = VectorCreate(NUM_OF_RANKS, 0)))
+	{
+		free(hand);
+		return NULL;
+	}
+	
+}
+/*********************************************************/
 /*****************
 Player Create
 *****************/
 /*
 	create the player
 	create the hand
+*/
 Player* PlayerCreate(char* _name, PlayerType _playerType)
 {
+	Hand* hand;
+	Player* plaeyer;
+	
+	if(!(plaeyer = (Player*)malloc(sizeof(Player)))) return NULL;
+	
+	if(!(plaeyer->m_tricks = VectorCreate(NUM_OF_PLAYERS, NUM_OF_PLAYERS)))
+	{
+		free(plaeyer);
+		return NULL;
+	}
+	
+	if(!(plaeyer->m_hand = HandCreate()))
+	{
+		VectorDestroy(plaeyer->m_tricks);
+		free(plaeyer);
+		return NULL;
+	}
+	
+	plaeyer->m_name = _name;
+	plaeyer->m_type = _playerType;
+	plaeyer->m_nOfTakes = 0;
+	plaeyer->m_magic = MAGIC;
 }
-*/
 
 /*****************
 PlayerDestroid
