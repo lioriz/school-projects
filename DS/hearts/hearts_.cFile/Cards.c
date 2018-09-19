@@ -13,7 +13,7 @@ struct Cards{
 };
 
 /*arrays of string for the print functions*/
-static char* suit[] = { CHR_CLUB, CHR_HEART, CHR_SPADE, CHR_DIAMOND};
+static char* suit[] = { CHR_CLUB, CHR_DIAMOND, CHR_SPADE, CHR_HEART};
 static char* rank[] = {"2","3","4","5","6","7","8","9","10","J","Q","K","A"};
 static char* color[] = {TXT_NORMAL, TXT_RED};
 

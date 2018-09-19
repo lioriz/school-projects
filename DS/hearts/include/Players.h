@@ -6,7 +6,7 @@
 
 #define NUM_OF_PLAYERS 4
 
-char* g_names[] = {"player", "avigdor", "izrael", "rock"};
+
 
 typedef struct Player Player;
 
@@ -46,43 +46,53 @@ ADTErr PlayerTakeCard(Player* _player, int _cardId);
 /**
  * @brief Player Give Card
  * 		The function delete card from the hand 
- * @param[in]	pointer to player
- * @param[in/out]	pointer to integer 	
- * @return ERR_OK on success
+ * @param[in]		_player - pointer to player
+ * @param[in/out]	cardId - pointer to integer 	
+ * @return 			ERR_OK on success
+ * @retval 			ERR_NOT_INITIALIZED  error, _player/_cardId not initialized
  */
 ADTErr PlayerGiveCard(Player* _player, int* _cardId);
 
 /**
  * @brief Player Have Card
- * 		check if the player have card
- * @param[in]	pointer to player
- * @param[in]	card id as integer	 	
- * @return 1 if found, 0 if not
+ * 		The function check if the player have card
+ * @param[in]		_player - pointer to player
+ * @param[in]		_cardId - card id as integer	 	
+ * @return 			1 if found, 0 if not
  */
 int PlayerHaveCard(Player* _player, int _cardId);
 
-/*TODO*/
+/**
+ * @brief Player Play First
+ * 		The function play play the first trick of the round
+ * @param[in]		_player - pointer to player
+ * @param[in/out]	_trick - pointer to trick	 	
+ * @return 			ERR_OK on success
+ * @retval 			ERR_NOT_INITIALIZED  error, _player/_trick not initialized
+ */
 ADTErr PlayerPlayFirst(Player* _player, Trick* _trick);
 /**
  * @brief Player Play
- * 		the player play with the trick
- * @param[in]	pointer to player
- * @param[in/out]	pointer to trick	 	
+ * 		The function play the trick
+ * @param[in]		_player - pointer to player
+ * @param[in/out]	_trick - pointer to trick	 	
  * @return ERR_OK on success
+ * @retval 			ERR_NOT_INITIALIZED  error, _player/_trick not initialized
  */
 ADTErr PlayerPlay(Player* _player, Trick* _trick);
 
 
 /**
  * @brief Player Get Trick
- * 		the player receive the trick
- * @param[in]	pointer to player
- * @param[in/out]	pointer to trick	 	
- * @return ERR_OK on success
+ * 		The function receive the trick
+ * @param[in]		_player - pointer to player
+ * @param[in/out]	_trick - pointer to trick	 	
+ * @return 			ERR_OK on success
+ * @retval 			ERR_NOT_INITIALIZED  error, _player/_trick not initialized
  */
 ADTErr PlayerGetTrick(Player* _player, Trick* _trick);/*TODO to initialize the trick*/
 
-ADTErr PlayersEmptyHands(Player** _players);/*TODO*/
+ADTErr PlayersEmptyHands(Player** _players, Deck* _deck);/*TODO*/
 
 
 #endif /*__PLAYERS_H__*/

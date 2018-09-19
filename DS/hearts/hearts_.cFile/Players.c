@@ -20,6 +20,49 @@ static int Acsending(int _first, int _second)
 {
 	return _second - _first;
 }
+/*****************
+IsExist
+*****************/
+static int IsExist(Player* _player, CardsSuits _suit, CardsRank _rank)
+{
+	int i, nOfCards, cardRank;
+	
+	VectorItemsNum(_player->m_hand[_suit], (size_t*)&nOfCards);
+	
+	for(i = 0 ; i < nOfCards ; ++i)
+	{
+		VectorGet(_player->m_hand[_suit], (size_t)i, &cardRank);
+		
+		if(cardRank == _rank) return 1;
+	}
+	
+	return 0;
+}
+/*****************
+HandDeleteCard
+*****************/
+ADTErr HandDeleteCard(Vector* _hand, CardsRank _rank)
+{
+	int i, cardRank, nOfCards;
+	
+	VectorItemsNum(_hand, (size_t*)&nOfCards);
+	
+	for(i = 0 ; i < nOfCards ; ++i)
+	{
+		VectorGet(_hand, (size_t)i, &cardRank);
+		if(cardRank == _rank)
+		{
+			for(i += 1 ; i < nOfCards ; ++i)
+			{
+				VectorGet(_hand, (size_t)i, 	&cardRank);
+				VectorSet(_hand, (size_t)i - 1, cardRank);
+			}
+			VectorDelete(_hand, &cardRank);
+			return ERR_OK;
+		}
+	}
+	return ERR_NOT_FOUND;
+}
 
 /*********************************************************/
 /*****************
@@ -59,6 +102,7 @@ Player* PlayerCreate(char* _name, PlayerType _playerType)
 				VectorDestroy(player->m_hand[i]);
 			}
 			free(player->m_hand);
+			VectorDestroy(player->m_tricks);
 			free(player);
 			return NULL;
 		}
@@ -80,16 +124,16 @@ PlayerDestroid
 	The function destroy the hand
 	The function destroy the tricks
 */
-void PlayerDestroid(Player* _player)
+void PlayerDestroy(Player* _player)
 {
 	int i;
 	
 	if(!IS_INVALID(_player))
 	{
-		VectorDestroy(_player->m_trick);
+		VectorDestroy(_player->m_tricks);
 		for(i = 0 ; i < SUI_NUM ; ++i)
 		{
-			VectorDestroy(player->m_hand[i]);
+			VectorDestroy(_player->m_hand[i]);
 		}
 		free(_player->m_hand);
 		_player->m_magic = -1;
@@ -101,8 +145,8 @@ void PlayerDestroid(Player* _player)
 PlayerTakeCard
 *****************/
 /*
-	take card, check the suit, add to hand vector.
-TODO sort after action*/
+	The function, add to hand vector according to the suit, sort the vector.
+*/
 ADTErr PlayerTakeCard(Player* _player, int _cardId)
 {
 	CardsSuits suit;
@@ -110,8 +154,8 @@ ADTErr PlayerTakeCard(Player* _player, int _cardId)
 	if(IS_INVALID(_player)) return ERR_NOT_INITIALIZED;
 	
 	suit = CardsGetSuit(_cardId);
-	VectorAdd(_player->m_cards[suit], CardsGetRank(_cardId));
-	InsertionSort(_player->m_cards[suit], Acsending);
+	VectorAdd(_player->m_hand[suit], CardsGetRank(_cardId));
+	InsertionSort(_player->m_hand[suit], Acsending);
 	
 	return ERR_OK;	
 }
@@ -119,39 +163,201 @@ ADTErr PlayerTakeCard(Player* _player, int _cardId)
 PlayergiveCard
 *****************/
 /*
-	give card base on the status in the hand.
-ADTErr PlayerDisCard(Player* _player, int* _cardId)
-{TODO sort after action
-}
+	The function delete card from the hand and return it to the pointer.
 */
+ADTErr PlayerGiveCard(Player* _player, int* _cardId)
+{
+	int i, minNumOfCards = 13, suitToGive;
+	size_t numOfCards; 	
+	
+	if(IS_INVALID(_player) || _cardId == NULL) return ERR_NOT_INITIALIZED;
+	
+	if(_player->m_type == robot)
+	{
+		for(i = 1 ; i < SUI_NUM ; ++i)
+		{
+			VectorItemsNum(_player->m_hand[i], &numOfCards);
+			
+			if(numOfCards > 0 && numOfCards < minNumOfCards)
+			{
+				suitToGive = i;
+			}
+		}
+		VectorDelete(_player->m_hand[suitToGive], _cardId);
+	}
+	
+	else
+	{
+		/*if type == player*/
+	}
+	
+	return ERR_OK;
+}
 /*****************
 PlayerHaveCard
 *****************/
 /*
-	check if the player have card base on the card id
+	The function check if the player have card base on the card id
+*/
 int PlayerHaveCard(Player* _player, int _cardId)
 {
+	return IsExist(_player, CardsGetSuit(_cardId), CardsGetRank(_cardId));
 }
+
+/*****************
+PlayerPlayFirst
+*****************/
+/*
+	The function play play the first trick of the round
+	The first player play two of club
+	The next players can play with every leagel card except heart and Quin of spade
 */
+ADTErr PlayerPlayFirst(Player* _player, Trick* _trick)
+{
+	int suit = SUI_CLUBS, nOfCards, cardRank;
+	
+	if(IS_INVALID(_player) || _trick == NULL) return ERR_NOT_INITIALIZED;
+	
+	if(_player->m_type == robot)
+	{
+		VectorItemsNum(_trick->m_table, (size_t*)&nOfCards);
+		
+		if(nOfCards == 0)
+		{
+			HandDeleteCard(_player->m_hand[SUI_CLUBS], RNK_TWO);
+			VectorAdd(_trick->m_table, CardsGetId(SUI_CLUBS, RNK_TWO));
+		}
+		
+		else
+		{
+			while(suit < SUI_NUM)
+			{
+				VectorItemsNum(_player->m_hand[suit], (size_t*)&nOfCards);
+				
+				if(nOfCards != 0)
+				{
+					VectorDelete(_player->m_hand[suit], &cardRank);
+					VectorAdd(_trick->m_table, CardsGetId(suit, cardRank));
+					break;
+				}
+				++suit;
+			}
+		}
+	}
+	
+	else
+	{
+	
+	}
+	
+	return ERR_OK;
+}
 
 /*****************
 PlayerPlay
 *****************/
 /*
 	the player play with the trick
+*/
 ADTErr PlayerPlay(Player* _player, Trick* _trick)
 {
+	int suit = SUI_CLUBS, nOfCards, cardRank, cardId, count = 0;
+	
+	if(IS_INVALID(_player) || _trick == NULL) return ERR_NOT_INITIALIZED;
+	
+	if(_player->m_type == robot)
+	{
+		VectorItemsNum(_trick->m_table, (size_t*)&nOfCards);
+		
+		if(nOfCards == 0)
+		{
+			while(suit < SUI_NUM)
+			{
+				VectorItemsNum(_player->m_hand[suit], (size_t*)&nOfCards);
+				
+				if(nOfCards != 0)
+				{
+					VectorDelete(_player->m_hand[suit], &cardRank);
+					VectorAdd(_trick->m_table, CardsGetId(suit, cardRank));
+					break;
+				}
+				++suit;
+			}
+		}
+		
+		else
+		{
+			
+			VectorGet(_trick->m_table, 0, &cardId);
+			suit = CardsGetSuit(cardId);
+			while(count < SUI_NUM)
+			{
+				VectorItemsNum(_player->m_hand[(suit + count) % SUI_NUM], (size_t*)&nOfCards);
+				if(nOfCards != 0)
+				{
+					VectorDelete(_player->m_hand[(suit + count) % SUI_NUM], &cardRank);
+					VectorAdd(_trick->m_table, CardsGetId((suit + count) % SUI_NUM, cardRank));
+					break;
+				}
+				++count;
+			}
+		}
+	}
+	
+	else
+	{
+	
+	}
+	
+	return ERR_OK;
 }
-*/
 /*****************
 PlayerGetTrick
 *****************/
 /*
-	the player add the card to the trick vector and add one to the numer of takes
+	The function add the cards from the trick table to the player trick vector, add one to the numer of takes and initialize the trick
+*/
 ADTErr PlayerGetTrick(Player* _player, Trick* _trick)
 {
+	int i, card;
+	
+	if(IS_INVALID(_player) || _trick == NULL) return ERR_NOT_INITIALIZED;
+	
+	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
+	{
+		VectorDelete(_trick->m_table, &card);
+		VectorAdd(_player->m_tricks, card);
+	}
+	_player->m_nOfTakes += 1;
+	return ERR_OK;
 }
+
+/*****************
+PlayersEmptyHands
+*****************/
+/*
+	The function add the cards from the trick table to the player trick vector, add one to the numer of takes and initialize the trick
 */
+ADTErr PlayersEmptyHands(Player** _players, Deck* _deck)
+{
+	int i, j, nOfCards, card;
+	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
+	{
+		if(IS_INVALID(_players[i]) || _deck == NULL) return ERR_NOT_INITIALIZED;
+	}
+	
+	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
+	{
+		VectorItemsNum(_players[i]->m_tricks, (size_t*)&nOfCards);
+		
+		for(j = 0 ; j < nOfCards ; ++j)
+		{
+			VectorDelete(_players[i]->m_tricks, &card);
+			DeckTakeCard(_deck, card);
+		}
+	}
+	return ERR_OK;
+}
 
 
 

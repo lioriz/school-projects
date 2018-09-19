@@ -34,12 +34,22 @@ UNIT(deck_shuffle)
 	DeckDestroy(deck);
 END_UNIT
 
+UNIT(game_tst)
+
+	Game* game;
+	game = GameCreate();
+	GamePlay(game);
+	GameDestroy(game);
+
+END_UNIT
+
 /***************************************************/
 
 TEST_SUITE(framework test)
 
 	TEST(cards_create)
 	TEST(deck_shuffle)
+	TEST(game_tst)
 	
 END_SUITE
 

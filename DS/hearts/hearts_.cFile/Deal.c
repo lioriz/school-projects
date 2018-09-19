@@ -9,6 +9,8 @@
 #define FIRST_CARD_ID 0
 #define NUM_OF_EXCHANGE 3
 
+static char* s_names[] = {"player", "avigdor", "izrael", "rock"};
+
 struct Deal{
 			size_t m_magic;
 			Player** m_players;/*pointer to the players of the game*/
@@ -174,7 +176,7 @@ static void DealEndTrick(Deal* _deal, int* _beginnerIndex)
 	}
 	_deal->m_dealScores[*_beginnerIndex] += points;
 	
-	printf("Trick winner is %s", g_names[*_beginnerIndex]);
+	printf("Trick winner is %s", s_names[*_beginnerIndex]);
 	CardsVectorPrint(_deal->m_trick->m_table);
 	
 	PlayerGetTrick(_deal->m_players[*_beginnerIndex], _deal->m_trick);

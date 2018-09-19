@@ -9,9 +9,9 @@ typedef struct Cards Cards;
 
 typedef enum{
 					SUI_CLUBS = 0,
-					SUI_HEARTS,
-					SUI_SPADES,
 					SUI_DIMONDS,
+					SUI_SPADES,
+					SUI_HEARTS,
 					SUI_NUM
 					
 }CardsSuits;
@@ -32,7 +32,6 @@ typedef enum{
 					RNK_A,
 					NUM_OF_RANKS
 }CardsRank;
-
 /**
  * @brief Cards Create
  * 		The function create the cards and initialize the pararmeters.

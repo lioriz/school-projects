@@ -8,6 +8,8 @@
 #define SOOTING_THE_MOON 26
 #define IS_INVALID(S) ((S) == NULL || (S)->m_magic != MAGIC)
 
+static char* s_names[] = {"player", "avigdor", "izrael", "rock"};
+
 struct Game{
 		size_t m_magic;
 		Player** m_players;/*arrays of players*/
@@ -44,7 +46,7 @@ void GamePrintScores(Game* _game)
 	
 	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
 	{
-		printf("The score of Player %d %s is %d.\n", i + 1, g_names[i], _game->m_scores[i]);
+		printf("The score of Player %d %s is %d.\n", i + 1, s_names[i], _game->m_scores[i]);
 	}
 }
 /*****************
@@ -96,7 +98,7 @@ Game* GameCreate(void)
 	
 	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)/*TODO change the PlayerType in PlayerCreate to ((i == 0) ? player : robot)*/
 	{
-		if(!(game->m_players[i] = PlayerCreate(g_names[i], robot))) 
+		if(!(game->m_players[i] = PlayerCreate(s_names[i], robot))) 
 		{
 			for(i -= 1 ; i >= 0 ; --i)
 			{
@@ -169,8 +171,9 @@ ADTErr GamePlay(Game* _game)
 	Deck* deck;
 	Deal* deal;
 	Vector* cardsVec;
-	int round = 1, scores[NUM_OF_PLAYERS] = {0};
+	int round = 1, *scores;
 	
+	scores = (int*)calloc(NUM_OF_PLAYERS, sizeof(int));
 	if(IS_INVALID(_game)) return ERR_NOT_INITIALIZED;
 	
 	if(!(deal = DealCreate(_game->m_players))) return ERR_ALLOCATION_FAILED;
@@ -196,9 +199,9 @@ ADTErr GamePlay(Game* _game)
 	DeckShuffle(deck);
 	
 	DealDeal(deal, deck);
-	/*TODO DealPlay(deal, round % xm_num, &scores);TODO*/
+	DealPlay(deal, round % xm_num, &scores);
 	
-	PlayersEmptyHands(_game->m_players);
+	PlayersEmptyHands(_game->m_players, deck);
 	
 	UpdateScors(_game, scores);
 	++round;
@@ -208,6 +211,7 @@ ADTErr GamePlay(Game* _game)
 	
 	printf("Thank you, the game is over!\n");
 	
+	free(scores);
 	CardsDestroy(cards);
 	DealDestroy(deal);
 	DeckDestroy(deck);
