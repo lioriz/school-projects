@@ -22,7 +22,7 @@ SingleCardPrint
 *****************/
 void SingleCardPrint(CardsSuits _suit, CardsRank _rank)
 {
-	printf("%s%s%s  ", color[_suit % 2], rank[_rank], suit[_suit]);
+	printf("%s%s%s%s  ", color[_suit % 2], rank[_rank], suit[_suit],color[0]);
 }
 
 

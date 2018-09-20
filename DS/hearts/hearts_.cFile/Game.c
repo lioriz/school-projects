@@ -19,7 +19,7 @@ struct Game{
 /*****************
 GameMaxScore
 *****************/
-int GameMaxScore(Game* _game)
+int GameMaxScore(Game* _game)/*V*/
 {
 	int i, max;
 	
@@ -83,7 +83,7 @@ GameCreate
 	The function create game.	
 	The function create array of players.
 */
-Game* GameCreate(void)
+Game* GameCreate(void)/*V*/
 {
 	Game* game;
 	int i;
@@ -153,11 +153,9 @@ void GameDestroy(Game* _game)
 GamePlay
 *****************/
 /*
-	The function call dealcreate to create the deal.
-	The function create the cards.
 	The function create the deal.
+	The function create the cards.
 	The function create the deck.
-	The function call deakcreate to create the deck.
 	The function call deckshuffle. 
 	The function call dealdeal to deal the cards.
 	The function call dealplay until one of the players reach the maximum score.
@@ -173,13 +171,18 @@ ADTErr GamePlay(Game* _game)
 	Vector* cardsVec;
 	int round = 1, *scores;
 	
-	scores = (int*)calloc(NUM_OF_PLAYERS, sizeof(int));
 	if(IS_INVALID(_game)) return ERR_NOT_INITIALIZED;
 	
 	if(!(deal = DealCreate(_game->m_players))) return ERR_ALLOCATION_FAILED;
+
+	if(!(scores = (int*)calloc(NUM_OF_PLAYERS, sizeof(int))))
+	{
+		DealDestroy(deal);
+	}
 	
 	if(!(cards = CardsCreate()))
 	{
+		free(scores);
 		DealDestroy(deal);
 		return ERR_ALLOCATION_FAILED;
 	}
@@ -188,6 +191,7 @@ ADTErr GamePlay(Game* _game)
 	
 	if(!(deck = DeckCreate(cardsVec)))
 	{
+		free(scores);
 		DealDestroy(deal);
 		CardsDestroy(cards);
 		return ERR_ALLOCATION_FAILED;
