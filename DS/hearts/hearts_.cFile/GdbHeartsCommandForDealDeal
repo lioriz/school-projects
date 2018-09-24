@@ -1,0 +1,46 @@
+/*Player 1*/
+display _deal->m_players[0]->m_name
+
+display *_deal->m_players[0]->m_hand[0]->m_items @ 13
+display *_deal->m_players[0]->m_hand[1]->m_items @ 13
+display *_deal->m_players[0]->m_hand[2]->m_items @ 13
+display *_deal->m_players[0]->m_hand[3]->m_items @ 13
+
+/*Player 2*/
+display _deal->m_players[1]->m_name
+
+display *_deal->m_players[1]->m_hand[0]->m_items @ 13
+display *_deal->m_players[1]->m_hand[1]->m_items @ 13
+display *_deal->m_players[1]->m_hand[2]->m_items @ 13
+display *_deal->m_players[1]->m_hand[3]->m_items @ 13
+
+/*Player 3*/
+display _deal->m_players[2]->m_name
+
+display *_deal->m_players[2]->m_hand[0]->m_items @ 13
+display *_deal->m_players[2]->m_hand[1]->m_items @ 13
+display *_deal->m_players[2]->m_hand[2]->m_items @ 13
+display *_deal->m_players[2]->m_hand[3]->m_items @ 13
+
+/*Player 4*/
+display _deal->m_players[3]->m_name
+
+display *_deal->m_players[3]->m_hand[0]->m_items @ 13
+display *_deal->m_players[3]->m_hand[1]->m_items @ 13
+display *_deal->m_players[3]->m_hand[2]->m_items @ 13
+display *_deal->m_players[3]->m_hand[3]->m_items @ 13
+
+/*trick (jast for DealPlay)*/
+display _deal->m_trick->m_table->m_items @ 4
+display _deal->m_trick->m_wasHeart
+
+/*for shuffle*/
+
+b DeckShuffle
+r
+display randAB
+display cardA
+display i
+display cardB
+b 74
+

@@ -1,0 +1,35 @@
+/*Player 1*/
+display *__game->m_players[0]->m_name
+
+display *_game->m_players[0]->m_hand[0]->m_items @ 13
+display *_game->m_players[0]->m_hand[1]->m_items @ 13
+display *_game->m_players[0]->m_hand[2]->m_items @ 13
+display *_game->m_players[0]->m_hand[3]->m_items @ 13
+
+/*Player 2*/
+display *_game->m_players[1]->m_name
+
+display *_game->m_players[1]->m_hand[0]->m_items @ 13
+display *_game->m_players[1]->m_hand[1]->m_items @ 13
+display *_game->m_players[1]->m_hand[2]->m_items @ 13
+display *_game->m_players[1]->m_hand[3]->m_items @ 13
+
+/*Player 3*/
+display *_game->m_players[2]->m_name
+
+display *_game->m_players[2]->m_hand[0]->m_items @ 13
+display *_game->m_players[2]->m_hand[1]->m_items @ 13
+display *_game->m_players[2]->m_hand[2]->m_items @ 13
+display *_game->m_players[2]->m_hand[3]->m_items @ 13
+
+/*Player 4*/
+display *_game->m_players[3]->m_name
+
+display *_game->m_players[3]->m_hand[0]->m_items @ 13
+display *_game->m_players[3]->m_hand[1]->m_items @ 13
+display *_game->m_players[3]->m_hand[2]->m_items @ 13
+display *_game->m_players[3]->m_hand[3]->m_items @ 13
+
+
+
+

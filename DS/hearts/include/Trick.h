@@ -5,7 +5,7 @@
 
 typedef struct {
 				Vector* m_table; /*stors the four cards id of the trick*/
-				int m_wasHearts; /*signal if the heart was broken on the deal*/
+				int m_wasHeart; /*signal if the heart was broken on the deal*/
 } Trick;
 
 

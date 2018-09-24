@@ -90,9 +90,11 @@ ADTErr PlayerPlay(Player* _player, Trick* _trick);
  * @return 			ERR_OK on success
  * @retval 			ERR_NOT_INITIALIZED  error, _player/_trick not initialized
  */
-ADTErr PlayerGetTrick(Player* _player, Trick* _trick);/*TODO to initialize the trick*/
+ADTErr PlayerGetTrick(Player* _player, Trick* _trick);
 
-ADTErr PlayersEmptyHands(Player** _players, Deck* _deck);/*TODO*/
+ADTErr PlayersEmptyHands(Player** _players, Deck* _deck);
+
+void PlayersHandPrint(Player** _players);
 
 
 #endif /*__PLAYERS_H__*/

@@ -8,18 +8,20 @@
 #define SOOTING_THE_MOON 26
 #define IS_INVALID(S) ((S) == NULL || (S)->m_magic != MAGIC)
 
-static char* s_names[] = {"player", "avigdor", "izrael", "rock"};
+static char* s_names[] = {"You", "ROBOT_1", "ROBOT_2", "ROBOT_3"};
 
 struct Game{
 		size_t m_magic;
 		Player** m_players;/*arrays of players*/
 		int*     m_scores;/*total score of the players*/
-		ExchangeMode m_mode;/*the exchange mode of the round*/
 };
 /*****************
 GameMaxScore
 *****************/
-int GameMaxScore(Game* _game)/*V*/
+/*
+The function receive the the game as input and return the maximum score of the players as integer.   
+*/
+int GameMaxScore(Game* _game)
 {
 	int i, max;
 	
@@ -38,6 +40,9 @@ int GameMaxScore(Game* _game)/*V*/
 /*****************
 GamePrintScores
 *****************/
+/*
+The function print the scores of the players.
+*/
 void GamePrintScores(Game* _game)
 {
 	int i;
@@ -46,12 +51,15 @@ void GamePrintScores(Game* _game)
 	
 	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
 	{
-		printf("The score of Player %d %s is %d.\n", i + 1, s_names[i], _game->m_scores[i]);
+		printf("The score of %s is %d.\n", s_names[i], _game->m_scores[i]);
 	}
 }
 /*****************
 UpdateScors
-*****************//*TODO move to Ruls.c*/
+*****************/
+/*
+The function receive the scores of the deal an the game as input and update the scores of the game.
+*/
 void UpdateScors(Game* _game, int* _scores)
 {
 	int i, j;
@@ -69,7 +77,7 @@ void UpdateScors(Game* _game, int* _scores)
 				_game->m_scores[j] += SOOTING_THE_MOON;
 			} 
 			
-			return;
+			break;
 		}
 		
 		_game->m_scores[i] += _scores[i];
@@ -82,8 +90,9 @@ GameCreate
 /*
 	The function create game.	
 	The function create array of players.
+	The function create array of scores.
 */
-Game* GameCreate(void)/*V*/
+Game* GameCreate(void)
 {
 	Game* game;
 	int i;
@@ -96,9 +105,10 @@ Game* GameCreate(void)/*V*/
 		return NULL;
 	}
 	
-	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)/*TODO change the PlayerType in PlayerCreate to ((i == 0) ? player : robot)*/
+	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
 	{
-		if(!(game->m_players[i] = PlayerCreate(s_names[i], robot))) 
+		/*If you want game with 4 robots and no player change the second argument in PlayerCreate to robot and highlight all the print function in GamePlay and DealPlay.*/
+		if(!(game->m_players[i] = PlayerCreate(s_names[i], ((i == 0) ? player : robot)))) 
 		{
 			for(i -= 1 ; i >= 0 ; --i)
 			{
@@ -169,12 +179,13 @@ ADTErr GamePlay(Game* _game)
 	Deck* deck;
 	Deal* deal;
 	Vector* cardsVec;
-	int round = 1, *scores;
+	int round = 0, *scores;
+	char endRound;
 	
 	if(IS_INVALID(_game)) return ERR_NOT_INITIALIZED;
 	
 	if(!(deal = DealCreate(_game->m_players))) return ERR_ALLOCATION_FAILED;
-
+				
 	if(!(scores = (int*)calloc(NUM_OF_PLAYERS, sizeof(int))))
 	{
 		DealDestroy(deal);
@@ -187,6 +198,7 @@ ADTErr GamePlay(Game* _game)
 		return ERR_ALLOCATION_FAILED;
 	}
 	
+	/*CardsPrint(cards);*/
 	cardsVec = CardsGiveVector(cards);
 	
 	if(!(deck = DeckCreate(cardsVec)))
@@ -200,20 +212,31 @@ ADTErr GamePlay(Game* _game)
 	
 	while(GameMaxScore(_game) < MAX_SCORE)
 	{
-	DeckShuffle(deck);
-	
-	DealDeal(deal, deck);
-	DealPlay(deal, round % xm_num, &scores);
-	
-	PlayersEmptyHands(_game->m_players, deck);
-	
-	UpdateScors(_game, scores);
-	++round;
-	
-	GamePrintScores(_game);
+		DeckShuffle(deck);
+		/*DeckPrint(deck);*/
+		
+		DealDeal(deal, deck);
+		
+		/*PlayersHandPrint(_game->m_players);*/
+		
+		DealPlay(deal, round % xm_num, &scores);
+		
+		PlayersEmptyHands(_game->m_players, deck);
+		
+		UpdateScors(_game, scores);
+		++round;
+		
+		GamePrintScores(_game);
+		
+		printf("\nRound number %d is over.\n", round);
+		
+		printf("If you want to play another round press 'y' if not press 'n':\n");
+		endRound = getchar();
+		
+		if(endRound == 'n') break;
 	}
 	
-	printf("Thank you, the game is over!\n");
+	printf("\nThank you, the game is over!\n");
 	
 	free(scores);
 	CardsDestroy(cards);

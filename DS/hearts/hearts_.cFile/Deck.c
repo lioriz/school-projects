@@ -23,6 +23,7 @@ Deck* DeckCreate(Vector* _cards)
 	Deck* deck;
 	
 	if(_cards == NULL) return NULL;
+	
 	if(!(deck = (Deck*)malloc(sizeof(Deck)))) return NULL;
 	
 	deck->m_cards = _cards;
@@ -54,20 +55,22 @@ DeckShuffle
 */
 ADTErr DeckShuffle(Deck* _deck)
 {
-	int i, randA, randB, cardA, cardB;
+	int i, cardA, cardB, randA, randB;
+  	
 	
 	if(IS_INVALID(_deck)) return ERR_NOT_INITIALIZED;
 	
-	srand (time(NULL));
+	srand (clock());
 	
-	for(i = 0 ; i < NUM_OF_CARDS ; i++)
+	for(i = 0 ; i < 769 ; i++)
 	{
-		randA = rand() % NUM_OF_CARDS;
-		randB = rand() % NUM_OF_CARDS;
-		VectorGet(_deck->m_cards, (size_t)randA, &cardA);
-		VectorGet(_deck->m_cards, (size_t)randB, &cardB);
-		VectorSet(_deck->m_cards, (size_t)randA, cardB);
-		VectorSet(_deck->m_cards, (size_t)randB, cardA);
+		randA = rand() % 769;
+		randB = rand() % 769;
+		
+		VectorGet(_deck->m_cards, randA % NUM_OF_CARDS, &cardA);
+		VectorGet(_deck->m_cards, randB % NUM_OF_CARDS, &cardB);
+		VectorSet(_deck->m_cards, randA % NUM_OF_CARDS, cardB);
+		VectorSet(_deck->m_cards, randB % NUM_OF_CARDS, cardA);
 	}
 	return ERR_OK;
 }

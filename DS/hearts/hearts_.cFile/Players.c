@@ -3,9 +3,14 @@
 
 #include "Players.h"
 #include "Sorting.h"
+#include "TTY.h"
 
 #define IS_INVALID(S) ((S) == NULL || (S)->m_magic != MAGIC)
 #define MAGIC 0xfae00fae00fae000
+
+static char* SUIT[] = { CHR_CLUB, CHR_DIAMOND, CHR_SPADE, CHR_HEART};
+static char* RANK[] = {"2","3","4","5","6","7","8","9","10","J","Q","K","A"};
+static char* COLOR[] = {TXT_NORMAL, TXT_RED};
 
 struct Player{
 				size_t m_magic;
@@ -16,54 +21,263 @@ struct Player{
 				int m_nOfTakes;/*the number of times the plyer took the trick*/
 };
 
+/*****************
+Acsending
+*****************/
+/*
+sorting function
+*/
 static int Acsending(int _first, int _second)
 {
 	return _second - _first;
 }
+
 /*****************
 IsExist
 *****************/
+/*
+The function receive the deal, suit and rank as an input, return 1 if the card exist in the hand and 0 if not. 
+*/
 static int IsExist(Player* _player, CardsSuits _suit, CardsRank _rank)
 {
-	int i, nOfCards, cardRank;
+	int i, cardRank, exist = 0;
+	size_t nOfCards;
 	
-	VectorItemsNum(_player->m_hand[_suit], (size_t*)&nOfCards);
+	VectorItemsNum(_player->m_hand[_suit], &nOfCards);
 	
 	for(i = 0 ; i < nOfCards ; ++i)
 	{
-		VectorGet(_player->m_hand[_suit], (size_t)i, &cardRank);
+		VectorGet(_player->m_hand[_suit], i, &cardRank);
 		
-		if(cardRank == _rank) return 1;
+		if(cardRank == _rank) exist = 1;
 	}
 	
-	return 0;
+	return exist;
 }
 /*****************
 HandDeleteCard
 *****************/
+/*
+The function receive the hand suit and rank, return ERR_OK if the card was found and deleted and ERR_NOT_FOUND if the card was not found. 
+*/
 ADTErr HandDeleteCard(Vector* _hand, CardsRank _rank)
 {
-	int i, cardRank, nOfCards;
+	int i, cardRank, found = 0;
+	size_t nOfCards;
 	
-	VectorItemsNum(_hand, (size_t*)&nOfCards);
+	VectorItemsNum(_hand, &nOfCards);
 	
 	for(i = 0 ; i < nOfCards ; ++i)
 	{
-		VectorGet(_hand, (size_t)i, &cardRank);
+		VectorGet(_hand, i, &cardRank);
 		if(cardRank == _rank)
 		{
 			for(i += 1 ; i < nOfCards ; ++i)
 			{
-				VectorGet(_hand, (size_t)i, 	&cardRank);
-				VectorSet(_hand, (size_t)i - 1, cardRank);
+				VectorGet(_hand, i, 	&cardRank);
+				VectorSet(_hand, i - 1, cardRank);
 			}
 			VectorDelete(_hand, &cardRank);
-			return ERR_OK;
+			found = 1;
+			break;
 		}
 	}
-	return ERR_NOT_FOUND;
+	return (found == 1) ? ERR_OK : ERR_NOT_FOUND;
 }
 
+/*****************
+HumanPlay
+*****************/
+/*
+The function calls the player to play, receive the player, trick and flag (_first) that sign if this is the first trick, check if the card is legal and put it in the trick.
+*/
+
+void HumanPlay(Player* _player, Trick* _trick, int _first)
+{
+	int i, cardSuit = SUI_CLUBS, cardRank, cardId, legal = 0;
+	size_t  nOfCards;
+	size_t nOfCardsSpade, nOfCardsClubs, nOfCardsDiamonds;
+	
+	VectorItemsNum(_trick->m_table, &nOfCards);
+	
+	printf("\nYou are #%lu player for the trick, your cards are:\n\n", nOfCards + 1);
+	
+	for(i = 0 ; i < SUI_NUM ; ++i)
+	{
+		CardsHandPrint(i, _player->m_hand[i]);
+	}
+	
+	printf("\nThe cards in the trick are:\n\n");
+	CardsVectorPrint(_trick->m_table);
+	printf("\n");
+	
+	if(nOfCards == 0)/*the first player of the trick*/
+	{
+		if(_first == 1)
+		{
+			printf("You will put the two of club.\n");
+			
+			HandDeleteCard(_player->m_hand[SUI_CLUBS], RNK_TWO);
+			VectorAdd(_trick->m_table, CardsGetId(SUI_CLUBS, RNK_TWO));
+		}
+		else
+		{
+			do
+			{
+				printf("\nPlease pick suit, club = 1, diamond = 2, spade = 3, heart = 4.\n");
+				scanf("%d", &cardSuit);
+				cardSuit -= 1;
+				
+				if(cardSuit < 0 || cardSuit > 3)
+				{
+					printf("You Picked illegal suit.\n");
+					continue;
+				}
+				
+				printf("You picked %s%s%s.\n", COLOR[cardSuit % 2], SUIT[cardSuit], COLOR[0]);
+
+				if(cardSuit == SUI_HEARTS && _trick->m_wasHeart == 0)/*check if the suit is heart and the heart was not broken. If it is, check if the player have cards in the other suits*/
+				{
+					VectorItemsNum(_player->m_hand[SUI_CLUBS], &nOfCardsClubs);
+					VectorItemsNum(_player->m_hand[SUI_DIMONDS], &nOfCardsDiamonds);
+					VectorItemsNum(_player->m_hand[SUI_SPADES], &nOfCardsSpade);
+					
+					if(nOfCardsClubs || nOfCardsDiamonds || nOfCardsSpade)
+					{
+						printf("You Picked illegal suit, cant pick heart if the hearts was not broken.\n");
+						continue;
+					}			
+				}
+				
+				VectorItemsNum(_player->m_hand[cardSuit], &nOfCards);			
+				
+				if(nOfCards == 0) 
+				{
+					printf("You do not have cards from this suit\n");
+					continue;
+				}
+				
+				legal = 1;
+								
+			}while(legal);
+			
+			legal = 0;
+			
+			do
+			{
+				printf("\nPlease pick rank, from 2 to 14 (A).\n");
+				scanf("%d", &cardRank);
+				cardRank -= 2;
+				
+				if(cardRank < 0 || cardRank > 12)
+				{
+					printf("You Picked illegal rank.\n");
+					continue;
+				}
+				
+				printf("You picked:     %s%s%s%s.\n", COLOR[cardSuit % 2], RANK[cardRank], SUIT[cardSuit], COLOR[0]);
+				
+				if(HandDeleteCard(_player->m_hand[cardSuit], cardRank) != ERR_OK)
+				{
+					printf("You do not have cards from this rank.\n");
+					continue;
+				}
+				
+				legal = 1;
+			}while(!legal);
+			
+			VectorAdd(_trick->m_table, CardsGetId(cardSuit, cardRank));
+		}
+	}
+	else/*not the first player of the trick*/
+	{
+		do
+		{
+			printf("\nPlease pick suit, club = 1, diamond = 2, spade = 3, heart = 4.\n");
+			scanf("%d", &cardSuit);
+			cardSuit -= 1;
+			
+			if(cardSuit < 0 || cardSuit > 3)
+			{
+				printf("You Picked illegal suit.\n");
+				continue;
+			}
+			
+			printf("You picked %s%s%s.\n", COLOR[cardSuit % 2], SUIT[cardSuit], COLOR[0]);
+			
+			VectorGet(_trick->m_table, 0, &cardId);
+			
+			if(cardSuit != CardsGetSuit(cardId))/*check if the suit it similar to the first player suit. If it is not, check if the player have cards in the suits*/
+			{
+				VectorItemsNum(_player->m_hand[CardsGetSuit(cardId)], &nOfCards);
+				
+				if(nOfCards)
+				{
+					printf("You Picked illegal suit, you must pick the suit as the first player of the trick.\n");
+					continue;
+				}
+			}
+			
+			if(cardSuit == SUI_HEARTS && _first)/*check if the suit is heart. If it is, check if the player have cards in the other suits*/
+			{
+				VectorItemsNum(_player->m_hand[SUI_CLUBS], &nOfCardsClubs);
+				VectorItemsNum(_player->m_hand[SUI_DIMONDS], &nOfCardsDiamonds);
+				VectorItemsNum(_player->m_hand[SUI_SPADES], &nOfCardsSpade);
+				
+				if(nOfCardsClubs || nOfCardsDiamonds || nOfCardsSpade)
+				{
+					printf("You Picked illegal suit, can not pick heart in the first trick.\n");
+					continue;
+				}
+			}
+			
+			VectorItemsNum(_player->m_hand[cardSuit], &nOfCards);			
+			
+			if(nOfCards == 0) 
+			{
+				printf("You do not have cards from this suit\n");
+				continue;
+			}
+			
+			legal = 1;
+							
+		}while(!legal);
+		
+		legal = 0;
+		
+		do
+		{
+			printf("\nPlease pick rank, from 2 to 14 (A).\n");
+			scanf("%d", &cardRank);
+			cardRank -= 2;
+			
+			if(cardRank < 0 || cardRank > 12)
+			{
+				printf("You Picked illegal rank.\n");
+				continue;
+			}
+			
+			if(cardSuit == SUI_SPADES && cardRank == RNK_Q && _first)/*check if the card is queen of spade, can not pick the queen of spade in the first trick*/
+			{
+				printf("You Picked illegal rank, cant pick queen of spade on the first trick.\n");
+				continue;
+			}
+			
+			printf("You picked %s%s %s%s.\n", COLOR[cardSuit % 2], SUIT[cardSuit], RANK[cardRank], COLOR[0]);
+			
+			if(HandDeleteCard(_player->m_hand[cardSuit], cardRank) != ERR_OK)
+			{
+				printf("You do not have cards from this rank.\n");
+				continue;
+			}
+			
+			legal = 1;
+		}while(!legal);	
+		
+		VectorAdd(_trick->m_table, CardsGetId(cardSuit, cardRank));		
+	}
+	
+}
 /*********************************************************/
 /*****************
 Player Create
@@ -145,7 +359,7 @@ void PlayerDestroy(Player* _player)
 PlayerTakeCard
 *****************/
 /*
-	The function, add to hand vector according to the suit, sort the vector.
+	The function receive the player and card id as input, add to hand suit vector according to the card suit and sort the vector.
 */
 ADTErr PlayerTakeCard(Player* _player, int _cardId)
 {
@@ -155,6 +369,7 @@ ADTErr PlayerTakeCard(Player* _player, int _cardId)
 	
 	suit = CardsGetSuit(_cardId);
 	VectorAdd(_player->m_hand[suit], CardsGetRank(_cardId));
+	
 	InsertionSort(_player->m_hand[suit], Acsending);
 	
 	return ERR_OK;	
@@ -163,32 +378,97 @@ ADTErr PlayerTakeCard(Player* _player, int _cardId)
 PlayergiveCard
 *****************/
 /*
-	The function delete card from the hand and return it to the pointer.
+	The function receive player and pionter to card id, delete card from the hand and return it to the pointer.
 */
 ADTErr PlayerGiveCard(Player* _player, int* _cardId)
 {
-	int i, minNumOfCards = 13, suitToGive;
-	size_t numOfCards; 	
+	int i, minNumOfCards = NUM_OF_RANKS, cardSuit, cardRank;
+	size_t nOfCards; 	
 	
 	if(IS_INVALID(_player) || _cardId == NULL) return ERR_NOT_INITIALIZED;
 	
-	if(_player->m_type == robot)
+	if((_player->m_type == robot))/*the robot pick the suit with the least cards*/
 	{
-		for(i = 1 ; i < SUI_NUM ; ++i)
+		for(i = 0 ; i < SUI_NUM ; ++i)
 		{
-			VectorItemsNum(_player->m_hand[i], &numOfCards);
+			VectorItemsNum(_player->m_hand[i], &nOfCards);
 			
-			if(numOfCards > 0 && numOfCards < minNumOfCards)
+			if(numOfCards > 0 && nOfCards <= minNumOfCards)
 			{
-				suitToGive = i;
+				minNumOfCards = nOfCards;
+				cardSuit = i;
 			}
 		}
-		VectorDelete(_player->m_hand[suitToGive], _cardId);
+		
+		VectorDelete(_player->m_hand[cardSuit], &cardRank);
+		
+		*_cardId = CardsGetId(cardSuit, cardRank);
 	}
-	
-	else
+	else/*if the player is human*/
 	{
-		/*if type == player*/
+		printf("\nYour cards are:\n\n");
+		
+		for(i = 0 ; i < SUI_NUM ; ++i)
+		{
+			CardsHandPrint(i, _player->m_hand[i]);
+		}
+		printf("\n");
+		
+		printf("Pleas give card to exchange.\n");
+		
+		do
+		{
+			printf("\nPlease pick suit, club = 1, diamond = 2, spade = 3, heart = 4.\n");
+			scanf("%d", &cardSuit);
+			cardSuit -= 1;
+			
+			if(cardSuit < 0 || cardSuit > 3)
+			{
+				printf("You Picked illegal suit.\n");
+				continue;
+			}
+			
+			printf("You picked %s%s%s.\n", COLOR[cardSuit % 2], SUIT[cardSuit], COLOR[0]);
+			
+			VectorItemsNum(_player->m_hand[cardSuit], &nOfCards);			
+			
+			if(nOfCards == 0) 
+			{
+				printf("You do not have cards from this suit\n");
+				continue;
+			}
+			
+			legal = 1;
+							
+		}while(!legal);
+		
+		legal = 0;
+		
+		do
+		{
+			printf("\nPlease pick rank, from 2 to 14 (A).\n");
+			scanf("%d", &cardRank);
+			cardRank -= 2;
+			
+			if(cardRank < 0 || cardRank > 12)
+			{
+				printf("You Picked illegal rank.\n");
+				continue;
+			}
+			
+			printf("You picked %s%s %s%s.\n", COLOR[cardSuit % 2], SUIT[cardSuit], RANK[cardRank], COLOR[0]);
+			
+			if(HandDeleteCard(_player->m_hand[cardSuit], cardRank) != ERR_OK)
+			{
+				printf("You do not have cards from this rank.\n");
+				continue;
+			}
+			
+			legal = 1;
+			
+		}while(!legal);	
+
+	*_cardId = CardsGetId(cardSuit, cardRank);	
 	}
 	
 	return ERR_OK;
@@ -208,51 +488,99 @@ int PlayerHaveCard(Player* _player, int _cardId)
 PlayerPlayFirst
 *****************/
 /*
-	The function play play the first trick of the round
+	The function play the first trick of the round
 	The first player play two of club
-	The next players can play with every leagel card except heart and Quin of spade
+	The next players can play with any legal card except heart and Queen of spade
 */
 ADTErr PlayerPlayFirst(Player* _player, Trick* _trick)
 {
-	int suit = SUI_CLUBS, nOfCards, cardRank;
+	int i, cardSuit , cardRank, firstCard, maxRank, cardId, found = 0;
+	size_t nOfCards;
 	
 	if(IS_INVALID(_player) || _trick == NULL) return ERR_NOT_INITIALIZED;
 	
+	VectorItemsNum(_trick->m_table, &nOfCards);
+
 	if(_player->m_type == robot)
 	{
-		VectorItemsNum(_trick->m_table, (size_t*)&nOfCards);
-		
-		if(nOfCards == 0)
+		if(nOfCards == 0)/*first player of the trick*/
 		{
 			HandDeleteCard(_player->m_hand[SUI_CLUBS], RNK_TWO);
 			VectorAdd(_trick->m_table, CardsGetId(SUI_CLUBS, RNK_TWO));
 		}
-		
-		else
+		else/*not the first player of the trick*/
 		{
-			while(suit < SUI_NUM)
+			VectorGet(_trick->m_table, 0, &firstCard);
+			
+			VectorItemsNum(_player->m_hand[CardsGetSuit(firstCard)], &nOfCards);
+			
+			if(nOfCards)/*if the robot have cards from the suit of the first card of the trick*/
 			{
-				VectorItemsNum(_player->m_hand[suit], (size_t*)&nOfCards);
+				maxRank = CardsGetRank(firstCard);
 				
-				if(nOfCards != 0)
+				VectorItemsNum(_trick->m_table, &nOfCards);
+				
+				for(i = 1 ; i < nOfCards ; ++i)/*find the max rank of the suit in the trick*/
 				{
-					VectorDelete(_player->m_hand[suit], &cardRank);
-					VectorAdd(_trick->m_table, CardsGetId(suit, cardRank));
-					break;
+					VectorGet(_trick->m_table, i, &cardId);
+					
+					if(CardsGetRank(_trick->m_table(cardId) > maxRank) maxRank = CardsGetRank(_trick->m_table(cardId);)
 				}
-				++suit;
+				
+				for(i = maxRank - 1 ; i >= 0 ; --i)/*put the highest rank lower then the max rank in the trick*/
+				{
+					if(HandDeleteCard(_player->m_hand[CardsGetSuit(firstCard)], i) == ERR_OK)
+					{
+						found = 1;
+						break;
+					}
+				}
+				
+				for(i = maxRank + 1 ; i < NUM_OF_RANKS && !found ; ++i)/*if not found, put the lowest rank higher then the max rank in the trick*/
+				{
+					if(HandDeleteCard(_player->m_hand[CardsGetSuit(firstCard)], i) == ERR_OK) break;
+				}
+			}	
+			else
+			{
+				cardSuit = SUI_DIMONDS;/*play the next suit*/
+				
+				while(cardSuit < SUI_NUM)
+				{
+					VectorItemsNum(_player->m_hand[cardSuit], &nOfCards);
+					
+					if(nOfCards)
+					{
+						if(cardSuit == SUI_SPADES)/*Do not play queen of spade in the first trick*/
+						{
+							for(cardRank = RNK_A ; cardRank > RNK_TWO ; --cardRank)
+							{
+								if(cardRank == RNK_Q) continue;
+								if(HandDeleteCard(_player->m_hand[SUI_SPADES], cardRank) == ERR_OK) break;
+							}
+							if(cardRank > RNK_TWO) continue;/*if the only card in suit of spade is queen, continue to suit of heart*/
+						}
+						else/*play the max rank*/
+						{
+							VectorDelete(_player->m_hand[cardSuit], &cardRank);
+						}
+						
+						VectorAdd(_trick->m_table, CardsGetId(cardSuit, cardRank));
+						break;
+					}
+					++cardSuit;
+				}
 			}
 		}
 	}
-	
 	else
 	{
-	
+		HumanPlay(_player, _trick, 1);
 	}
+	
 	
 	return ERR_OK;
 }
-
 /*****************
 PlayerPlay
 *****************/
@@ -261,52 +589,51 @@ PlayerPlay
 */
 ADTErr PlayerPlay(Player* _player, Trick* _trick)
 {
-	int suit = SUI_CLUBS, nOfCards, cardRank, cardId, count = 0;
+	int cardSuit = SUI_CLUBS, cardRank, cardId, count = 0;
+	size_t  nOfCards;
 	
 	if(IS_INVALID(_player) || _trick == NULL) return ERR_NOT_INITIALIZED;
 	
-	if(_player->m_type == robot)
+	VectorItemsNum(_trick->m_table, &nOfCards);
+
+	if(_player->m_type == robot)/*TODO optimize*/
 	{
-		VectorItemsNum(_trick->m_table, (size_t*)&nOfCards);
-		
 		if(nOfCards == 0)
 		{
-			while(suit < SUI_NUM)
+			while(cardSuit < SUI_NUM)
 			{
-				VectorItemsNum(_player->m_hand[suit], (size_t*)&nOfCards);
+				VectorItemsNum(_player->m_hand[cardSuit], &nOfCards);
 				
 				if(nOfCards != 0)
 				{
-					VectorDelete(_player->m_hand[suit], &cardRank);
-					VectorAdd(_trick->m_table, CardsGetId(suit, cardRank));
+					VectorDelete(_player->m_hand[cardSuit], &cardRank);
+					VectorAdd(_trick->m_table, CardsGetId(cardSuit, cardRank));
 					break;
 				}
-				++suit;
+				++cardSuit;
 			}
 		}
-		
 		else
 		{
 			
 			VectorGet(_trick->m_table, 0, &cardId);
-			suit = CardsGetSuit(cardId);
+			cardSuit = CardsGetSuit(cardId);
 			while(count < SUI_NUM)
 			{
-				VectorItemsNum(_player->m_hand[(suit + count) % SUI_NUM], (size_t*)&nOfCards);
+				VectorItemsNum(_player->m_hand[(cardSuit + count) % SUI_NUM], &nOfCards);
 				if(nOfCards != 0)
 				{
-					VectorDelete(_player->m_hand[(suit + count) % SUI_NUM], &cardRank);
-					VectorAdd(_trick->m_table, CardsGetId((suit + count) % SUI_NUM, cardRank));
+					VectorDelete(_player->m_hand[(cardSuit + count) % SUI_NUM], &cardRank);
+					VectorAdd(_trick->m_table, CardsGetId((cardSuit + count) % SUI_NUM, cardRank));
 					break;
 				}
 				++count;
 			}
 		}
 	}
-	
 	else
 	{
-	
+		HumanPlay(_player, _trick, 0);
 	}
 	
 	return ERR_OK;
@@ -340,7 +667,9 @@ PlayersEmptyHands
 */
 ADTErr PlayersEmptyHands(Player** _players, Deck* _deck)
 {
-	int i, j, nOfCards, card;
+	int i, j, cardId;
+	size_t nOfCards;
+	
 	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
 	{
 		if(IS_INVALID(_players[i]) || _deck == NULL) return ERR_NOT_INITIALIZED;
@@ -348,15 +677,34 @@ ADTErr PlayersEmptyHands(Player** _players, Deck* _deck)
 	
 	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
 	{
-		VectorItemsNum(_players[i]->m_tricks, (size_t*)&nOfCards);
+		VectorItemsNum(_players[i]->m_tricks, &nOfCards);
 		
 		for(j = 0 ; j < nOfCards ; ++j)
 		{
-			VectorDelete(_players[i]->m_tricks, &card);
-			DeckTakeCard(_deck, card);
+			VectorDelete(_players[i]->m_tricks, &cardId);
+			DeckTakeCard(_deck, cardId);
 		}
+		
+		_player[i]->m_nOfTakes = 0;
 	}
 	return ERR_OK;
+}
+
+/*****************
+PlayersHandPrint
+*****************/
+void PlayersHandPrint(Player** _players)
+{
+	int i, j; 
+	
+	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
+	{
+		printf("\nplayer %s hand is:\n", _players[i]->m_name);
+		for(j = 0 ; j < SUI_NUM ; ++j)
+		{
+			CardsHandPrint(j, _players[i]->m_hand[j]);
+		}
+	}
 }
 
 

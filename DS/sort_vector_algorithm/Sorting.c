@@ -327,13 +327,14 @@ ADTErr InsertionSort (Vector* _vec, KeyCompare _func)
 			tmp = second;/*save the element*/ 
 			for(j = i ; j > 0 ; --j)/*shift the elements to the right until the element place is found*/
 			{
-				VectorGet(_vec, j - 1, &first);
+				VectorGet(_vec, j - 1, &first); 
+				
+				if(_func(first, tmp) >= 0) break;/*break the loop when the place is found by the key compare or when the array is over*/
+				
 				VectorSet(_vec, j, first);
-				VectorGet(_vec, j - 2, &first);
-				if(j == 1 || _func(first, tmp) >= 0) break;/*break the loop when the place is found by the key compare or when the array is over*/
 			}
 			
-			VectorSet(_vec, j - 1, tmp);/*insert the element*/
+			VectorSet(_vec, j, tmp);/*insert the element*/
 		}
 	}
 	

@@ -403,15 +403,15 @@ TEST_SUITE(framework test)
 	/*TEST(bubble_sort_acsending)
 	TEST(bubble_sort_decsending)
 	TEST(shake_sort_acsending)
-	TEST(shake_sort_decsending)
+	TEST(shake_sort_decsending)*/
 	TEST(insertion_sort_acsending)
 	TEST(insertion_sort_decsending)
-	TEST(quick_sort_acsending)
+	/*TEST(quick_sort_acsending)
 	TEST(quick_sort_decsending)
 	TEST(merge_sort_acsending)
-	TEST(merge_sort_decsending)*/
+	TEST(merge_sort_decsending)
 	TEST(counting_sort)
-	TEST(radix_sort)
+	TEST(radix_sort)*/
 			
 END_SUITE
 

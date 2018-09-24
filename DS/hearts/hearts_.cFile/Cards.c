@@ -36,19 +36,18 @@ CardsCreate
 Cards* CardsCreate(void)
 {
 	Cards* cards;
-	Vector* vector;
 	int i;
 	
 	/*allocate the cards and the cards vector, 
 	if allocation fail return NULL*/
 	if(!(cards = (Cards*)malloc(sizeof(Cards)))) return NULL;
-	if(!(vector = VectorCreate(NUM_OF_CARDS, 0)))
+	
+	if(!(cards->m_cards = VectorCreate(NUM_OF_CARDS, 0)))
 	{
 		free(cards);
 		return NULL;
 	}
 	
-	cards->m_cards = vector;
 	cards->m_magic = MAGIC;
 	
 	/*initialize the cards*/
@@ -129,9 +128,30 @@ CardsPrint
 void CardsPrint(Cards* _cards)
 {
 	int i, cardId;
+	
 	for(i = 0 ; i < NUM_OF_CARDS ; ++i)
 	{
-		VectorGet(_cards->m_cards, (size_t)i, &cardId);
+		VectorGet(_cards->m_cards, i, &cardId);
+		SingleCardPrint(cardId / NUM_OF_RANKS, cardId % NUM_OF_RANKS);
+	}
+	printf("\n");
+}
+
+/*****************
+CardsVectorPrint
+*****************/
+/*
+	Printout the contents of the vector cards for debugging and testing purposes
+*/
+void CardsVectorPrint(Vector* _vector)
+{
+	int i, cardId;
+	size_t nItems;
+	
+	VectorItemsNum(_vector, &nItems);
+	for(i = 0 ; i < nItems ; ++i)
+	{
+		VectorGet(_vector, i, &cardId);
 		SingleCardPrint(cardId / NUM_OF_RANKS, cardId % NUM_OF_RANKS);
 	}
 	printf("\n");
@@ -141,33 +161,18 @@ void CardsPrint(Cards* _cards)
 CardsHandPrint
 *****************/
 /*
-	Printout the contents of the cards hand for debugging and testing purposes
+	Printout the contents of the hand cards for debugging and testing purposes
 */
-void CardsHandPrint(CardsSuits _suit, Vector* _cards)
+void CardsHandPrint(CardsSuits _suit, Vector* _hand)
 {
-	int i, cardId, nItems;
-	VectorItemsNum(_cards, (size_t*)&nItems);
+	int i, cardRank;
+	size_t nItems;
+	
+	VectorItemsNum(_hand, &nItems);
 	for(i = 0 ; i < nItems ; ++i)
 	{
-		VectorGet(_cards, (size_t)i, &cardId);
-		SingleCardPrint(_suit, cardId);
-	}
-	printf("\n");
-}
-/*****************
-CardsVectorPrint
-*****************/
-/*
-	Printout the contents of the vector cards for debugging and testing purposes
-*/
-void CardsVectorPrint(Vector* _cards)
-{
-	int i, cardId, nItems;
-	VectorItemsNum(_cards, (size_t*)&nItems);
-	for(i = 0 ; i < nItems ; ++i)
-	{
-		VectorGet(_cards, (size_t)i, &cardId);
-		SingleCardPrint(cardId / NUM_OF_RANKS, cardId % NUM_OF_RANKS);
+		VectorGet(_hand, i, &cardRank);
+		SingleCardPrint(_suit, cardRank);
 	}
 	printf("\n");
 }

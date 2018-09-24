@@ -3,7 +3,7 @@
 
 #include "Vector.h"
 
-#define NUM_OF_CARDS 52
+#define NUM_OF_CARDS NUM_OF_RANKS * SUI_NUM
 
 typedef struct Cards Cards;
 
@@ -92,18 +92,13 @@ int CardsGetId(int _suit, int _rank);
 void CardsPrint(Cards* _cards);
 
 /**
- * @brief Printout the contents of the cards hand - for debugging and testing purposes
- * @param[in] 		_suit - Card suit
- * @param[in] 		_cards - Pointer to cards vector
- */
-void CardsHandPrint(CardsSuits _suit, Vector* _cards);
-
-/**
  * @brief Printout the contents of the vector cards - for debugging and testing purposes
  * @param[in]  		_table - Integer array of the tricks table
  * @param[in]  		_nPlays - Number of plays on the trick 
  */
 void CardsVectorPrint(Vector* _table);
+
+void CardsHandPrint(CardsSuits _suit, Vector* _cards);
 
 #endif /*__CARDS_H__*/
 
