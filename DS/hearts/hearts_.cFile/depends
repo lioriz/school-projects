@@ -1,0 +1,20 @@
+Deck.o: Deck.c ../include/Deck.h ../include/Cards.h ../include/Vector.h \
+ ../include/ADTDefs.h
+Players.o: Players.c ../include/Players.h ../include/Deck.h \
+ ../include/Cards.h ../include/Vector.h ../include/ADTDefs.h \
+ ../include/Trick.h ../include/Sorting.h ../include/TTY.h
+Deal.o: Deal.c ../include/Deal.h ../include/Players.h ../include/Deck.h \
+ ../include/Cards.h ../include/Vector.h ../include/ADTDefs.h \
+ ../include/Trick.h
+MainPlay.o: MainPlay.c ../include/mu_test.h ../include/Game.h \
+ ../include/Deal.h ../include/Players.h ../include/Deck.h \
+ ../include/Cards.h ../include/Vector.h ../include/ADTDefs.h \
+ ../include/Trick.h
+Sorting.o: Sorting.c ../include/Sorting.h ../include/Vector.h \
+ ../include/ADTDefs.h
+Vector.o: Vector.c ../include/Vector.h ../include/ADTDefs.h
+Cards.o: Cards.c ../include/Cards.h ../include/Vector.h \
+ ../include/ADTDefs.h ../include/TTY.h
+Game.o: Game.c ../include/Game.h ../include/Deal.h ../include/Players.h \
+ ../include/Deck.h ../include/Cards.h ../include/Vector.h \
+ ../include/ADTDefs.h ../include/Trick.h
