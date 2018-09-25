@@ -1,0 +1,4 @@
+person.o: person.c
+main.o: main.c ../include/generic_sort.h ../include/string_functions.h
+sort_string.o: sort_string.c ../include/ADTDefs.h \
+ ../include/generic_sort.h ../include/string_functions.h

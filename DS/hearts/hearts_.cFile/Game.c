@@ -109,6 +109,7 @@ Game* GameCreate(void)
 	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
 	{
 		/*If you want game with 4 robots and no player change the second argument in PlayerCreate to robot and highlight all the print function in GamePlay and DealPlay.*/
+		
 		if(!(game->m_players[i] = PlayerCreate(s_names[i], ((i == 0) ? player : robot)))) 
 		{
 			for(i -= 1 ; i >= 0 ; --i)
@@ -231,11 +232,13 @@ ADTErr GamePlay(Game* _game)
 		
 		printf("\nRound number %d is over.\n", round);
 		
-		endRound = getchar();
+		while((endRound = getchar()) != '\n');
 		
-		printf("if you want to continue press y, else, press any key\n");
+		printf("if you want to continue press y, else, press n\n");
+
+		scanf("%c", &endRound);
 		
-		if(endRound != 'y')
+		if(endRound == 'n')
 		{
 			break;
 		}
