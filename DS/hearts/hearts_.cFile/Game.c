@@ -230,6 +230,15 @@ ADTErr GamePlay(Game* _game)
 		GamePrintScores(_game);
 		
 		printf("\nRound number %d is over.\n", round);
+		
+		endRound = getchar();
+		
+		printf("if you want to continue press y, else, press any key\n");
+		
+		if(endRound != 'y')
+		{
+			break;
+		}
 	}
 	
 	printf("\nThank you, the game is over!\n");
