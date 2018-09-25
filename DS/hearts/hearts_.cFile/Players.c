@@ -62,8 +62,8 @@ The function receive the hand suit and rank, return ERR_OK if the card was found
 */
 ADTErr HandDeleteCard(Vector* _hand, CardsRank _rank)
 {
-	int i, cardRank, found = 0;
-	size_t nOfCards;
+	int cardRank, found = 0;
+	size_t i, nOfCards;
 	
 	VectorItemsNum(_hand, &nOfCards);
 	
@@ -113,14 +113,14 @@ void HumanPlay(Player* _player, Trick* _trick, int _first)
 	
 	if(nOfCards == 0)/*the first player of the trick*/
 	{
-		if(_first == 1)
+		if(_first == 1)/*if it is the first trick of the round*/
 		{
 			printf("You will put the two of club.\n");
 			
 			HandDeleteCard(_player->m_hand[SUI_CLUBS], RNK_TWO);
 			VectorAdd(_trick->m_table, CardsGetId(SUI_CLUBS, RNK_TWO));
 		}
-		else
+		else/*not the first trick of the round*/
 		{
 			do
 			{
@@ -159,7 +159,7 @@ void HumanPlay(Player* _player, Trick* _trick, int _first)
 				
 				legal = 1;
 								
-			}while(legal);
+			}while(!legal);
 			
 			legal = 0;
 			
@@ -278,6 +278,91 @@ void HumanPlay(Player* _player, Trick* _trick, int _first)
 	}
 	
 }
+/*****************
+PlayNotFirst
+*****************/
+void	PlayPlayNotFirstCard(Player* _player, Trick* _trick, int _first)
+{
+	int i, cardSuit, cardFirstSuit, cardRank, suitToGive, maxRank, cardId, firstCard, found = 0;
+	size_t  nOfCards;
+	
+	VectorGet(_trick->m_table, 0, &firstCard);
+	
+	cardFirstSuit = CardsGetSuit(firstCard);
+	
+	VectorItemsNum(_player->m_hand[cardFirstSuit], &nOfCards);
+	
+	if(nOfCards)/*if the robot has cards from the suit of the first card in the trick*/
+	{
+		maxRank = CardsGetRank(firstCard);
+		
+		VectorItemsNum(_trick->m_table, &nOfCards);
+		
+		for(i = 1 ; i < nOfCards ; ++i)/*find the max rank of the suit in the trick*/
+		{
+			VectorGet(_trick->m_table, i, &cardId);
+			
+			cardRank = CardsGetRank(cardId);
+			cardSuit = CardsGetSuit(cardId);
+			
+			if(cardRank > maxRank && cardSuit == cardFirstSuit) 
+			{
+				maxRank = cardRank;
+			}
+		}
+		
+		for(i = maxRank - 1 ; i >= 0 ; --i)/*find the highest rank in the robot hand that is lower then the max rank in the trick*/
+		{
+			if(HandDeleteCard(_player->m_hand[cardFirstSuit], i) == ERR_OK)
+			{
+				found = 1;
+				cardRank = i;
+				break;
+			}
+		}
+		
+		for(i = maxRank + 1 ; i < NUM_OF_RANKS && !found ; ++i)/*if not found, find the the lowest rank in the robot hand that is higher then the max rank in the trick*/
+		{
+			if(HandDeleteCard(_player->m_hand[cardFirstSuit], i) == ERR_OK) 
+			{
+				cardRank = i;	
+				break;
+			}
+		}
+		
+		VectorAdd(_trick->m_table, CardsGetId(cardFirstSuit, cardRank));
+	}	
+	else/*if the robot has no cards from the first card suit, take the highest rank from the other suits*/
+	{
+		maxRank = -1;/*lower then min rank*/
+		
+		for(cardSuit = 0 ; cardSuit < SUI_HEARTS + !_first ; ++cardSuit)/*can not play heart in the first trick*/
+		{
+			VectorItemsNum(_player->m_hand[cardSuit], &nOfCards);
+			
+			if(nOfCards)
+			{
+				VectorGet(_player->m_hand[cardSuit], nOfCards - 1, &cardRank);
+				
+				if(cardSuit == SUI_SPADES && cardRank == RNK_Q && _first)/*can not play queen of spade in the first trick*/
+				{
+					 if(nOfCards == 1) continue;/*if the only rank in spade is queen continue*/
+					 
+					 VectorGet(_player->m_hand[cardSuit], nOfCards - 2, &cardRank);
+				}
+				
+				if(cardRank > maxRank)
+				{
+					maxRank = cardRank;	
+					suitToGive = cardSuit;
+				} 
+			}
+		}
+		
+		VectorDelete(_player->m_hand[suitToGive], &maxRank);
+		VectorAdd(_trick->m_table, CardsGetId(suitToGive, maxRank));
+	}
+}
 /*********************************************************/
 /*****************
 Player Create
@@ -382,7 +467,7 @@ PlayergiveCard
 */
 ADTErr PlayerGiveCard(Player* _player, int* _cardId)
 {
-	int i, legal, minNumOfCards = NUM_OF_RANKS, cardSuit, cardRank;
+	int i, legal = 0, minNumOfCards = NUM_OF_RANKS, cardSuit, cardRank;
 	size_t nOfCards; 	
 	
 	if(IS_INVALID(_player) || _cardId == NULL) return ERR_NOT_INITIALIZED;
@@ -494,7 +579,6 @@ PlayerPlayFirst
 */
 ADTErr PlayerPlayFirst(Player* _player, Trick* _trick)
 {
-	int i, cardSuit, suitToGive, cardRank, firstCard, maxRank, cardId, found = 0;
 	size_t nOfCards;
 	
 	if(IS_INVALID(_player) || _trick == NULL) return ERR_NOT_INITIALIZED;
@@ -510,71 +594,7 @@ ADTErr PlayerPlayFirst(Player* _player, Trick* _trick)
 		}
 		else/*not the first player of the trick*/
 		{
-			VectorGet(_trick->m_table, 0, &firstCard);
-			
-			VectorItemsNum(_player->m_hand[CardsGetSuit(firstCard)], &nOfCards);
-			
-			if(nOfCards)/*if the robot has cards from the suit of the first card in the trick*/
-			{
-				maxRank = CardsGetRank(firstCard);
-				
-				VectorItemsNum(_trick->m_table, &nOfCards);
-				
-				for(i = 1 ; i < nOfCards ; ++i)/*find the max rank of the suit in the trick*/
-				{
-					VectorGet(_trick->m_table, i, &cardId);
-					
-					if(CardsGetRank(cardId) > maxRank) maxRank = CardsGetRank(cardId);
-				}
-				
-				for(i = maxRank - 1 ; i >= 0 ; --i)/*put the highest rank lower then the max rank in the trick*/
-				{
-					if(HandDeleteCard(_player->m_hand[CardsGetSuit(firstCard)], i) == ERR_OK)
-					{
-						found = 1;
-						break;
-					}
-				}
-				
-				for(i = maxRank + 1 ; i < NUM_OF_RANKS && !found ; ++i)/*if not found, put the lowest rank higher then the max rank in the trick*/
-				{
-					if(HandDeleteCard(_player->m_hand[CardsGetSuit(firstCard)], i) == ERR_OK) break;
-				}
-				
-				VectorAdd(_trick->m_table, CardsGetId(CardsGetSuit(firstCard), i));
-			}	
-			else/*if the robot has no cards from the first card suit, take the highest card from the other suits*/
-			{
-				maxRank = -1;/*lower then min rank*/
-				
-				for(cardSuit = SUI_DIMONDS ; cardSuit < SUI_HEARTS ; ++cardSuit)/*not include heart, can not play heart in the first trick*/
-				{
-					VectorItemsNum(_player->m_hand[cardSuit], &nOfCards);
-					
-					if(nOfCards)
-					{
-						VectorGet(_player->m_hand[cardSuit], nOfCards - 1, &cardRank);
-						
-						if(cardSuit == SUI_SPADES && cardRank == RNK_Q)/*can not play queen of spade in the first trick*/
-						{
-							 if(nOfCards == 1) continue;
-							 
-							 VectorGet(_player->m_hand[cardSuit], nOfCards - 2, &cardRank);
-						}
-						
-						if(cardRank > maxRank)
-						{
-							maxRank = cardRank;	
-							suitToGive = cardSuit;
-						} 
-					}
-				}
-				
-				if(maxRank == -1) suitToGive = SUI_HEARTS;/*if there are no cards in the suits except the hearts*/
-
-				VectorDelete(_player->m_hand[suitToGive], &maxRank);
-				VectorAdd(_trick->m_table, CardsGetId(suitToGive, maxRank));
-			}
+			PlayPlayNotFirstCard(_player, _trick, 1);
 		}
 	}
 	else
@@ -593,48 +613,43 @@ PlayerPlay
 */
 ADTErr PlayerPlay(Player* _player, Trick* _trick)
 {
-	int cardSuit = SUI_CLUBS, cardRank, cardId, count = 0;
+	int cardSuit, suitToGive, cardRank, minRank = NUM_OF_RANKS;
 	size_t  nOfCards;
 	
 	if(IS_INVALID(_player) || _trick == NULL) return ERR_NOT_INITIALIZED;
 	
 	VectorItemsNum(_trick->m_table, &nOfCards);
 
-	if(_player->m_type == robot)/*TODO optimize*/
+	if(_player->m_type == robot)
 	{
 		if(nOfCards == 0)
 		{
-			while(cardSuit < SUI_NUM)
+				
+			for(cardSuit = 0 ; cardSuit < SUI_HEARTS + _trick->m_wasHeart; ++cardSuit)/*find the lowest rank in the hand, can not play heart until the heart is broken*/
 			{
 				VectorItemsNum(_player->m_hand[cardSuit], &nOfCards);
 				
-				if(nOfCards != 0)
+				if(nOfCards)
 				{
-					VectorDelete(_player->m_hand[cardSuit], &cardRank);
-					VectorAdd(_trick->m_table, CardsGetId(cardSuit, cardRank));
-					break;
+					VectorGet(_player->m_hand[cardSuit], 0, &cardRank);
+					
+					if(cardRank < minRank)
+					{
+						minRank = cardRank;	
+						suitToGive = cardSuit;
+					} 
 				}
-				++cardSuit;
 			}
-		}
-		else
-		{
 			
-			VectorGet(_trick->m_table, 0, &cardId);
-			cardSuit = CardsGetSuit(cardId);
-			while(count < SUI_NUM)
-			{
-				VectorItemsNum(_player->m_hand[(cardSuit + count) % SUI_NUM], &nOfCards);
-				if(nOfCards != 0)
-				{
-					VectorDelete(_player->m_hand[(cardSuit + count) % SUI_NUM], &cardRank);
-					VectorAdd(_trick->m_table, CardsGetId((cardSuit + count) % SUI_NUM, cardRank));
-					break;
-				}
-				++count;
-			}
+			HandDeleteCard(_player->m_hand[suitToGive], minRank);
+			VectorAdd(_trick->m_table, CardsGetId(suitToGive, minRank));
+			
 		}
-	}
+		else/*not the first player of the trick*/
+		{
+			PlayPlayNotFirstCard(_player, _trick, 0);
+		}
+	}			
 	else
 	{
 		HumanPlay(_player, _trick, 0);

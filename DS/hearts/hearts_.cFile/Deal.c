@@ -174,26 +174,27 @@ The function receive the deal and the beginner index as input, count the points 
 */
 static void DealEndTrick(Deal* _deal, int* _beginnerIndex)
 {
-	CardsSuits cardSuit;
-	int i, cardId, maxRank, points = 0, loser = 0;
+	int i, cardFirstSuit, cardSuit, cardRank, cardId, maxRank, points = 0, loser = 0;
 	
 	VectorGet(_deal->m_trick->m_table, 0, &cardId);
 	
-	cardSuit = CardsGetSuit(cardId);
+	cardFirstSuit = CardsGetSuit(cardId);
 	maxRank = CardsGetRank(cardId);
 	
 	for(i = 0 ; i < NUM_OF_PLAYERS ; ++i)
 	{
 		VectorGet(_deal->m_trick->m_table, i, &cardId);
+		cardSuit = CardsGetSuit(cardId);
+		cardRank = CardsGetRank(cardId);
 		
-		points += (CardsGetSuit(cardId) == SUI_HEARTS) ? 1 : 
-				  (CardsGetSuit(cardId) == SUI_SPADES && CardsGetRank(cardId) == RNK_Q) ? 13 : 0;
+		points += (cardSuit == SUI_HEARTS) ? 1 : 
+				  (cardSuit == SUI_SPADES && cardRank == RNK_Q) ? 13 : 0;
 		
-		if(CardsGetSuit(cardId) == SUI_HEARTS) _deal->m_trick->m_wasHeart = 1;
+		if(cardSuit == SUI_HEARTS) _deal->m_trick->m_wasHeart = 1;
 				  
-		if(CardsGetSuit(cardId) == cardSuit && CardsGetRank(cardId) > maxRank)
+		if(cardSuit == cardFirstSuit && cardRank > maxRank)
 		{
-			maxRank = CardsGetRank(cardId);
+			maxRank = cardRank;
 			loser = i;
 		}
 	}
@@ -305,6 +306,8 @@ ADTErr DealPlay(Deal* _deal, ExchangeMode _mode, int** _score)
 	
 	if(IS_INVALID(_deal) || _score == NULL) return ERR_NOT_INITIALIZED;
 	
+	/*PlayersHandPrint(_deal->m_players);*/
+	
 	DealExchangemode(_deal, _mode);
 	
 	/*PlayersHandPrint(_deal->m_players);*/
@@ -324,6 +327,7 @@ ADTErr DealPlay(Deal* _deal, ExchangeMode _mode, int** _score)
 			{
 				PlayerPlayFirst(_deal->m_players[(beginnerIndex + i) % NUM_OF_PLAYERS], _deal->m_trick);
 			}
+			/*PlayersHandPrint(_deal->m_players);*/
 			break;
 		}
 	}
@@ -338,6 +342,7 @@ ADTErr DealPlay(Deal* _deal, ExchangeMode _mode, int** _score)
 		{
 			PlayerPlay(_deal->m_players[(beginnerIndex + i) % NUM_OF_PLAYERS], _deal->m_trick);
 		}
+		/*PlayersHandPrint(_deal->m_players);*/
 		
 		DealEndTrick(_deal, &beginnerIndex);
 		

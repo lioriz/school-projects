@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 #include "Game.h"
 
@@ -229,11 +230,6 @@ ADTErr GamePlay(Game* _game)
 		GamePrintScores(_game);
 		
 		printf("\nRound number %d is over.\n", round);
-		
-		printf("If you want to play another round press 'y' if not press 'n':\n");
-		endRound = getchar();
-		
-		if(endRound == 'n') break;
 	}
 	
 	printf("\nThank you, the game is over!\n");
