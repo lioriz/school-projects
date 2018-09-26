@@ -136,7 +136,7 @@ int main()
 	
 	/*for(i = 0 ; i < nOfElem ; ++i)
 	{
-		printf("%d  ", people[i].random);
+		printf("%d\n", people[i].random);
 	}
 	printf("\n\n\n\n");
 	
@@ -144,13 +144,13 @@ int main()
 	
 	for(i = 0 ; i < nOfElem ; ++i)
 	{
-		printf("%d  ", people[i].random);
+		printf("%d\n", people[i].random);
 	}
 	printf("\n");*/
 	
 	for(i = 0 ; i < nOfElem ; ++i)
 	{
-		printf("%s  ", people[i].animal);
+		printf("%s\n", people[i].animal);
 	}
 	printf("\n\n\n\n");
 	
@@ -158,7 +158,7 @@ int main()
 	
 	for(i = 0 ; i < nOfElem ; ++i)
 	{
-		printf("%s  ", people[i].animal);
+		printf("%s\n", people[i].animal);
 	}
 	printf("\n");
 	

@@ -80,3 +80,51 @@ int Sort(void* _elements, size_t _n, size_t _elemSize, int(*_less)(const void*, 
 	
 	return 0;
 }
+
+size_t StrLen(const char* _str)
+{
+	size_t length;
+	
+	for(length = 0 ; _str[length] != '\0' ; ++length);
+	
+	return length;
+}
+
+size_t StrLenRec(const char* _str)
+{
+	if(*_str == '\0')
+	{
+		return 0;
+	}
+	
+	return 1 + strlenR(_str + 1);
+}
+
+int StrCompare(const char* _s1, const char* _s2);
+int StrComapreRec(const char* _s1, const char* _s2);
+
+
+
+
+
+char* StrCopy(char* _destination, const char* _source)
+{
+	while((*(_destination++) = *(_source++)) != NULL)
+	{}
+}
+
+char* StrCopyRec(char* _destination, const char* _source)
+{
+	*_destination = *_source;
+
+	if(*_source == '\0')
+	{
+		return;
+	}
+
+	strcpyR(_string1 + 1, _string2 + 1);
+}
+
+har* StrNCopy(char* _destination, const char* _source, size_t _num);
+char* StrNCopyRec(char* _destination, const char* _source, size_t _num);
+

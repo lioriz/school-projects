@@ -3,12 +3,12 @@
 
 
 /**
- * Compute string length
+ * Compute string length V
  */
 size_t StrLen(const char* _str);
 
 /**
- * Compute string length with recursion
+ * Compute string length with recursion V
  */
 size_t StrLenRec(const char* _str);
 
@@ -18,7 +18,9 @@ size_t StrLenRec(const char* _str);
 int StrCompare(const char* _s1, const char* _s2);
 int StrComapreRec(const char* _s1, const char* _s2);
 
-
+/**
+ * copies (including null) characters from source to destination
+ */
 char* StrCopy(char* _destination, const char* _source);
 char* StrCopyRec(char* _destination, const char* _source);
 
