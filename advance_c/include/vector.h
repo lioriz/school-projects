@@ -13,10 +13,11 @@
 
 typedef struct Vector Vector;
 typedef int	(*VectorElementAction)(void* _element, size_t _index, void* _context);
+typedef void (*_elementDestroy)(void* _item);
 
 typedef enum Vector_Result {
 	VECTOR_SUCCESS,
-	VECTOR_UNITIALIZED_ERROR,				/**< Uninitialized vector error 	*/
+	VECTOR_UNINITIALIZED_ERROR,				/**< Uninitialized vector error 	*/
 	VECTOR_ALLOCATION_ERROR,				/**< realloc error on grow/shrink   */
 	VECTOR_INDEX_OUT_OF_BOUNDS_ERROR,
 	VECTOR_OVERFLOW_EROR,
@@ -49,7 +50,7 @@ void Vector_Destroy(Vector** _vector, void (*_elementDestroy)(void* _item));
  * @param[in] _item - Item to add.
  * @return success or error code 
  * @retval VECTOR_SUCCESS on success 
- * @retval VECTOR_UNITIALIZED_ERROR vector not initialize.
+ * @retval VECTOR_UNINITIALIZED_ERROR vector not initialize.
  * @retval VECTOR_OVERFLOW_EROR the vector is full and block size is zero.
  * @retval VECTOR_ALLOCATION_ERROR on realocation fail.
  */
@@ -61,7 +62,7 @@ Vector_Result Vector_Append(Vector* _vector, void* _item);
  * @param[out] _pValue - pointer to variable that will receive deleted item value
  * @return success or error code 
  * @retval VECTOR_SUCCESS on success 
- * @retval VECTOR_UNITIALIZED_ERROR vector/item pointer not initialize. 
+ * @retval VECTOR_UNINITIALIZED_ERROR vector/item pointer not initialize. 
  * @retval VECTOR_UNDERFLOW_ERROR the vector is empty.
  * @warning _item can't be null. this will be assertion violation
  */
@@ -70,11 +71,12 @@ Vector_Result Vector_Remove(Vector* _vector, void** _pValue);
 /**  
  * @brief Get value of item at specific index from the the Vector 
  * @param[in] _vector - Vector to use.
- * @param[in] _index - index of item to get value from. the index of first elemnt is 1
- * @param[out] _pValue - pointer to variable that will recieve the item's value.
+ * @param[in] _index - index of item to get value from. the index of first element is 1
+ * @param[out] _pValue - pointer to variable that will receive the item's value.
  * @return success or error code 
  * @retval VECTOR_SUCCESS on success 
- * @retval VECTOR_.... (cover all possibilities) 
+ * @retval VECTOR_UNINITIALIZED_ERROR vector/_pValue pointer not initialize or the index is lower then 1. 
+ * @retval VECTOR_INDEX_OUT_OF_BOUNDS_ERROR the index is out of the vector boundaries.
  *
  * @warning Index starts from 1.
  */
@@ -87,7 +89,8 @@ Vector_Result Vector_Get(const Vector* _vector, size_t _index, void** _pValue);
  * @param[in] _value - new value to set.
  * @return success or error code 
  * @retval VECTOR_SUCCESS on success 
- * @retval VECTOR_.... (cover all possibilities) 
+ * @retval VECTOR_UNINITIALIZED_ERROR vector not initialize or the index is lower then 1. 
+ * @retval VECTOR_INDEX_OUT_OF_BOUNDS_ERROR the index is out of the vector boundaries.
  *
  * @warning Index starts from 1.
  */
@@ -103,7 +106,7 @@ size_t Vector_Size(const Vector* _vector);
 /**  
  * @brief Get the current capacity of the  vector.
  * @param[in] _vector - Vector to use.
- * @return  capacity of vector			
+ * @return  capacity of vector on success 0 if there is no capacity or the vector is invalid				
  */
 size_t Vector_Capacity(const Vector* _vector);
 
