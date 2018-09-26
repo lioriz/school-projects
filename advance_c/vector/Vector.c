@@ -1,0 +1,164 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "vector.h"
+
+#define MAGIC 0x0123bec456fec
+#define IS_INVALID(V) ((V) == NULL || (V)->m_magic != MAGIC)
+
+struct Vector
+{
+    void**  m_items;          /**< The items */	
+    size_t  m_originalSize;   /**< original allocated space for items */
+    size_t  m_allocatedSize;  /**< actual allocated space for items	*/
+    size_t  m_nItems; 	      /**< actual number of items */
+    size_t  m_blockSize;	  /**< the chunk size to be allocated when no space*/
+    size_t  m_magic;
+};
+/*****************
+Vector_Create
+*****************/
+/*
+	The function create the vector and initialize the parameters.
+*/
+Vector* Vector_Create(size_t _initialCapacity, size_t _blockSize)
+{
+	Vector* vector_t = malloc(sizeof(Vector));
+	
+	if(vector_t == NULL || (_initialCapacity == 0 && _blockSize == 0))
+	{
+		return NULL;
+	}
+	
+	vector_t->m_items = malloc(_initialCapacity * sizeof(void*));
+	if(vector_t->m_items == NULL)
+	{
+		free(vector_t);
+		return NULL;
+	}
+	
+	vector_t->m_originalSize = _initialCapacity;
+	vector_t->m_allocatedSize = _initialCapacity;
+	vector_t->m_nItems = 0;
+	vector_t->m_blockSize = _blockSize;
+	vector_t->m_magic = MAGIC;
+	
+	return vector_t;
+}
+/*****************
+Vector_Destroy
+*****************/
+/*
+	The function free the allocated memory and reset the address in the pointer.
+*/
+void Vector_Destroy(Vector** _vector, void (*_elementDestroy)(void* _item))
+{
+	if( ! IS_INVALID(*_vector))
+	{
+		(*_vector)->m_magic = -1;
+		free((*_vector)->m_items);
+		free(*_vector);
+		*_vector = NULL;
+	}
+}
+/*****************
+Vector_Append
+*****************/
+/*
+	The function add new item to the vector, if the vector reached the capacity the function reallocate by block size.
+*/
+Vector_Result Vector_Append(Vector* _vector, void* _item)
+{
+	void** arr_tmp;
+	
+	if(IS_INVALID(_vector))
+	{
+		return VECTOR_UNITIALIZED_ERROR;
+	}
+	
+	if(_vector->m_allocatedSize == _vector->m_nItems)
+	{
+		if(_vector->m_blockSize == 0)
+		{
+			return VECTOR_OVERFLOW_EROR;
+		}
+		
+		arr_tmp = realloc(_vector->m_items, sizeof(void*) * (_vector->m_allocatedSize + _vector->m_blockSize));
+		
+		if(arr_tmp == NULL)
+		{
+			return VECTOR_ALLOCATION_ERROR;
+		}
+		
+		_vector->m_items = arr_tmp;
+		(_vector->m_allocatedSize) += _vector->m_blockSize;
+	}
+	
+	_vector->m_items[_vector->m_nItems] = _item;
+	++ (_vector->m_nItems);
+	
+	return VECTOR_SUCCESS;
+}
+/*****************
+Vector_Remove
+*****************/
+/*
+	The function delete item from the vector and reallocate the vector size if needed.
+*/
+Vector_Result Vector_Remove(Vector* _vector, void** _pValue)
+{
+	void** arr_tmp;	
+	
+	if(IS_INVALID(_vector) || _pValue == NULL)
+	{
+		return VECTOR_UNITIALIZED_ERROR;
+	}
+	
+	if(_vector->m_nItems == 0)
+	{
+		return VECTOR_UNDERFLOW_ERROR;
+	}
+	
+	--(_vector->m_nItems);
+	*_pValue = _vector->m_items[_vector->m_nItems];
+	
+	/*if the difference between the number of items and the actual size is bigger then twice the size of the block size and the actual size is bigger then the original size, short the array by one block size*/
+	if(_vector->m_allocatedSize - _vector->m_nItems >= 2 * _vector->m_blockSize &&
+	                        _vector->m_allocatedSize > _vector->m_originalSize)
+	{
+		arr_tmp=realloc(_vector->m_items, sizeof(void*) * (_vector->m_allocatedSize - _vector->m_blockSize));
+
+		_vector->m_items=arr_tmp;
+		(_vector->m_allocatedSize) -= _vector->m_blockSize;
+	}
+	
+	return VECTOR_SUCCESS;
+}
+/*****************
+Vector_Get
+*****************//*TODO*/
+/*
+	The function delete item from the vector and reallocate the vector size if needed.
+*/
+Vector_Result Vector_Get(const Vector* _vector, size_t _index, void** _pValue)
+{
+	
+	if(IS_INVALID(_vector) || _item == NULL)
+	{
+		return ERR_NOT_INITIALIZED;
+	}
+	if(_index >= _vector->m_nItems)
+	{
+		return ERR_WRONG_INDEX;
+	}
+	*_item = _vector->m_items[_index];
+	return ERR_OK;
+}
+
+Vector_Result Vector_Set(Vector* _vector, size_t _index, void*  _value);
+
+size_t Vector_Size(const Vector* _vector);
+
+size_t Vector_Capacity(const Vector* _vector);
+
+size_t Vector_ForEach(const Vector* _vector, VectorElementAction _action, void* _context);

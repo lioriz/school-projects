@@ -25,7 +25,9 @@ static void swap(void* _a, void* _b, size_t _size)
 		
 	free(tmp);
 }
-
+/**************
+sort
+**************/
 int Sort(void* _elements, size_t _n, size_t _elemSize, int(*_less)(const void*, const void*))
 {
 	int iLeft, iRight, iPiv;/*iLeft -> index that point on the elements on the left side, iPiv -> index that point on the pivot on the right side*/
@@ -46,7 +48,7 @@ int Sort(void* _elements, size_t _n, size_t _elemSize, int(*_less)(const void*, 
 	iPiv   = _n * _elemSize - _elemSize;
 	iRight = _n * _elemSize - 2 * _elemSize; 
 	iLeft  = 0; 
-	/*break the loop when the indexes are equal*/
+	/*break the loop when the indexes are equal or less*/
 	while(iLeft <= iRight)
 	{
 		/*if the element pointed by iLeft is smaller or equal to the pivot advance iLeft*/
@@ -80,7 +82,9 @@ int Sort(void* _elements, size_t _n, size_t _elemSize, int(*_less)(const void*, 
 	
 	return 0;
 }
-
+/**************
+StrLen
+**************/
 size_t StrLen(const char* _str)
 {
 	size_t length;
@@ -99,18 +103,22 @@ size_t StrLenRec(const char* _str)
 	
 	return 1 + strlenR(_str + 1);
 }
-
+/**************
+StrCompare
+**************/
 int StrCompare(const char* _s1, const char* _s2);
 int StrComapreRec(const char* _s1, const char* _s2);
 
 
 
-
+/**************
+StrCopy
+**************/
 
 char* StrCopy(char* _destination, const char* _source)
 {
 	while((*(_destination++) = *(_source++)) != NULL)
-	{}
+	{}/*loop inside the while condition*/
 }
 
 char* StrCopyRec(char* _destination, const char* _source)
@@ -124,7 +132,28 @@ char* StrCopyRec(char* _destination, const char* _source)
 
 	strcpyR(_string1 + 1, _string2 + 1);
 }
-
-har* StrNCopy(char* _destination, const char* _source, size_t _num);
+/**************
+StrNCopy
+**************/
+char* StrNCopy(char* _destination, const char* _source, size_t _num)
+{
+	while((*(_destination++) = *(_source++)) != '\0')
+	{
+		 if(--_num == 0)
+		 {
+		 	_destination = '\0';
+		 	break;
+		 }
+		 
+	}
+}
 char* StrNCopyRec(char* _destination, const char* _source, size_t _num);
+
+
+
+
+
+
+
+
 
