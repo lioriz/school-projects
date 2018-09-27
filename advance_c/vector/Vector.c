@@ -23,27 +23,27 @@ Vector_Create
 */
 Vector* Vector_Create(size_t _initialCapacity, size_t _blockSize)
 {
-	Vector* vector_t = malloc(sizeof(Vector));
+	Vector* vector = malloc(sizeof(Vector));
 	
-	if(vector_t == NULL || (_initialCapacity == 0 && _blockSize == 0))
+	if(vector == NULL || (_initialCapacity == 0 && _blockSize == 0))/*TODO free the vector on allocation fail*/
 	{
 		return NULL;
 	}
 	
-	vector_t->m_items = malloc(_initialCapacity * sizeof(void*));
-	if(vector_t->m_items == NULL)
+	vector->m_items = malloc(_initialCapacity * sizeof(void*));
+	if(vector->m_items == NULL)
 	{
-		free(vector_t);
+		free(vector);
 		return NULL;
 	}
 	
-	vector_t->m_originalSize = _initialCapacity;
-	vector_t->m_allocatedSize = _initialCapacity;
-	vector_t->m_nItems = 0;
-	vector_t->m_blockSize = _blockSize;
-	vector_t->m_magic = MAGIC;
+	vector->m_originalSize = _initialCapacity;
+	vector->m_allocatedSize = _initialCapacity;
+	vector->m_nItems = 0;
+	vector->m_blockSize = _blockSize;
+	vector->m_magic = MAGIC;
 	
-	return vector_t;
+	return vector;
 }
 /*****************
 Vector_Destroy
@@ -53,9 +53,23 @@ Vector_Destroy
 */
 void Vector_Destroy(Vector** _vector, void (*_elementDestroy)(void* _item))
 {
-	if( ! IS_INVALID(*_vector))
+	size_t nOfItems;
+	int i;
+
+	if( ! IS_INVALID(*_vector))/*TODO*/
 	{
-		(*_vector)->m_magic = -1;
+		if(_elementDestroy != NULL)
+		{
+			nOfItems = (*_vector)->m_nItems;
+size_t Vector_ForEach(const Vector* _vector, VectorElementAction _action, void* _context);		
+        	for(i = 0 ; i < nOfItems ; ++i)
+			{
+        
+				_elementDestroy((*_vector)->m_items[i]);	
+			}			
+		}
+		
+		(*_vector)->m_magic = -1;/*TODO define*/
 		free((*_vector)->m_items);
 		free(*_vector);
 		*_vector = NULL;
@@ -73,10 +87,18 @@ Vector_Result Vector_Append(Vector* _vector, void* _item)
 	
 	if(IS_INVALID(_vector))
 	{
-		return VECTOR_UNITIALIZED_ERROR;
+		return VECTOR_UNINITIALIZED_ERROR;
 	}
+
+	VerifyCapacity(_vector);
 	
-	if(_vector->m_allocatedSize == _vector->m_nItems)
+	_vector->m_items[_vector->m_nItems] = _item;
+	++ (_vector->m_nItems);
+	
+	return VECTOR_SUCCESS;
+}
+
+if(_vector->m_allocatedSize == _vector->m_nItems)/*TODO*/
 	{
 		if(_vector->m_blockSize == 0)
 		{
@@ -93,12 +115,6 @@ Vector_Result Vector_Append(Vector* _vector, void* _item)
 		_vector->m_items = arr_tmp;
 		(_vector->m_allocatedSize) += _vector->m_blockSize;
 	}
-	
-	_vector->m_items[_vector->m_nItems] = _item;
-	++ (_vector->m_nItems);
-	
-	return VECTOR_SUCCESS;
-}
 /*****************
 Vector_Remove
 *****************/
@@ -111,7 +127,7 @@ Vector_Result Vector_Remove(Vector* _vector, void** _pValue)
 	
 	if(IS_INVALID(_vector) || _pValue == NULL)
 	{
-		return VECTOR_UNITIALIZED_ERROR;
+		return VECTOR_UNINITIALIZED_ERROR;
 	}
 	
 	if(_vector->m_nItems == 0)
@@ -122,7 +138,6 @@ Vector_Result Vector_Remove(Vector* _vector, void** _pValue)
 	--(_vector->m_nItems);
 	*_pValue = _vector->m_items[_vector->m_nItems];
 	
-	/*if the difference between the number of items and the actual size is bigger then twice the size of the block size and the actual size is bigger then the original size, short the array by one block size*/
 	if(_vector->m_allocatedSize - _vector->m_nItems >= 2 * _vector->m_blockSize &&
 	                        _vector->m_allocatedSize > _vector->m_originalSize)
 	{
@@ -136,29 +151,100 @@ Vector_Result Vector_Remove(Vector* _vector, void** _pValue)
 }
 /*****************
 Vector_Get
-*****************//*TODO*/
+*****************/
 /*
-	The function delete item from the vector and reallocate the vector size if needed.
+	The function get value of item at specific index from the the Vector.
 */
 Vector_Result Vector_Get(const Vector* _vector, size_t _index, void** _pValue)
 {
 	
-	if(IS_INVALID(_vector) || _item == NULL)
+	if(IS_INVALID(_vector) || _pValue == NULL)
 	{
-		return ERR_NOT_INITIALIZED;
+		return VECTOR_UNINITIALIZED_ERROR;
 	}
-	if(_index >= _vector->m_nItems)
+	
+	if(_index  > _vector->m_nItems || _index < 1)
 	{
-		return ERR_WRONG_INDEX;
+		return VECTOR_INDEX_OUT_OF_BOUNDS_ERROR;
 	}
-	*_item = _vector->m_items[_index];
-	return ERR_OK;
+	
+	*_pValue = _vector->m_items[_index - 1];
+	
+	return VECTOR_SUCCESS;
+}
+/*****************
+Vector_Set
+*****************/
+/*
+	The function set an item at specific index to a new value.
+*/
+Vector_Result Vector_Set(Vector* _vector, size_t _index, void*  _value)
+{
+	if(IS_INVALID(_vector) || _index < 1)/*TODO NULL check*/
+	{
+		return VECTOR_UNINITIALIZED_ERROR;
+	}
+	
+	if(_index > _vector->m_nItems)
+	{
+		return VECTOR_INDEX_OUT_OF_BOUNDS_ERROR;
+	}
+	
+	_vector->m_items[_index - 1] = _value;
+	
+	return VECTOR_SUCCESS;
+}
+/*****************
+Vector_Size
+*****************/
+/*
+	The function get the number of actual items currently in the vector.
+*/
+size_t Vector_Size(const Vector* _vector)
+{
+	if(IS_INVALID(_vector))
+	{
+		return 0;
+	}
+	
+	return _vector->m_nItems;
+}
+/*****************
+Vector_Capacity
+*****************/
+/*
+	The function get the current capacity of the vector.
+*/
+size_t Vector_Capacity(const Vector* _vector)
+{
+	if(IS_INVALID(_vector))
+	{
+		return 0;
+	}
+	
+	return _vector->m_allocatedSize;
+}
+/*****************
+Vector_ForEach
+*****************/
+size_t Vector_ForEach(const Vector* _vector, VectorElementAction _action, void* _context)
+{
+	int i;
+	
+	for(i = 0 ; i < _vector->m_nItems ; ++i)
+	{
+		if(_action(_vector->m_items[i], i, _context) == 0)
+		{
+			break;
+		}	
+	}	
+	
+	return _vector->m_nItems;
 }
 
-Vector_Result Vector_Set(Vector* _vector, size_t _index, void*  _value);
 
-size_t Vector_Size(const Vector* _vector);
 
-size_t Vector_Capacity(const Vector* _vector);
 
-size_t Vector_ForEach(const Vector* _vector, VectorElementAction _action, void* _context);
+
+
+

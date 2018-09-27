@@ -2,408 +2,480 @@
 #include "mu_test.h"
 #include <stdio.h>
 
+# define NUM_OF_TEST 1000
 
-/*********************/
-/*VectorAddFill*/
-/***
-int VectorAddFill(Vector* _vector, int _max)
-{
-	int i;
-	for(i=0 ; i < _max ; ++i)
-	{
-		ASSERT_THAT(VectorAdd(_vector, i) == ERR_OK);
-	}
-	return PASS;
-}
-******************/
-/*********************/
-/*ChackAddVector*/
-/*
-int CheckAddVector(Vector* _vector, int _max)
-{
-	int i, item;
-	for(i = 0 ; i < _max ; ++i)
-	{
-		ASSERT_THAT(VectorGet(_vector, (size_t)i, &item) == ERR_OK);
-		ASSERT_THAT(item == i);
-	}
-	return PASS;
-}
-********************/
-/*********************/
-/*VectorSetFill*/
-/*
 
-int VectorSetFill(Vector* _vector, int _max)
-{
-	int i;
-	for(i=0 ; i < _max ; ++i)
-	{
-		ASSERT_THAT(VectorSet(_vector, (size_t)i, i * 7) == ERR_OK);
-	}
-	return PASS;
-}
-********************/
-/*********************/
-/*ChackSetVector*/
-/*
-int CheckSetVector(Vector* _vector, int _max)
-{
-	int i, item;
-	for(i = 0 ; i < _max ; ++i)
-	{
-		ASSERT_THAT(VectorGet(_vector, (size_t)i, &item) == ERR_OK);
-		ASSERT_THAT(item == i * 7);
-	}
-	return PASS;
-}
-********************/
-/*********************/
-/*CheckDeleteVector*/
-/*
-int CheckDeleteVector(Vector* _vector, int _max)
-{
-	int i, item;
-	for(i = 0 ; i < _max ; ++ i)
-	{
-		ASSERT_THAT(VectorDelete(_vector, &item) == ERR_OK);
-		ASSERT_THAT(item == (_max - 1 - i));
-	}
-	return PASS;
-}
-********************/
-/*********************/
-/*CheckItemsNumVector*/
-/*
-int CheckItemsNumVector(Vector* _vector, int _max)
-{
-	int i, item;
-	for(i=0 ; i < _max ; ++i)
-	{
-		ASSERT_THAT(VectorAdd(_vector, i) == ERR_OK);
-		ASSERT_THAT(VectorItemsNum(_vector, (size_t*)&item) == ERR_OK);
-		ASSERT_THAT(item == i+1);
-	}
-	for(i = 0 ; i < _max ; ++ i)
-	{
-		ASSERT_THAT(VectorDelete(_vector, &item) == ERR_OK);
-		ASSERT_THAT(VectorItemsNum(_vector, (size_t*)&item) == ERR_OK);
-		ASSERT_THAT(item == (_max - 1 - i));
-	}
-	return PASS;
-}
-********************/
-/*****************************************************************/
+
+
 
 /*********************/
 /*VectorCreate*/
 /*********************/
 
-	/*cre
+	/*create normal, input*/	
 UNIT(vector_create_normal)
 	Vector* _vector;
-	_vector = VectorCreate(3, 4);
+	_vector = Vector_Create(3, 4);
 	ASSERT_THAT(_vector != NULL);
-	VectorDestroy(_vector);	
+	Vector_Destroy(&_vector, NULL);
 END_UNIT
-	ate normal, input*/	
 	
-	/*cr
+	/*create initial size is zero*/
 UNIT(vector_create_initial_size_zero)
 	Vector* _vector;
-	_vector = VectorCreate(0, 4);
+	_vector = Vector_Create(0, 4);
 	ASSERT_THAT(_vector != NULL);
-	VectorDestroy(_vector);	
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT	
-	eate initial size is zero*/
-	/*cr
+	/*create block size is zero*/	
 UNIT(vector_create_block_size_zero)
 	Vector* _vector;
-	_vector = VectorCreate(5, 0);
+	_vector = Vector_Create(5, 0);
 	ASSERT_THAT(_vector != NULL);
-	VectorDestroy(_vector);	
+	Vector_Destroy(&_vector, NULL);		
 END_UNIT	
-	eate block size is zero*/	
-	/*cre
+	/*create initial and block size are zero*/	
 UNIT(vector_create_initial_N_block_size_zero)
 	Vector* _vector;
-	ASSERT_THAT((_vector = VectorCreate(0, 0)) == NULL);
-	VectorDestroy(_vector);	
+	ASSERT_THAT((_vector = Vector_Create(0, 0)) == NULL);
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT	
-	ate initial and block size are zero*/	
 /*********************/
 /*VectorAdd*/
 /*********************/	
-	/*ad
+	/*add null vector*/
 UNIT(vector_add_null_vector)
-	ASSERT_THAT(VectorAdd(NULL, 4) == ERR_NOT_INITIALIZED);	
+	int a = 4;
+	ASSERT_THAT(Vector_Append(NULL, &a) == VECTOR_UNINITIALIZED_ERROR);	
 END_UNIT	
-	d null vector*/
-	/*a
+	/*add normal*/
 UNIT(vector_add_normal)
 	Vector* _vector;
-	_vector = VectorCreate(6, 4);
-	ASSERT_THAT(VectorAdd(_vector, 4) == ERR_OK);
-	VectorDestroy(_vector);	
+	int a = 4;
+	_vector = Vector_Create(6, 4);
+	ASSERT_THAT(Vector_Append(_vector, &a) == VECTOR_SUCCESS);
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT
-	dd normal*/
-	/*add init
+	/*add initial size zero*/
 UNIT(vector_add_initial_size_zero)
 	Vector* _vector;
-	_vector = VectorCreate(0, 4);
-	ASSERT_THAT(VectorAdd(_vector, 4) == ERR_OK);
-	VectorDestroy(_vector);	
+	int a = 4;
+	_vector = Vector_Create(0, 4);
+	ASSERT_THAT(Vector_Append(_vector, &a) == VECTOR_SUCCESS);
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT
-	ial size zero*/
-	/*a
+	/*add multiple items, realloc check*/
 UNIT(vector_add_multiple_items)
 	Vector* _vector;
-	_vector = VectorCreate(4, 4);
-	VectorAddFill(_vector, 128);
-	VectorDestroy(_vector);	
+	int i, arr[NUM_OF_TEST];
+	_vector = Vector_Create(4, 4);
+	for(i = 0 ; i < NUM_OF_TEST ; ++i)
+	{
+		ASSERT_THAT(Vector_Append(_vector, &arr[i]) == VECTOR_SUCCESS);
+	}
+	Vector_Destroy(&_vector, NULL);		
 END_UNIT
-	dd multiple items, realloc check*/
-	/*ad
+	/*add over flow- block size is zero*/
 UNIT(vector_add_over_flow)
 	Vector* _vector;
-	_vector = VectorCreate(6, 0);
-	VectorAddFill(_vector, 6);
-	ASSERT_THAT(VectorAdd(_vector, 4) == ERR_OVERFLOW);
-	VectorDestroy(_vector);	
+	int i, arr[NUM_OF_TEST];
+	_vector = Vector_Create(6, 0);
+	for(i = 0 ; i < 6 ; ++i)
+	{
+		ASSERT_THAT(Vector_Append(_vector, &arr[i]) == VECTOR_SUCCESS);
+	}
+	ASSERT_THAT(Vector_Append(_vector, &arr[i]) == VECTOR_OVERFLOW_EROR);
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT	
-	d over flow- block size is zero*/
-	/*a
+	/*add after destroy*/
 UNIT(vector_add_after_destroy)
 	Vector* _vector;
-	_vector = VectorCreate(4, 4);
-	VectorDestroy(_vector);	
-	ASSERT_THAT(VectorAdd(_vector, 4) == ERR_NOT_INITIALIZED);
+	int a;
+	_vector = Vector_Create(8, 4);
+	Vector_Destroy(&_vector, NULL);	
+	ASSERT_THAT(Vector_Append(_vector, &a) == VECTOR_UNINITIALIZED_ERROR);
 END_UNIT
-	dd after destroy*/
 /*********************/
 /*VectorGet*/
 /*********************/
-	/*get n
+	/*get normal*/
 UNIT(vector_get_normal)
-	int item;
+	int *item, a;
 	Vector* _vector;
-	_vector = VectorCreate(6, 4);
-	ASSERT_THAT(VectorAdd(_vector, 4) == ERR_OK);
-	ASSERT_THAT(VectorGet(_vector, 0, &item) == ERR_OK);
-	VectorDestroy(_vector);	
+	_vector = Vector_Create(6, 4);
+	ASSERT_THAT(Vector_Append(_vector, &a) == VECTOR_SUCCESS);
+	ASSERT_THAT(Vector_Get(_vector, 1, (void**)&item) == VECTOR_SUCCESS);
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT
-	ormal*/
 
-	/*ge
+	/*get NULL vector*/
 UNIT(vector_get_null_vector)
-	int item;
-	ASSERT_THAT(VectorGet(NULL, 4, &item) == ERR_NOT_INITIALIZED);
+	int *item;
+	ASSERT_THAT(Vector_Get(NULL, 4, (void**)&item) == VECTOR_UNINITIALIZED_ERROR);
 END_UNIT
-	t NULL vector*/
-	/*g
+	/*get NULL pointer*/
 UNIT(vector_get_null_pointer)
 	Vector* _vector;
-	_vector = VectorCreate(4, 4);
-	ASSERT_THAT(VectorGet(_vector, 4, NULL) == ERR_NOT_INITIALIZED);
-	VectorDestroy(_vector);	
+	_vector = Vector_Create(4, 4);
+	ASSERT_THAT(Vector_Get(_vector, 4, NULL) == VECTOR_UNINITIALIZED_ERROR);
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT
-	et NULL pointer*/
-	/*ge
+	/*get after destroy*/
 UNIT(vector_get_after_destroy)
-	int item;
+	int *item;
 	Vector* _vector;
-	_vector = VectorCreate(4, 4);
-	VectorDestroy(_vector);	
-	ASSERT_THAT(VectorGet(_vector, 4, &item) == ERR_NOT_INITIALIZED);
+	_vector = Vector_Create(4, 4);
+	Vector_Destroy(&_vector, NULL);	
+	ASSERT_THAT(Vector_Get(_vector, 4, (void**)&item) == VECTOR_UNINITIALIZED_ERROR);
 END_UNIT
-	t after destroy*/
-	/*g
+	/*get index equel to number of item*/
 UNIT(vector_get_bad_index_equel_to_NOI)
-	int item;
+	int *item;
 	Vector* _vector;
-	_vector = VectorCreate(4, 4);
-	ASSERT_THAT(VectorGet(_vector, 4, &item) == ERR_WRONG_INDEX);
-	VectorDestroy(_vector);	
+	_vector = Vector_Create(4, 4);
+	ASSERT_THAT(Vector_Get(_vector, 1, (void**)&item) == VECTOR_INDEX_OUT_OF_BOUNDS_ERROR);
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT
-	et index equel to number of item*/
-	/*get index 
+	/*get index higher then number of item*/
 UNIT(vector_get_bad_index_higher_then_NOI)
 	int item;
 	Vector* _vector;
-	_vector = VectorCreate(4, 4);
-	ASSERT_THAT(VectorGet(_vector, 7, &item) == ERR_WRONG_INDEX);
-	VectorDestroy(_vector);	
+	_vector = Vector_Create(4, 4);
+	ASSERT_THAT(Vector_Get(_vector, 7, (void**)&item) == VECTOR_INDEX_OUT_OF_BOUNDS_ERROR);
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT
-	higher then number of item*/
-	/*ge
+	/*get check values*/
 UNIT(vector_get_check_values)
 	Vector* _vector;
-	_vector = VectorCreate(4, 4);
-	VectorAddFill(_vector, 128);
-	CheckAddVector(_vector, 128);
-	VectorDestroy(_vector);	
+	int i, arr[NUM_OF_TEST], *item;
+
+	_vector = Vector_Create(4, 4);
+
+	for(i = 0 ; i < NUM_OF_TEST ; ++i)
+	{
+		arr[i] = i;
+	}
+	
+	for(i = 0 ; i < NUM_OF_TEST ; ++i)
+	{
+		ASSERT_THAT(Vector_Append(_vector, &arr[i]) == VECTOR_SUCCESS);
+	}
+	
+	for(i = 0 ; i < NUM_OF_TEST ; ++i)
+	{
+		ASSERT_THAT(Vector_Get(_vector, i + 1, (void**)&item) == VECTOR_SUCCESS);
+		ASSERT_THAT(*item == i);
+	}
+	
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT
-	t check values*/
 /*********************/
 /*VectorSet*/
 /*********************/
 
-	/*set T1 | nor
+	/*set T1 | normal input*/
 UNIT(vector_set_normal)
 	Vector* _vector;
-	_vector = VectorCreate(6, 4);
-	ASSERT_THAT(VectorAdd(_vector, 4) == ERR_OK);
-	ASSERT_THAT(VectorSet(_vector, 0, 5) == ERR_OK);
-	VectorDestroy(_vector);	
+	int a, b;
+	_vector = Vector_Create(6, 4);
+	ASSERT_THAT(Vector_Append(_vector, &a) == VECTOR_SUCCESS);
+	ASSERT_THAT(Vector_Set(_vector, 1, &b) == VECTOR_SUCCESS);
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT
-	mal input*/
-	/*se
+	/*set T2 | NULL vector*/
 UNIT(vector_set_null_vector)
-	ASSERT_THAT(VectorSet(NULL, 4, 3) == ERR_NOT_INITIALIZED);
+	int a; 
+	ASSERT_THAT(Vector_Set(NULL, 4, &a) == VECTOR_UNINITIALIZED_ERROR);
 END_UNIT
-	t T2 | NULL vector*/
-	/*se
+	/*set T3 | set after destroy*/
 UNIT(vector_set_after_destroy)
 	Vector* _vector;
-	_vector = VectorCreate(6, 4);
-	VectorDestroy(_vector);	
-	ASSERT_THAT(VectorSet(_vector, 4, 8) == ERR_NOT_INITIALIZED);
+	int a;
+	_vector = Vector_Create(6, 4);
+	Vector_Destroy(&_vector, NULL);	
+	ASSERT_THAT(Vector_Set(_vector, 4, &a) == VECTOR_UNINITIALIZED_ERROR);
 END_UNIT
-	t T3 | set after destroy*/
-	/*set index eque
+	/*set index equel to number of item*/
 UNIT(vector_set_bad_index_equel_to_NOI)
 	Vector* _vector;
-	_vector = VectorCreate(6, 4);
-	ASSERT_THAT(VectorSet(_vector, 6, 1) == ERR_WRONG_INDEX);
-	VectorDestroy(_vector);	
+	int a;
+	_vector = Vector_Create(6, 4);
+	ASSERT_THAT(Vector_Set(_vector, 1, &a) == VECTOR_INDEX_OUT_OF_BOUNDS_ERROR);
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT
-	l to number of item*/
-	/*se
+	/*set index higher then number of item*/
 UNIT(vector_set_bad_index_higher_then_NOI)
 	Vector* _vector;
-	_vector = VectorCreate(6, 4);
-	ASSERT_THAT(VectorSet(_vector, 10, 1) == ERR_WRONG_INDEX);
-	VectorDestroy(_vector);	
+	int a;
+	_vector = Vector_Create(6, 4);
+	ASSERT_THAT(Vector_Set(_vector, 10, &a) == VECTOR_INDEX_OUT_OF_BOUNDS_ERROR);
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT
-	t index higher then number of item*/
-	/*s
+	/*set T5 | check vector*/
 UNIT(vector_set_check_values)
 	Vector* _vector;
-	_vector = VectorCreate(6, 4);
-	VectorAddFill(_vector, 128);
-	VectorSetFill(_vector, 128);
-	CheckSetVector(_vector, 128);	
-	VectorDestroy(_vector);	
+	int arr1[NUM_OF_TEST], arr2[NUM_OF_TEST], i, *item;
+
+	_vector = Vector_Create(6, 4);
+	
+	for(i = 0 ; i < NUM_OF_TEST ; ++i)
+	{
+		arr1[i] = i;
+	}
+	
+	for(i = 0 ; i < NUM_OF_TEST ; ++i)
+	{
+		arr2[i] = i * 5;
+	}
+	
+	for(i = 0 ; i < NUM_OF_TEST ; ++i)
+	{
+		ASSERT_THAT(Vector_Append(_vector, &arr1[i]) == VECTOR_SUCCESS);
+	}
+	
+	for(i = 0 ; i < NUM_OF_TEST ; ++i)
+	{
+		ASSERT_THAT(Vector_Set(_vector, i + 1, &arr2[i]) == VECTOR_SUCCESS);
+	}
+	
+	for(i = 0 ; i < NUM_OF_TEST ; ++i)
+	{
+		ASSERT_THAT(Vector_Get(_vector, i + 1, (void**)&item) == VECTOR_SUCCESS);
+		ASSERT_THAT(*item == i * 5);
+	}
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT
-	et T5 | check vector*/
 
 
 /*********************/
 /*VectorDelete*/
 /*********************/
-	/*delete nor
+	/*delete normal*/
 UNIT(vector_delete_normal)
-	int item;
+	int *item, a;
 	Vector* _vector;
-	_vector = VectorCreate(6, 4);
-	ASSERT_THAT(VectorAdd(_vector, 5) == ERR_OK);
-	ASSERT_THAT(VectorDelete(_vector, &item) == ERR_OK);
-	VectorDestroy(_vector);	
+	_vector = Vector_Create(6, 4);
+	ASSERT_THAT(Vector_Append(_vector, &a) == VECTOR_SUCCESS);
+	ASSERT_THAT(Vector_Remove(_vector, (void**)&item) == VECTOR_SUCCESS);
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT
-	mal*/
 
-	/*de
+	/*delete NULL vector*/
 UNIT(vector_delete_null_vector)
-	int item;
-	ASSERT_THAT(VectorDelete(NULL, &item) == ERR_NOT_INITIALIZED);
+	int *item;
+	ASSERT_THAT(Vector_Remove(NULL, (void**)&item) == VECTOR_UNINITIALIZED_ERROR);
 END_UNIT
-	lete NULL vector*/
-	/*de
+	/*delete NULL pointer*/
 UNIT(vector_delete_null_pointer)
 	Vector* _vector;
-	_vector = VectorCreate(4, 4);
-	ASSERT_THAT(VectorDelete(_vector, NULL) == ERR_NOT_INITIALIZED);
-	VectorDestroy(_vector);	
+	_vector = Vector_Create(4, 4);
+	ASSERT_THAT(Vector_Remove(_vector, NULL) == VECTOR_UNINITIALIZED_ERROR);
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT
-	lete NULL pointer*/
-	/*delete delet
+	/*delete delete after destroy*/
 UNIT(vector_delete_after_destroy)
-	int item;
+	int *item;
 	Vector* _vector;
-	_vector = VectorCreate(4, 4);
-	VectorDestroy(_vector);	
-	ASSERT_THAT(VectorDelete(_vector, &item) == ERR_NOT_INITIALIZED);
+	_vector = Vector_Create(4, 4);
+	Vector_Destroy(&_vector, NULL);	
+	ASSERT_THAT(Vector_Remove(_vector, (void**)&item) == VECTOR_UNINITIALIZED_ERROR);
 END_UNIT
-	e after destroy*/
-	/*de
+	/*delete underflow*/
 UNIT(vector_delete_underflow)
-	int item;
+	int *item;
 	Vector* _vector;
-	_vector = VectorCreate(4, 4);
-	ASSERT_THAT(VectorDelete(_vector, &item) == ERR_UNDERFLOW);
-	VectorDestroy(_vector);	
+	_vector = Vector_Create(4, 4);
+	ASSERT_THAT(Vector_Remove(_vector, (void**)&item) == VECTOR_UNDERFLOW_ERROR);
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT
-	lete underflow*/
-	/*d
+	/*delete multiple delete and check values*/
 UNIT(vector_delete_multiple_delete_check_values)
 	Vector* _vector;
-	_vector = VectorCreate(2, 2);
-	VectorAddFill(_vector, 128);
-	CheckDeleteVector(_vector, 128);
-	VectorDestroy(_vector);	
+	int arr1[NUM_OF_TEST], i, *item;
+
+	_vector = Vector_Create(6, 4);
+	
+	for(i = 0 ; i < NUM_OF_TEST ; ++i)
+	{
+		arr1[i] = i;
+	}
+	
+	for(i = 0 ; i < NUM_OF_TEST ; ++i)
+	{
+		ASSERT_THAT(Vector_Append(_vector, &arr1[i]) == VECTOR_SUCCESS);
+	}
+	
+	for(i = 0 ; i < NUM_OF_TEST ; ++i)
+	{
+		ASSERT_THAT(Vector_Remove(_vector, (void**)&item) == VECTOR_SUCCESS);
+		ASSERT_THAT(*item == NUM_OF_TEST - 1 - i);
+	}
+	Vector_Destroy(&_vector, NULL);		
 END_UNIT	
-	elete multiple delete and check values*/
 /*********************/
 /*VectorItemNum*/
 /*********************/
-	/*itemNu
+	/*itemNum normal*/
 UNIT(vector_itemNum_normal)
-	size_t item;
+	int a, *item;
 	Vector* _vector;
-	_vector = VectorCreate(6, 4);
-	VectorAddFill(_vector, 16);
-	ASSERT_THAT(VectorItemsNum(_vector, &item) == ERR_OK);
-	ASSERT_THAT(item == 16);
-	VectorDestroy(_vector);	
+	_vector = Vector_Create(6, 4);
+	ASSERT_THAT(Vector_Append(_vector, &a) == VECTOR_SUCCESS);
+	ASSERT_THAT(Vector_Size(_vector) == 1);
+	ASSERT_THAT(Vector_Remove(_vector, (void**)&item) == VECTOR_SUCCESS);
+	ASSERT_THAT(Vector_Size(_vector) == 0);
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT
-	m normal*/
 
-	/*it
+	/*itemNum NULL vector*/
 UNIT(vector_itemNum_null_vector)
-	size_t item;
-	ASSERT_THAT(VectorItemsNum(NULL, &item) == ERR_NOT_INITIALIZED);
+	ASSERT_THAT(Vector_Size(NULL) == 0);
 END_UNIT
-	emNum NULL vector*/
-	/*i
-UNIT(vector_itemNum_null_pointer)
-	Vector* _vector;
-	_vector = VectorCreate(4, 4);
-	ASSERT_THAT(VectorItemsNum(_vector, NULL) == ERR_NOT_INITIALIZED);
-	VectorDestroy(_vector);	
-END_UNIT
-	temNum NULL pointer*/
-	/*i
+	/*itemNum delete after destroy*/
 UNIT(vector_itemNum_after_destroy)
-	size_t item;
 	Vector* _vector;
-	_vector = VectorCreate(4, 4);
-	VectorDestroy(_vector);	
-	ASSERT_THAT(VectorItemsNum(_vector, &item) == ERR_NOT_INITIALIZED);
+	_vector = Vector_Create(4, 4);
+	Vector_Destroy(&_vector, NULL);	
+	ASSERT_THAT(Vector_Size(_vector) == 0);
 END_UNIT
-	
-	temNum delete after destroy*/
-	
-	/*i
+	/*itemNum check value after add and delete*/
 UNIT(vector_itemNum_check_values)
 	Vector* _vector;
-	_vector = VectorCreate(4, 4);
-	CheckItemsNumVector(_vector, 128);
-	VectorDestroy(_vector);	
+	int arr1[16], i, *item;
+
+	_vector = Vector_Create(6, 4);
+	
+	ASSERT_THAT(Vector_Size(_vector) == 0);
+	
+	for(i = 0 ; i < 16 ; ++i)
+	{
+		ASSERT_THAT(Vector_Append(_vector, &arr1[i]) == VECTOR_SUCCESS);
+	}
+	
+	ASSERT_THAT(Vector_Size(_vector) == 16);
+	
+	for(i = 0 ; i < 8 ; ++i)
+	{
+		ASSERT_THAT(Vector_Remove(_vector, (void**)&item) == VECTOR_SUCCESS);
+	}
+	
+	ASSERT_THAT(Vector_Size(_vector) == 8);
+	
+	for(i = 0 ; i < 8 ; ++i)
+	{
+		ASSERT_THAT(Vector_Remove(_vector, (void**)&item) == VECTOR_SUCCESS);
+	}
+	
+	ASSERT_THAT(Vector_Size(_vector) == 0);
+	
+	Vector_Destroy(&_vector, NULL);	
 END_UNIT	
-	temNum check value after add and delete*/
+/*****************
+Vector_Capacity
+*****************/
+	/*capacity normal*/
+UNIT(vector_capacity_normal)
+	int i, *item, arr1[16];
+	Vector* _vector;
+	_vector = Vector_Create(3, 3);
+	
+	ASSERT_THAT(Vector_Capacity(_vector) == 3);
+	
+	for(i = 0 ; i < 4 ; ++i)
+	{
+		ASSERT_THAT(Vector_Append(_vector, &arr1[i]) == VECTOR_SUCCESS);
+	}
+	
+	ASSERT_THAT(Vector_Capacity(_vector) == 6);
+	
+	for(i = 0 ; i < 3 ; ++i)
+	{
+		ASSERT_THAT(Vector_Append(_vector, &arr1[i]) == VECTOR_SUCCESS);
+	}
+	
+	ASSERT_THAT(Vector_Capacity(_vector) == 9);
+	
+	for(i = 0 ; i < 4 ; ++i)
+	{
+		ASSERT_THAT(Vector_Remove(_vector, (void**)&item) == VECTOR_SUCCESS);
+	}
+	
+	ASSERT_THAT(Vector_Capacity(_vector) == 6);
+	
+	for(i = 0 ; i < 3 ; ++i)
+	{
+		ASSERT_THAT(Vector_Remove(_vector, (void**)&item) == VECTOR_SUCCESS);
+	}
+	
+	ASSERT_THAT(Vector_Capacity(_vector) == 3);
+	
+	Vector_Destroy(&_vector, NULL);	
+END_UNIT
+
+/*****************
+Vector_ForEach
+*****************/
+
+int	Found(void* _element, size_t _index, void* _context)
+{
+	char *ele, *con;
+	
+	ele = _element;
+	con = _context;
+
+	if(*ele == *con)
+	{
+		*con -= 1;
+		return 0;
+	}
+	
+	return 1;
+}
+
+
+
+	/*ForEach normal*/
+UNIT(vector_for_each_normal)
+	int i, arr1[99], isFound;
+	Vector* _vector;
+	
+	_vector = Vector_Create(6, 4);
+	
+	for(i = 0 ; i < 99 ; ++i)
+	{
+		arr1[i] = i;
+	}
+	
+	for(i = 0 ; i < 99 ; ++i)
+	{
+		ASSERT_THAT(Vector_Append(_vector, &arr1[i]) == VECTOR_SUCCESS);
+	}
+	
+	for(i = 0 ; i < 99 ; ++i)
+	{
+		isFound = i;
+		/*printf("i = %d\n", i);*/
+		ASSERT_THAT(Vector_ForEach(_vector, Found, &isFound) == 99);
+		/*printf("isFound = %d\n\n", isFound);*/
+		
+		ASSERT_THAT(isFound != i);
+	}
+	
+	i = isFound = -1;
+	ASSERT_THAT(Vector_ForEach(_vector, Found, &isFound) == 99);
+	ASSERT_THAT(isFound == i);
+	
+	i = isFound = 100;
+	ASSERT_THAT(Vector_ForEach(_vector, Found, &isFound) == 99);
+	ASSERT_THAT(isFound == i);
+	
+	
+	
+	Vector_Destroy(&_vector, NULL);	
+END_UNIT
+
 
 TEST_SUITE(framework test)
-	/*
 	TEST(vector_create_normal)
 	TEST(vector_create_initial_size_zero)
 	TEST(vector_create_block_size_zero)
@@ -440,9 +512,11 @@ TEST_SUITE(framework test)
 	
 	TEST(vector_itemNum_normal)
 	TEST(vector_itemNum_null_vector)
-	TEST(vector_itemNum_null_pointer)
 	TEST(vector_itemNum_after_destroy)
 	TEST(vector_itemNum_check_values)
-	*/
+	
+	TEST(vector_capacity_normal)
+	
+	TEST(vector_for_each_normal)
 END_SUITE
 
