@@ -15,16 +15,17 @@
 
 #include <stddef.h>  /* size_t */
 
+typedef void (*_elementDestroy)(void* _item);
 
 typedef struct List List;
 typedef struct Node Node; 
 
 typedef enum List_Result {
 	LIST_SUCCESS = 0,
-	LIST_UNINITIALIZED_ERROR,			/**< Uninitialized list 					 	*/
-	LIST_ALLOCATION_ERROR,				/**< Node allocation failed due to heap error   */
-	LIST_NULL_ELEMENT_ERROR,
-	LIST_UNDERFLOW_ERROR
+	LIST_UNINITIALIZED_ERROR,			/**< Uninitialized list							*/
+	LIST_ALLOCATION_ERROR,				/**< Allocation failed							*/
+	LIST_NULL_ELEMENT_ERROR,			/**< Null element								*/
+	LIST_UNDERFLOW_ERROR				/**< Empty list									*/
 	
 } List_Result;
 
@@ -32,7 +33,7 @@ typedef enum List_Result {
  * @brief Create a list
  * 
  * @returns a pointer to the created list.
- * @retval NULL on failure due to allocation failure
+ * @retval		NULL on failure due to allocation failure
  */
 List* List_Create(void);
 
@@ -41,9 +42,9 @@ List* List_Create(void);
  * @details Destroys the list completely 
  *          optionally destroys elements using user provided function
  *
- * @params[in] _pList : A pointer to previously created List returned via ListCreate
+ * @params[in]		_pList : A pointer to previously created List returned via ListCreate
  *					   on completion *_pList will be null
- * @params[in] _elementDestroy : A function pointer to be used to destroy elements inserted into the list
+ * @params[in]		_elementDestroy : A function pointer to be used to destroy elements inserted into the list
  *             or a null if no such destroy is required
  */
 void List_Destroy(List** _pList, void (*_elementDestroy)(void* _item));
@@ -52,13 +53,13 @@ void List_Destroy(List** _pList, void (*_elementDestroy)(void* _item));
  * @brief Add element to head of list
  * @details time complexity: O(1).
  *
- * @params _list A previously created List ADT returned via ListCreate
- * @params _item An item to add to the list
+ * @params		_list A previously created List ADT returned via ListCreate
+ * @params		_item An item to add to the list
  * @returns error code
- * @retval LIST_SUCCESS on success
- * @retval LIST_UNINITIALIZED_ERROR if the list is not initialized
- * @retval LIST_NULL_ELEMENT_ERROR  if _item is NULL
- * @retval LIST_ALLOCATION_ERROR on memory allocation failure
+ * @retval		LIST_SUCCESS on success
+ * @retval		LIST_UNINITIALIZED_ERROR if the list is not initialized
+ * @retval		LIST_NULL_ELEMENT_ERROR  if _item is NULL
+ * @retval		LIST_ALLOCATION_ERROR on memory allocation failure
  */
 List_Result List_PushHead(List* _list, void* _item);
 
@@ -68,9 +69,11 @@ List_Result List_PushHead(List* _list, void* _item);
  *
  * @params _list 
  * @params _data
- * @returns 
- * @retval 
- * @retval 
+ * @returns error code
+ * @retval		LIST_SUCCESS on success
+ * @retval		LIST_UNINITIALIZED_ERROR if the list is not initialized
+ * @retval		LIST_NULL_ELEMENT_ERROR  if _item is NULL
+ * @retval		LIST_ALLOCATION_ERROR on memory allocation failure
  */
 List_Result List_PushTail(List* _list, void* _item);
 
@@ -80,17 +83,23 @@ List_Result List_PushTail(List* _list, void* _item);
  *
  * @params _list : A previously created List ADT returned via ListCreate
  * @params _pItem: To store a pointer to the removed item in
- * @returns 
- * @retval 
+ * @returns error code
+ * @retval		LIST_SUCCESS on success
+ * @retval		LIST_UNINITIALIZED_ERROR if the list or pItem is not initialized
+ * @retval		 LIST_UNDERFLOW_ERROR if the list is empty
  */
 List_Result List_PopHead(List* _list, void** _pItem);
 
 /** @brief Remove element from list's tail
- *  @details time complexity O(1).
+ *  @details if successfull, stores a pointer to the removed item in _item
+ *  time complexity O(1).
  *
- * @params 
- * @returns
- * @retval 
+ * @params _list : A previously created List ADT returned via ListCreate
+ * @params _pItem: To store a pointer to the removed item in 
+ * @returns error code
+ * @retval		LIST_SUCCESS on success
+ * @retval		LIST_UNINITIALIZED_ERROR if the list or pItem is not initialized
+ * @retval		 LIST_UNDERFLOW_ERROR if the list is empty
  */
 List_Result List_PopTail(List* _list, void** _pItem);
 
@@ -98,6 +107,7 @@ List_Result List_PopTail(List* _list, void** _pItem);
  * Average time complexity O(n).
  *
  * @params _list : A previously created List ADT returned via ListCreate
+ * @returns 	The number of nodes in the list, 0 on uninitialized list.
  */
 size_t List_Size(const List* _list);
 

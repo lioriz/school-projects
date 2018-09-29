@@ -44,12 +44,18 @@ ListClean
 ************************************************/
 void ListClean(Node* _head, Node* _tail, void (*_elementDestroy)(void* _item))
 {
-	if(_head->m_next == _tail)
+	if(_head == _tail)
 	{
-		free(_head);
 		return;
 	}
-	ListClean(_head->m_next, _tail, _elementDestroy);
+ 
+ 	ListClean(_head->m_next, _tail, _elementDestroy);
+
+	if(_elementDestroy != NULL)
+	{
+		_elementDestroy(_head->m_item);
+	}
+
 	free(_head);
 }
 /***********************************************
@@ -107,7 +113,20 @@ List* List_Create(void)
 /*****************
 List_Destroy
 *****************/
-void List_Destroy(List** _pList, void (*_elementDestroy)(void* _item));
+void List_Destroy(List** _pList, void (*_elementDestroy)(void* _item))
+{
+	if(IS_INVALID(_list))
+	{
+		return;
+	}
+	
+	ListClean((*_pList)->m_head.m_next, &(*_pList)->m_tail, _elementDestroy);
+	
+	(*_pList)->m_magic = -1;
+	
+	free(*_pList);	
+	*_pList = NULL;
+}
 
 /*****************
 List_PushHead
@@ -138,7 +157,28 @@ List_Result List_PushHead(List* _list, void* _item)
 /*****************
 List_PushTail
 *****************/
-List_Result List_PushTail(List* _list, void* _item);
+List_Result List_PushTail(List* _list, void* _item)
+{
+	Node* node;
+	
+	if(IS_INVALID(_list))
+	{
+		return LIST_UNINITIALIZED_ERROR;
+	}
+	
+	if(_item == NULL)
+	{
+		return LIST_NULL_ELEMENT_ERROR;
+	}
+	
+	node = NodeCreate(_item);
+	if(node == NULL)
+	{
+		return LIST_ALLOCATION_ERROR;
+	}
+				
+	return ListPush(_list->m_tail.m_prev, node); 
+}
 
 /*****************
 List_PopHead
@@ -159,36 +199,155 @@ List_Result List_PopHead(List* _list, void** _pItem)
 }
 
 /*****************
-List_PopHead
+List_PopTail
 *****************/
-List_Result List_PopTail(List* _list, void** _pItem);
+List_Result List_PopTail(List* _list, void** _pItem)
+{
+	if(IS_INVALID(_list) || _pItem == NULL)
+	{
+		return LIST_UNINITIALIZED_ERROR;
+	}
+	
+	if(_list->m_head.m_next == &_list->m_tail)
+	{
+		return LIST_UNDERFLOW_ERROR;
+	}
+	
+	return ListPop(_list->m_tail.m_prev, _pItem);
+}
+/*****************
+List_Size
+*****************/
+size_t List_Size(const List* _list)
+{
+	size_t size = 0;
+	Node* node;
+	
+	if(IS_INVALID(_list))
+	{
+		return 0;
+	}
+	
+	node = _list->m_head.m_next;
+	
+	while(node != &_list->m_tail)
+	{
+		++size;
+		node = node->m_next;
+	}
+	
+	return size;
+}
 
+/***************************************************************************
+iterators
+****************************************************************************/
 
 /*****************
 ListItr_Begin
 *****************/
 ListItr ListItr_Begin(const List* _list)
 {
-	return (IS_INVALID(_list)) ? NULL : _list->m_head.m_next;
+	return (IS_INVALID(_list)) ? NULL : (ListItr)_list->m_head.m_next;
 }
 /*****************
 ListItr_End
 *****************/
 ListItr ListItr_End(const List* _list)
 {
-	return (IS_INVALID(_list)) ? NULL : (void*)_list->m_tail.m_prev;
+	return (IS_INVALID(_list)) ? NULL : (ListItr)_list->m_tail.m_prev;
 }
+/*****************
+ListItr_Equals
+*****************/
+int ListItr_Equals(const ListItr _a, const ListItr _b)
+{
+	return (_a == NULL || _b == NULL) ? 0 :
+										(_a == _b) ? 1 : 0;
+}
+/*****************
+ListItr_Next
+*****************/
+ListItr ListItr_Next(ListItr _itr)
+{
+	return (_itr == NULL) ? NULL : 
+							(((Node*)_itr)->m_next == NULL) ? _itr :
+															  (ListItr)(((Node*)_itr)->m_next);	
+}
+/*****************
+ListItr_Prev
+*****************/
+ListItr ListItr_Prev(ListItr _itr)
+{
+	return (_itr == NULL) ? NULL : 
+							(((Node*)_itr)->m_prev == NULL) ? _itr :
+															  (ListItr)(((Node*)_itr)->m_prev);	
+}
+
 /*****************
 ListItr_Get
 *****************/
 void* ListItr_Get(ListItr _itr)
 {
-	return ((Node*)_itr)->m_item;
+	return (_itr == NULL) ? NULL : ((Node*)_itr)->m_item;
 }
 
+/*****************
+ListItr_Set
+*****************/
+void* ListItr_Set(ListItr _itr, void* _element)
+{
+	void* elem;
+	
+	if(_itr == NULL || _element == NULL)
+	{
+		return NULL;
+	}
+	
+	elem = ((Node*)_itr)->m_item; 	
+	((Node*)_itr)->m_item = _element;
+	
+	return elem;
+}
+/*****************
+ListItr_InsertBefore
+*****************/
+ListItr ListItr_InsertBefore(ListItr _itr, void* _element)
+{
+	Node *node, *itr;
+	
+	if(_itr == NULL || _element == NULL)
+	{
+		return NULL;
+	}
+	
+	node = NodeCreate(_element);
+	if(node == NULL)
+	{
+		return NULL;
+	}
+	
+	ListPush((Node*)_itr->m_prev, node);
+	
+	return (ListItr)node;
+}
 
+/*****************
+ListItr_Remove
+*****************/
+void* ListItr_Remove(ListItr _itr)
+{
+	void* item;
+	
+	if(_itr == NULL)
+	{
+		return NULL;
+	}
+	
+	ListPop((Node*)_itr->m_prev, &item)
 
-
+	return item;
+}
 
 
 

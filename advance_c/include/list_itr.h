@@ -3,7 +3,7 @@
 
 #include "list.h"
 
-typedef void* ListItr;
+typedef struct ListItr* ListItr;
 
 /** 
  * @brief Get itertator to the list's beginning
@@ -26,7 +26,7 @@ ListItr ListItr_End(const List* _list);
  * @brief retruns none zero if _a and _b iterators refer to same node
  * @warning might be implemented as a macro
  */
- /*האם מצביע לאותו הנוד*/
+
 int ListItr_Equals(const ListItr _a, const ListItr _b);
 
 /** 
