@@ -5,6 +5,7 @@
 
 #define MAGIC 0x0123bec456fec
 #define IS_INVALID(V) ((V) == NULL || (V)->m_magic != MAGIC)
+#define DESTROY -1
 
 struct Vector
 {
@@ -15,6 +16,37 @@ struct Vector
     size_t  m_blockSize;	  /**< the chunk size to be allocated when no space*/
     size_t  m_magic;
 };
+size_t AllItems(const Vector* _vector, VectorElementAction _action, void (*_elementDestroy)(void* _item), void* _context)
+{
+	size_t i;
+	
+	if(_action != NULL && _elementDestroy == NULL)
+	{
+		for(i = 0 ; i < _vector->m_nItems ; ++i)
+		{
+			if(_action(_vector->m_items[i], i, _context) == 0)
+			{
+				break;
+			}	
+		}	
+	}
+	else if(_action == NULL && _elementDestroy != NULL)
+	{
+		for(i = 0 ; i < nOfItems ; ++i)
+		{
+			_elementDestroy((_vector)->m_items[i]);	
+		}	
+	}
+	else 
+	{
+		
+	}
+	
+	return i;
+}
+
+
+/**********************************/
 /*****************
 Vector_Create
 *****************/
@@ -23,14 +55,21 @@ Vector_Create
 */
 Vector* Vector_Create(size_t _initialCapacity, size_t _blockSize)
 {
-	Vector* vector = malloc(sizeof(Vector));
+	Vector* vector;
 	
-	if(vector == NULL || (_initialCapacity == 0 && _blockSize == 0))/*TODO free the vector on allocation fail*/
+	if(_initialCapacity == 0 && _blockSize == 0)
 	{
 		return NULL;
 	}
 	
-	vector->m_items = malloc(_initialCapacity * sizeof(void*));
+	vector = malloc(sizeof(Vector));
+	
+	if(vector == NULL)
+	{
+		free(vector);
+		return NULL;
+	}
+	vector->m_items = malloc(_initialCapacity + 1 * sizeof(void*));
 	if(vector->m_items == NULL)
 	{
 		free(vector);
@@ -69,7 +108,7 @@ size_t Vector_ForEach(const Vector* _vector, VectorElementAction _action, void* 
 			}			
 		}
 		
-		(*_vector)->m_magic = -1;/*TODO define*/
+		(*_vector)->m_magic = DESTROY;
 		free((*_vector)->m_items);
 		free(*_vector);
 		*_vector = NULL;
@@ -92,7 +131,7 @@ Vector_Result Vector_Append(Vector* _vector, void* _item)
 
 	VerifyCapacity(_vector);
 	
-	_vector->m_items[_vector->m_nItems] = _item;
+	_vector->m_items[_vector->m_nItems] = _item;/*TODO*/
 	++ (_vector->m_nItems);
 	
 	return VECTOR_SUCCESS;
@@ -231,6 +270,11 @@ size_t Vector_ForEach(const Vector* _vector, VectorElementAction _action, void* 
 {
 	int i;
 	
+	if(IS_INVALID(_vector))
+	{
+		return 0;
+	}
+	
 	for(i = 0 ; i < _vector->m_nItems ; ++i)
 	{
 		if(_action(_vector->m_items[i], i, _context) == 0)
@@ -239,7 +283,7 @@ size_t Vector_ForEach(const Vector* _vector, VectorElementAction _action, void* 
 		}	
 	}	
 	
-	return _vector->m_nItems;
+	return i;
 }
 
 
