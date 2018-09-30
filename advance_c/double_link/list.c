@@ -115,7 +115,7 @@ List_Destroy
 *****************/
 void List_Destroy(List** _pList, void (*_elementDestroy)(void* _item))
 {
-	if(IS_INVALID(_list))
+	if(IS_INVALID(*_pList))
 	{
 		return;
 	}
@@ -213,7 +213,7 @@ List_Result List_PopTail(List* _list, void** _pItem)
 		return LIST_UNDERFLOW_ERROR;
 	}
 	
-	return ListPop(_list->m_tail.m_prev, _pItem);
+	return ListPop(_list->m_tail.m_prev->m_prev, _pItem);
 }
 /*****************
 List_Size
@@ -255,7 +255,7 @@ ListItr_End
 *****************/
 ListItr ListItr_End(const List* _list)
 {
-	return (IS_INVALID(_list)) ? NULL : (ListItr)_list->m_tail.m_prev;
+	return (IS_INVALID(_list)) ? NULL : (ListItr)_list->m_tail.m_prev->m_next;
 }
 /*****************
 ListItr_Equals
@@ -314,7 +314,7 @@ ListItr_InsertBefore
 *****************/
 ListItr ListItr_InsertBefore(ListItr _itr, void* _element)
 {
-	Node *node, *itr;
+	Node *node;
 	
 	if(_itr == NULL || _element == NULL)
 	{
@@ -327,7 +327,7 @@ ListItr ListItr_InsertBefore(ListItr _itr, void* _element)
 		return NULL;
 	}
 	
-	ListPush((Node*)_itr->m_prev, node);
+	ListPush(((Node*)_itr)->m_prev, node);
 	
 	return (ListItr)node;
 }
@@ -344,7 +344,7 @@ void* ListItr_Remove(ListItr _itr)
 		return NULL;
 	}
 	
-	ListPop((Node*)_itr->m_prev, &item)
+	ListPop(((Node*)_itr)->m_prev, &item);
 
 	return item;
 }

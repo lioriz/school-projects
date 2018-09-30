@@ -1,3 +1,0 @@
-listMU.o: listMU.c ../include/list.h ../include/mu_test.h \
- ../include/list_itr.h ../include/list.h
-list.o: list.c ../include/list.h ../include/list_itr.h ../include/list.h

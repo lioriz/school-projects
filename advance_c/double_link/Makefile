@@ -1,5 +1,5 @@
 # this is my target
-TARGET = vectorMU.out
+TARGET = listMU.out
 .PHONY: run clean gdb
 
 # General compilation flags
