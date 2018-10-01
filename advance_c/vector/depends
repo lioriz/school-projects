@@ -1,0 +1,2 @@
+vectorMU.o: vectorMU.c ../include/vector.h ../include/mu_test.h
+Vector.o: Vector.c ../include/vector.h

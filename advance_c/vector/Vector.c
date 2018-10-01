@@ -16,13 +16,15 @@ struct Vector
     size_t  m_blockSize;	  /**< the chunk size to be allocated when no space*/
     size_t  m_magic;
 };
+
+
 size_t AllItems(const Vector* _vector, VectorElementAction _action, void (*_elementDestroy)(void* _item), void* _context)
 {
 	size_t i;
 	
 	if(_action != NULL && _elementDestroy == NULL)
 	{
-		for(i = 0 ; i < _vector->m_nItems ; ++i)
+		for(i = 1 ; i <= _vector->m_nItems ; ++i)
 		{
 			if(_action(_vector->m_items[i], i, _context) == 0)
 			{
@@ -32,19 +34,54 @@ size_t AllItems(const Vector* _vector, VectorElementAction _action, void (*_elem
 	}
 	else if(_action == NULL && _elementDestroy != NULL)
 	{
-		for(i = 0 ; i < nOfItems ; ++i)
+		for(i = 1 ; i <= _vector->m_nItems ; ++i)
 		{
 			_elementDestroy((_vector)->m_items[i]);	
 		}	
 	}
-	else 
-	{
-		
-	}
-	
 	return i;
 }
 
+Vector_Result CheckCapacity(Vector* _vector)
+{
+	void** arr_tmp;
+	
+	if(_vector->m_allocatedSize == _vector->m_nItems)
+	{
+		if(_vector->m_blockSize == 0)
+		{
+			return VECTOR_OVERFLOW_EROR;
+		}
+		
+		arr_tmp = realloc(_vector->m_items, sizeof(void*) * (_vector->m_allocatedSize + _vector->m_blockSize));
+		
+		if(arr_tmp == NULL)
+		{
+			return VECTOR_ALLOCATION_ERROR;
+		}
+		
+		_vector->m_items = arr_tmp;
+		(_vector->m_allocatedSize) += _vector->m_blockSize;
+	}
+	return VECTOR_SUCCESS;
+}
+
+void DecreaseAllocation(Vector* _vector)
+{	
+	void** arr_tmp;	
+	
+	if(_vector->m_allocatedSize - _vector->m_nItems >= 2 * _vector->m_blockSize &&
+	                        _vector->m_allocatedSize > _vector->m_originalSize)
+	{
+		arr_tmp=realloc(_vector->m_items, sizeof(void*) * (_vector->m_allocatedSize - _vector->m_blockSize));
+		
+		if(arr_tmp != NULL)
+		{
+			_vector->m_items=arr_tmp;
+			(_vector->m_allocatedSize) -= _vector->m_blockSize;
+		}
+	}
+}
 
 /**********************************/
 /*****************
@@ -69,7 +106,7 @@ Vector* Vector_Create(size_t _initialCapacity, size_t _blockSize)
 		free(vector);
 		return NULL;
 	}
-	vector->m_items = malloc(_initialCapacity + 1 * sizeof(void*));
+	vector->m_items = malloc((_initialCapacity + 1) * sizeof(void*));
 	if(vector->m_items == NULL)
 	{
 		free(vector);
@@ -92,21 +129,9 @@ Vector_Destroy
 */
 void Vector_Destroy(Vector** _vector, void (*_elementDestroy)(void* _item))
 {
-	size_t nOfItems;
-	int i;
-
-	if( ! IS_INVALID(*_vector))/*TODO*/
+	if( ! IS_INVALID(*_vector))
 	{
-		if(_elementDestroy != NULL)
-		{
-			nOfItems = (*_vector)->m_nItems;
-size_t Vector_ForEach(const Vector* _vector, VectorElementAction _action, void* _context);		
-        	for(i = 0 ; i < nOfItems ; ++i)
-			{
-        
-				_elementDestroy((*_vector)->m_items[i]);	
-			}			
-		}
+		AllItems(*_vector, NULL, _elementDestroy, NULL);
 		
 		(*_vector)->m_magic = DESTROY;
 		free((*_vector)->m_items);
@@ -122,38 +147,26 @@ Vector_Append
 */
 Vector_Result Vector_Append(Vector* _vector, void* _item)
 {
-	void** arr_tmp;
+	Vector_Result status;
 	
 	if(IS_INVALID(_vector))
 	{
 		return VECTOR_UNINITIALIZED_ERROR;
 	}
 
-	VerifyCapacity(_vector);
+	status = CheckCapacity(_vector);
 	
-	_vector->m_items[_vector->m_nItems] = _item;/*TODO*/
+	if(status != VECTOR_SUCCESS)
+	{
+		return status;
+	}
+	
 	++ (_vector->m_nItems);
+	_vector->m_items[_vector->m_nItems] = _item;
 	
 	return VECTOR_SUCCESS;
 }
 
-if(_vector->m_allocatedSize == _vector->m_nItems)/*TODO*/
-	{
-		if(_vector->m_blockSize == 0)
-		{
-			return VECTOR_OVERFLOW_EROR;
-		}
-		
-		arr_tmp = realloc(_vector->m_items, sizeof(void*) * (_vector->m_allocatedSize + _vector->m_blockSize));
-		
-		if(arr_tmp == NULL)
-		{
-			return VECTOR_ALLOCATION_ERROR;
-		}
-		
-		_vector->m_items = arr_tmp;
-		(_vector->m_allocatedSize) += _vector->m_blockSize;
-	}
 /*****************
 Vector_Remove
 *****************/
@@ -162,8 +175,6 @@ Vector_Remove
 */
 Vector_Result Vector_Remove(Vector* _vector, void** _pValue)
 {
-	void** arr_tmp;	
-	
 	if(IS_INVALID(_vector) || _pValue == NULL)
 	{
 		return VECTOR_UNINITIALIZED_ERROR;
@@ -174,20 +185,16 @@ Vector_Result Vector_Remove(Vector* _vector, void** _pValue)
 		return VECTOR_UNDERFLOW_ERROR;
 	}
 	
-	--(_vector->m_nItems);
 	*_pValue = _vector->m_items[_vector->m_nItems];
+	--(_vector->m_nItems);
 	
-	if(_vector->m_allocatedSize - _vector->m_nItems >= 2 * _vector->m_blockSize &&
-	                        _vector->m_allocatedSize > _vector->m_originalSize)
-	{
-		arr_tmp=realloc(_vector->m_items, sizeof(void*) * (_vector->m_allocatedSize - _vector->m_blockSize));
-
-		_vector->m_items=arr_tmp;
-		(_vector->m_allocatedSize) -= _vector->m_blockSize;
-	}
+	DecreaseAllocation(_vector);
 	
 	return VECTOR_SUCCESS;
 }
+
+
+
 /*****************
 Vector_Get
 *****************/
@@ -207,7 +214,7 @@ Vector_Result Vector_Get(const Vector* _vector, size_t _index, void** _pValue)
 		return VECTOR_INDEX_OUT_OF_BOUNDS_ERROR;
 	}
 	
-	*_pValue = _vector->m_items[_index - 1];
+	*_pValue = _vector->m_items[_index];
 	
 	return VECTOR_SUCCESS;
 }
@@ -219,7 +226,7 @@ Vector_Set
 */
 Vector_Result Vector_Set(Vector* _vector, size_t _index, void*  _value)
 {
-	if(IS_INVALID(_vector) || _index < 1)/*TODO NULL check*/
+	if(IS_INVALID(_vector) || _index < 1 || _value == NULL)
 	{
 		return VECTOR_UNINITIALIZED_ERROR;
 	}
@@ -229,7 +236,7 @@ Vector_Result Vector_Set(Vector* _vector, size_t _index, void*  _value)
 		return VECTOR_INDEX_OUT_OF_BOUNDS_ERROR;
 	}
 	
-	_vector->m_items[_index - 1] = _value;
+	_vector->m_items[_index] = _value;
 	
 	return VECTOR_SUCCESS;
 }
@@ -268,22 +275,12 @@ Vector_ForEach
 *****************/
 size_t Vector_ForEach(const Vector* _vector, VectorElementAction _action, void* _context)
 {
-	int i;
-	
 	if(IS_INVALID(_vector))
 	{
 		return 0;
 	}
 	
-	for(i = 0 ; i < _vector->m_nItems ; ++i)
-	{
-		if(_action(_vector->m_items[i], i, _context) == 0)
-		{
-			break;
-		}	
-	}	
-	
-	return i;
+	return AllItems(_vector, _action, NULL, _context);
 }
 
 

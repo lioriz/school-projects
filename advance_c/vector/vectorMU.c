@@ -454,19 +454,16 @@ UNIT(vector_for_each_normal)
 	for(i = 0 ; i < 99 ; ++i)
 	{
 		isFound = i;
-		/*printf("i = %d\n", i);*/
-		ASSERT_THAT(Vector_ForEach(_vector, Found, &isFound) == 99);
-		/*printf("isFound = %d\n\n", isFound);*/
-		
+		ASSERT_THAT(Vector_ForEach(_vector, Found, &isFound) == i + 1);
 		ASSERT_THAT(isFound != i);
 	}
 	
 	i = isFound = -1;
-	ASSERT_THAT(Vector_ForEach(_vector, Found, &isFound) == 99);
+	ASSERT_THAT(Vector_ForEach(_vector, Found, &isFound) == 100);
 	ASSERT_THAT(isFound == i);
 	
 	i = isFound = 100;
-	ASSERT_THAT(Vector_ForEach(_vector, Found, &isFound) == 99);
+	ASSERT_THAT(Vector_ForEach(_vector, Found, &isFound) == 100);
 	ASSERT_THAT(isFound == i);
 	
 	
