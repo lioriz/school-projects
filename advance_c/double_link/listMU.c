@@ -251,11 +251,7 @@ UNIT(begin_end_equals)
 	
 	list = List_Create();
 	
-	ASSERT_THAT(ListItr_Equals(itr_bg, itr_end) == 0);
-	
 	itr_bg = ListItr_Begin(list);
-	ASSERT_THAT(ListItr_Equals(itr_bg, itr_end) == 0);
-	
 	itr_end = ListItr_End(list);
 	ASSERT_THAT(ListItr_Equals(itr_bg, itr_end) == 1);
 	

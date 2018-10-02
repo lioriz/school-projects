@@ -103,6 +103,7 @@ void ListItr_Sort(ListItr _begin, ListItr _end, LessFunction _less);
  *  _dest is not between them
  * Otherwise behavior is undefined
  * all three iterators can belong to same list
+ *@return ListItr to the element 
  */
 ListItr ListItr_Splice(ListItr _dest, ListItr _begin, ListItr _end);
 
