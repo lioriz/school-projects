@@ -1,11 +1,12 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <assert.h>
 
 #include "list.h"
 #include "list_itr.h"
 
-#define MAGIC 0x562efd78
-#define IS_INVALID(LIST) ((LIST) == NULL || (LIST)->m_magic != MAGIC)
+#define MAGIC (void*)0xd62efd78
+#define IS_INVALID(LIST) ((LIST) == NULL || (LIST)->m_head.m_item != MAGIC)
 
 
 struct Node
@@ -17,7 +18,6 @@ struct Node
 
 struct List
 {
-	int m_magic;
 	Node m_head;
 	Node m_tail;
 };
@@ -106,7 +106,7 @@ List* List_Create(void)
 	list->m_tail.m_next = NULL;
 	list->m_tail.m_prev = &list->m_head;
 	
-	list->m_magic = MAGIC;
+	list->m_head.m_item = MAGIC;
 	
 	return list;
 }
@@ -115,14 +115,14 @@ List_Destroy
 *****************/
 void List_Destroy(List** _pList, void (*_elementDestroy)(void* _item))
 {
-	if(IS_INVALID(*_pList))
+	if(_pList == NULL || IS_INVALID(*_pList))
 	{
 		return;
 	}
 	
 	ListClean((*_pList)->m_head.m_next, &(*_pList)->m_tail, _elementDestroy);
 	
-	(*_pList)->m_magic = -1;
+	(*_pList)->m_head.m_item = NULL;
 	
 	free(*_pList);	
 	*_pList = NULL;
@@ -145,7 +145,7 @@ List_Result List_PushHead(List* _list, void* _item)
 		return LIST_NULL_ELEMENT_ERROR;
 	}
 	
-	node = NodeCreate(_item);
+	node = NodeCreate(_item);/*TODO: create node inside list push*/
 	if(node == NULL)
 	{
 		return LIST_ALLOCATION_ERROR;
@@ -255,15 +255,15 @@ ListItr_End
 *****************/
 ListItr ListItr_End(const List* _list)
 {
-	return (IS_INVALID(_list)) ? NULL : (ListItr)_list->m_tail.m_prev->m_next;
+	return (IS_INVALID(_list)) ? NULL : (ListItr)&_list->m_tail;
 }
 /*****************
 ListItr_Equals
 *****************/
 int ListItr_Equals(const ListItr _a, const ListItr _b)
 {
-	return (_a == NULL || _b == NULL) ? 0 :
-										(_a == _b) ? 1 : 0;
+	assert(_a != NULL && _b != NULL);
+	return  (_a == _b);
 }
 /*****************
 ListItr_Next
@@ -271,8 +271,7 @@ ListItr_Next
 ListItr ListItr_Next(ListItr _itr)
 {
 	return (_itr == NULL) ? NULL : 
-							(((Node*)_itr)->m_next == NULL) ? _itr :
-															  (ListItr)(((Node*)_itr)->m_next);	
+		(((Node*)_itr)->m_next == NULL) ? _itr :							  (ListItr)(((Node*)_itr)->m_next);	
 }
 /*****************
 ListItr_Prev
@@ -280,8 +279,8 @@ ListItr_Prev
 ListItr ListItr_Prev(ListItr _itr)
 {
 	return (_itr == NULL) ? NULL : 
-							(((Node*)_itr)->m_prev == NULL) ? _itr :
-															  (ListItr)(((Node*)_itr)->m_prev);	
+			(((Node*)_itr)->m_prev->m_prev == NULL) ? _itr :
+					  (ListItr)(((Node*)_itr)->m_prev);	
 }
 
 /*****************
@@ -294,7 +293,7 @@ void* ListItr_Get(ListItr _itr)
 
 /*****************
 ListItr_Set
-*****************/
+*****************//*add macro is tail*/
 void* ListItr_Set(ListItr _itr, void* _element)
 {
 	void* elem;
@@ -334,7 +333,7 @@ ListItr ListItr_InsertBefore(ListItr _itr, void* _element)
 
 /*****************
 ListItr_Remove
-*****************/
+*****************//*chack if not tail*/
 void* ListItr_Remove(ListItr _itr)
 {
 	void* item;

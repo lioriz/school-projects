@@ -108,10 +108,10 @@ UNIT(null_test)
 	ASSERT_THAT(ListItr_Begin(NULL) == NULL);
 	
 	ASSERT_THAT(ListItr_End(NULL) == NULL);
-	
+	/*
 	ASSERT_THAT(ListItr_Equals(a, NULL) == 0);
 	ASSERT_THAT(ListItr_Equals(NULL, a) == 0);
-	
+	*/
 	ASSERT_THAT(ListItr_Next(NULL) == NULL);
 	
 	ASSERT_THAT(ListItr_Prev(NULL) == NULL);
@@ -167,7 +167,7 @@ UNIT(create_pushHead_popHead)
 	
 	ASSERT_THAT((list = List_Create()) != NULL);
 	
-	ASSERT_THAT(ArrInit1(arr, NUM_OF_TESTS) == PASS);
+	ArrInit1(arr, NUM_OF_TESTS);
 	
 	for(i = 0 ; i < NUM_OF_TESTS ; ++i)	
 	{
