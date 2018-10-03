@@ -22,6 +22,7 @@ ListItr ListItr_FindFirst(ListItr _begin, ListItr _end, PredicateFunction _predi
 	
 	return _begin;		
 }
+
 /*****************
 ListItr_CountIf
 ******************/
