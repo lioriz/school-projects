@@ -46,7 +46,7 @@ typedef enum
     BSTREE_TRAVERSAL_INORDER,
     BSTREE_TRAVERSAL_POSTORDER,
     BSTREE_TRAVERSAL_DEPTH_FIRST,
-    BSTREE_TRAVERSAL_BREADTH_FIRST,
+    BSTREE_TRAVERSAL_BREADTH_FIRST
 } TreeTraversalMode;
 
 /** 
@@ -80,7 +80,7 @@ void  BSTree_Destroy(BSTree* _tree, void (*_destroyer)(void*));
  *
  * @param _tree : A previously created Tree ADT returned via BSTreeCreate
  * @param _item: An item to add to the tree
- * @return iterator pointing to the item added or iterator to end on failure
+ * @return iterator pointing to the item added or iterator to end on failure or NULL on NULL input
  * @warning don't allow duplicates
  */
 BSTreeItr BSTree_Insert(BSTree* _tree, void* _item);
@@ -92,7 +92,7 @@ BSTreeItr BSTree_Insert(BSTree* _tree, void* _item);
  *
  * @param _tree : A previously created Tree ADT returned via BSTreeCreate
  * @param _predicate : Predicate function
- * @param _params : Predicate parameters
+ * @param _context : Predicate parameters
  * @return an iterator pointing to the first data found, to end of tree if not found or NULL on NULL input
  */
 BSTreeItr BSTree_FindFirst(const BSTree* _tree, PredicateFunction _predicate, void* _context);

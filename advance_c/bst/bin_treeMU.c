@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-#include "bst.h"
+# include "bin_tree.h"
 #include "mu_test.h"
 
 #define NUM_OF_TESTS 100
