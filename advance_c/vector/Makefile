@@ -12,7 +12,7 @@ CFLAGS = -ansi -pedantic -Wall -Werror -g
 LDFLAGS = -g
 
 # Include directory
-INC_DIR = ../include
+INC_DIR = ../../include
 
 CFLAGS += -I$(INC_DIR)
 
@@ -43,4 +43,6 @@ run:  $(TARGET)
 
 gdb:  $(TARGET)
 	 gdb -q ./$(TARGET)
+	 
+lib: 
 	

@@ -5,7 +5,7 @@
 
 #define MAGIC 0x0123bec456fec
 #define IS_INVALID(V) ((V) == NULL || (V)->m_magic != MAGIC)
-#define DESTROY -1
+#define DESTROY 0
 
 struct Vector
 {
@@ -17,7 +17,9 @@ struct Vector
     size_t  m_magic;
 };
 
-
+/*****************
+AllItems
+*****************/
 size_t AllItems(const Vector* _vector, VectorElementAction _action, void (*_elementDestroy)(void* _item), void* _context)
 {
 	size_t i;
@@ -41,7 +43,9 @@ size_t AllItems(const Vector* _vector, VectorElementAction _action, void (*_elem
 	}
 	return i;
 }
-
+/*****************
+CheckCapacity
+*****************/
 Vector_Result CheckCapacity(Vector* _vector)
 {
 	void** arr_tmp;
@@ -52,7 +56,7 @@ Vector_Result CheckCapacity(Vector* _vector)
 		{
 			return VECTOR_OVERFLOW_EROR;
 		}
-		
+		 y = 0;
 		arr_tmp = realloc(_vector->m_items, sizeof(void*) * (_vector->m_allocatedSize + _vector->m_blockSize));
 		
 		if(arr_tmp == NULL)
@@ -65,7 +69,9 @@ Vector_Result CheckCapacity(Vector* _vector)
 	}
 	return VECTOR_SUCCESS;
 }
-
+/*****************
+DecreaseAllocation
+*****************/
 void DecreaseAllocation(Vector* _vector)
 {	
 	void** arr_tmp;	
