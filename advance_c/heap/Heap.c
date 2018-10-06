@@ -2,16 +2,15 @@
 #include <stdlib.h>
 
 #include "Heap.h"
-#include "ADTDefs.h"
 
 #define MAGIC 0xfdadbeaf
 #define UNMAGIC 0xdaedbeaf
 
 #define LEFT(I) (I) * 2
-#define RIGHT(I) (I) * 2
+#define RIGHT(I) (I) * 2 + 1
 #define PAPA(I) (I) / 2 
 #define IS_NOT_EXIST(I) ((I) > _heap->m_heapSize)
-#define IS_INVALID(H) ((H) == NULL || (H)->m_magic != MAGIC)
+#define IS_UNINVALID(H) ((H) == NULL || (H)->m_magic != MAGIC)
 
 struct Heap
 {
@@ -25,7 +24,7 @@ static void Heapify(Heap* _heap, size_t _index);
 /*****************
 SingleLeaf
 ******************/
-void SingleLeaf(Heap* _heap, size_t _index)
+static void SingleLeaf(Heap* _heap, size_t _index)
 {	
 	void *left, *pap;
 
@@ -41,7 +40,7 @@ void SingleLeaf(Heap* _heap, size_t _index)
 /*****************
 DoubleLeaf
 ******************/
-void DoubleLeaf(Heap* _heap, size_t _index)
+static void DoubleLeaf(Heap* _heap, size_t _index)
 {
 	void *left, *right, *exchange, *pap;
 	size_t exchIndex;
@@ -110,7 +109,7 @@ Heap* Heap_Build(Vector* _vector, LessThanComparator _pfLess)
 
 	for(i = PAPA(itemNum) ; i > 0 ; --i)
 	{
-		Heapify(heap, (size_t)i);
+		Heapify(heap, i);
 	}	
 
 	heap->m_magic = MAGIC;
@@ -123,7 +122,7 @@ Heap_Destroy
 Vector* Heap_Destroy(Heap** _heap)
 {
 	Vector* vec = NULL;
-	if(! IS_INVALID(*_heap))
+	if(! IS_UNINVALID(*_heap))
 	{
 		vec = (*_heap)->m_vec;
 		(*_heap)->m_magic = UNMAGIC;
@@ -135,7 +134,7 @@ Vector* Heap_Destroy(Heap** _heap)
 /*****************
 HeapifyUp
 ******************/
-void HeapifyUp(Heap* _heap, size_t _index)
+static void HeapifyUp(Heap* _heap, size_t _index)
 {
 	void *pap, *element;
 	size_t i_pap;
@@ -163,16 +162,21 @@ HeapInsert
 Heap_ResultCode Heap_Insert(Heap* _heap, void* _element)
 {
 	int status;
-	if(IS_INVALID(_heap))
+	if(IS_UNINVALID(_heap))
 	{
 		return HEAP_NOT_INITIALIZED;
 	}
 	
+	if(_element == NULL)
+	{
+		return HEAP_ELEMENT_NOT_INITIALIZED;
+	}
+	
 	status = Vector_Append(_heap->m_vec, _element);
 	
-	if(status != ERR_OK)
+	if(status != VECTOR_SUCCESS)
 	{
-		return status;
+		return HEAP_REALLOCATION_FAILED;
 	}
 	
 	++_heap->m_heapSize;
@@ -182,6 +186,145 @@ Heap_ResultCode Heap_Insert(Heap* _heap, void* _element)
 	return HEAP_SUCCESS;
 }
 
+/*****************
+Heap_Peek
+******************/
+const void* Heap_Peek(const Heap* _heap)
+{
+	int status;
+	void *item;
+	
+	if(IS_UNINVALID(_heap))
+	{
+		return NULL;
+	}
+	
+	status = Vector_Get(_heap->m_vec, 1, &item);
+	
+	return (status == VECTOR_SUCCESS) ? (const void*)item : NULL;
+}
+/*****************
+LeftShift
+******************/
+static void LeftShift(Vector* _vec)
+{
+	void* item;
+	size_t i, nOfItems;
+	
+	nOfItems = Vector_Size(_vec);
+	
+	for(i = 2 ; i <= nOfItems ; ++i)
+	{
+		Vector_Get(_vec, i,		&item);
+		Vector_Set(_vec, i - 1, item);
+	}
+	Vector_Remove(_vec, &item);
+	
+}
+
+/*****************
+Heap_Extract
+******************/
+void* Heap_Extract(Heap* _heap)
+{
+	int status;
+	void* item;
+	
+	if(IS_UNINVALID(_heap))
+	{
+		return NULL;
+	}
+	
+	status = Vector_Get(_heap->m_vec, 1, &item);
+	
+	if(status == VECTOR_SUCCESS)
+	{
+		LeftShift(_heap->m_vec);
+		--_heap->m_heapSize;
+		Heapify(_heap, 0);
+	}
+	else
+	{
+		item = NULL;
+	}
+	
+	return item;
+}
+/*****************
+Heap_Size
+******************/
+size_t Heap_Size(const Heap* _heap)
+{
+	if(IS_UNINVALID(_heap))
+	{
+		return 0;
+	}
+	
+	return _heap->m_heapSize;
+}
+/*****************
+Heap_ForEach
+******************/
+size_t Heap_ForEach(const Heap* _heap, ActionFunction _act, void* _context)
+{
+	size_t i;
+	void* item;
+	
+	if(IS_UNINVALID(_heap) || _act == NULL)
+	{
+		return 0;
+	}
+	
+	for(i = 1 ; i <= _heap->m_heapSize ; ++i)
+	{
+		Vector_Get(_heap->m_vec, i, &item);
+		if(!_act(item, _context))
+		{
+			break;
+		}
+	}
+	
+	return (i <= _heap->m_heapSize) ? i : _heap->m_heapSize;
+}
+
+/*****************
+swap
+******************/
+static void Swap(Heap* _heap, size_t _index_1, size_t _index_2)
+{
+	void *item_1, *item_2;
+	Vector_Get(_heap->m_vec, _index_1, &item_1);
+	Vector_Get(_heap->m_vec, _index_2, &item_2);
+	Vector_Set(_heap->m_vec, _index_1, item_2);
+	Vector_Set(_heap->m_vec, _index_2, item_1);
+}
+/*****************
+Heap_Sort
+******************/
+void Heap_Sort(Vector* _vec, LessThanComparator _pfLess)
+{
+	size_t i;
+	Heap* heap;
+	
+	if(_vec == NULL || _pfLess == NULL)
+	{
+		return;
+	}
+	
+	heap = Heap_Build(_vec, _pfLess);
+	Swap(heap, VECTOR_SRART, heap->m_heapSize);
+	
+	for(--heap->m_heapSize ; heap->m_heapSize > 0 ; --heap->m_heapSize)
+	{
+		for(i = PAPA(heap->m_heapSize) ; i > 0 ; --i)
+		{
+			Heapify(heap, i);
+		}
+		Swap(heap, VECTOR_SRART, heap->m_heapSize);
+	}
+
+	_vec = Heap_Destroy(&heap);	
+}
 
 
 

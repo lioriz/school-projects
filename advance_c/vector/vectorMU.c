@@ -68,7 +68,7 @@ END_UNIT
 UNIT(vector_add_multiple_items)
 	Vector* _vector;
 	int i, arr[NUM_OF_TEST];
-	_vector = Vector_Create(4, 4);
+	_vector = Vector_Create(3, 4);
 	for(i = 0 ; i < NUM_OF_TEST ; ++i)
 	{
 		ASSERT_THAT(Vector_Append(_vector, &arr[i]) == VECTOR_SUCCESS);
@@ -149,7 +149,7 @@ UNIT(vector_get_check_values)
 	Vector* _vector;
 	int i, arr[NUM_OF_TEST], *item;
 
-	_vector = Vector_Create(4, 4);
+	_vector = Vector_Create(3, 4);
 
 	for(i = 0 ; i < NUM_OF_TEST ; ++i)
 	{

@@ -1,6 +1,8 @@
 #ifndef __VECTOR_H__
 #define __VECTOR_H__
 
+#define VECTOR_SRART 1
+
 /** 
  * @brief Create a Generic Vector data type
  * that stores pointer to user provided elements of generic type
