@@ -1,8 +1,8 @@
 #include "stack.h"
-#include "vector.h"
 #include <stdlib.h>
 
 #define MAGIC 0xdeadbeaf
+#define UNMAGIC 0xfeadbeaf
 #define IS_INVALID(S) ((s) == NULL || (s)->m_magic != MAGIC)
 
 struct Stack
@@ -45,7 +45,7 @@ void    StackDestroy(Stack** _stack)
 	if(!IS_INVALID(&_stack))
 	{
 		VectorDestroy((*_stack)->m_vector);
-		(*_stack)->m_magic = 0;
+		(*_stack)->m_magic = UNMAGIC;
 		free(*_stack);
 		*_stack = NULL;
 	}
@@ -55,6 +55,10 @@ void    StackDestroy(Stack** _stack)
 /******************/
 ADTErr  StackPush(   Stack* _stack, void*  _item)
 {
+	if(!IS_INVALID(_stack))
+	{
+		
+	}
 	return Vector_Append(_stack->m_vector, _item); 
 }
 /******************/

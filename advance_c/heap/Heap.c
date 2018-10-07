@@ -21,63 +21,43 @@ struct Heap
 };
 static void Heapify(Heap* _heap, size_t _index);
 
-/*****************
-SingleLeaf
-******************/
-static void SingleLeaf(Heap* _heap, size_t _index)
-{	
-	void *left, *pap;
 
-	Vector_Get(_heap->m_vec, _index,       &pap);
-	Vector_Get(_heap->m_vec, LEFT(_index), &left);
-
-	if(_heap->m_less(pap, left))
-	{
-		Vector_Set(_heap->m_vec, _index,       left);
-		Vector_Set(_heap->m_vec, LEFT(_index), pap);
-	}
-}
 /*****************
-DoubleLeaf
+Heapify
 ******************/
-static void DoubleLeaf(Heap* _heap, size_t _index)
+static void Heapify(Heap* _heap, size_t _index)
 {
 	void *left, *right, *exchange, *pap;
 	size_t exchIndex;
+	
+	if(IS_NOT_EXIST(LEFT(_index)))
+	{
+		return;
+	}
 
-	Vector_Get(_heap->m_vec, _index,        &pap);
-	Vector_Get(_heap->m_vec, RIGHT(_index), &right);
-	Vector_Get(_heap->m_vec, LEFT(_index),  &left);
-
-	exchange =  (_heap->m_less(right, left)) ? left         : right;
-	exchIndex = (_heap->m_less(right, left)) ? LEFT(_index) : RIGHT(_index);
-
+	Vector_Get(_heap->m_vec, _index,       &pap);
+	Vector_Get(_heap->m_vec, LEFT(_index), &left);	
+	
+	if(IS_NOT_EXIST(RIGHT(_index)))
+	{
+		exchange = left;
+		exchIndex = LEFT(_index);
+	}
+	else
+	{
+		Vector_Get(_heap->m_vec, RIGHT(_index), &right);
+		exchange =  (_heap->m_less(right, left)) ? left         : right;
+		exchIndex = (_heap->m_less(right, left)) ? LEFT(_index) : RIGHT(_index);
+	}
+	
 	if(_heap->m_less(pap, exchange))
 	{
 		Vector_Set(_heap->m_vec, _index,	exchange);
 		Vector_Set(_heap->m_vec, exchIndex, pap);
 		
 		Heapify(_heap, exchIndex);
+		
 		return; 
-	}
-}
-/*****************
-Heapify
-******************/
-static void Heapify(Heap* _heap, size_t _index)
-{
-	if(IS_NOT_EXIST(LEFT(_index)))
-	{
-		return;
-	}
-
-	if(IS_NOT_EXIST(RIGHT(_index)))
-	{
-		SingleLeaf(_heap, _index);
-	}
-	else
-	{
-		DoubleLeaf(_heap, _index);
 	}
 }
 
@@ -122,6 +102,7 @@ Heap_Destroy
 Vector* Heap_Destroy(Heap** _heap)
 {
 	Vector* vec = NULL;
+	
 	if(! IS_UNINVALID(*_heap))
 	{
 		vec = (*_heap)->m_vec;
@@ -129,6 +110,7 @@ Vector* Heap_Destroy(Heap** _heap)
 		free(*_heap);
 		*_heap = NULL;
 	}
+	
 	return vec;
 }
 /*****************
@@ -203,24 +185,6 @@ const void* Heap_Peek(const Heap* _heap)
 	
 	return (status == VECTOR_SUCCESS) ? (const void*)item : NULL;
 }
-/*****************
-LeftShift
-******************/
-static void LeftShift(Vector* _vec)
-{
-	void* item;
-	size_t i, nOfItems;
-	
-	nOfItems = Vector_Size(_vec);
-	
-	for(i = 2 ; i <= nOfItems ; ++i)
-	{
-		Vector_Get(_vec, i,		&item);
-		Vector_Set(_vec, i - 1, item);
-	}
-	Vector_Remove(_vec, &item);
-	
-}
 
 /*****************
 Heap_Extract
@@ -228,27 +192,28 @@ Heap_Extract
 void* Heap_Extract(Heap* _heap)
 {
 	int status;
-	void* item;
+	void* returnItem, *item;
 	
 	if(IS_UNINVALID(_heap))
 	{
 		return NULL;
 	}
 	
-	status = Vector_Get(_heap->m_vec, 1, &item);
+	status = Vector_Get(_heap->m_vec, 1, &returnItem);
 	
 	if(status == VECTOR_SUCCESS)
 	{
-		LeftShift(_heap->m_vec);
+		Vector_Remove(_heap->m_vec,	(void**)&item);
+		Vector_Set(_heap->m_vec, 1,	item);
 		--_heap->m_heapSize;
-		Heapify(_heap, 0);
+		Heapify(_heap, 1);
 	}
 	else
 	{
-		item = NULL;
+		returnItem = NULL;
 	}
 	
-	return item;
+	return returnItem;
 }
 /*****************
 Heap_Size
@@ -303,7 +268,6 @@ Heap_Sort
 ******************/
 void Heap_Sort(Vector* _vec, LessThanComparator _pfLess)
 {
-	size_t i;
 	Heap* heap;
 	
 	if(_vec == NULL || _pfLess == NULL)
@@ -316,10 +280,7 @@ void Heap_Sort(Vector* _vec, LessThanComparator _pfLess)
 	
 	for(--heap->m_heapSize ; heap->m_heapSize > 0 ; --heap->m_heapSize)
 	{
-		for(i = PAPA(heap->m_heapSize) ; i > 0 ; --i)
-		{
-			Heapify(heap, i);
-		}
+		Heapify(heap, 1);
 		Swap(heap, VECTOR_SRART, heap->m_heapSize);
 	}
 

@@ -4,6 +4,12 @@
 
 typedef struct Stack Stack;
 
+typedef enum 
+{
+	
+}Stack_Stat;
+
+
 Stack*  StackCreate( size_t _size, size_t _blockSize);
 void    StackDestroy(Stack** _stack);
 Stack_Stat  StackPush(   Stack* _stack, void*  _item);

@@ -68,7 +68,7 @@ END_UNIT
 UNIT(vector_add_multiple_items)
 	Vector* _vector;
 	int i, arr[NUM_OF_TEST];
-	_vector = Vector_Create(3, 4);
+	_vector = Vector_Create(1, 3);
 	for(i = 0 ; i < NUM_OF_TEST ; ++i)
 	{
 		ASSERT_THAT(Vector_Append(_vector, &arr[i]) == VECTOR_SUCCESS);
@@ -268,7 +268,7 @@ END_UNIT
 	/*delete NULL pointer*/
 UNIT(vector_delete_null_pointer)
 	Vector* _vector;
-	_vector = Vector_Create(4, 4);
+	_vector = Vector_Create(3, 5);
 	ASSERT_THAT(Vector_Remove(_vector, NULL) == VECTOR_UNINITIALIZED_ERROR);
 	Vector_Destroy(&_vector, NULL);	
 END_UNIT
@@ -276,7 +276,7 @@ END_UNIT
 UNIT(vector_delete_after_destroy)
 	int *item;
 	Vector* _vector;
-	_vector = Vector_Create(4, 4);
+	_vector = Vector_Create(1, 4);
 	Vector_Destroy(&_vector, NULL);	
 	ASSERT_THAT(Vector_Remove(_vector, (void**)&item) == VECTOR_UNINITIALIZED_ERROR);
 END_UNIT
@@ -284,7 +284,7 @@ END_UNIT
 UNIT(vector_delete_underflow)
 	int *item;
 	Vector* _vector;
-	_vector = Vector_Create(4, 4);
+	_vector = Vector_Create(3, 4);
 	ASSERT_THAT(Vector_Remove(_vector, (void**)&item) == VECTOR_UNDERFLOW_ERROR);
 	Vector_Destroy(&_vector, NULL);	
 END_UNIT
@@ -293,7 +293,7 @@ UNIT(vector_delete_multiple_delete_check_values)
 	Vector* _vector;
 	int arr1[NUM_OF_TEST], i, *item;
 
-	_vector = Vector_Create(6, 4);
+	_vector = Vector_Create(2, 3);
 	
 	for(i = 0 ; i < NUM_OF_TEST ; ++i)
 	{

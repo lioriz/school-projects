@@ -56,7 +56,7 @@ Vector_Result CheckCapacity(Vector* _vector)
 		{
 			return VECTOR_OVERFLOW_EROR;
 		}
-		arr_tmp = realloc(_vector->m_items, sizeof(void*) * (VECTOR_SRART + _vector->m_allocatedSize + _vector->m_blockSize));
+		arr_tmp = realloc(_vector->m_items, sizeof(void*) * (1 + _vector->m_allocatedSize + _vector->m_blockSize));
 		
 		if(arr_tmp == NULL)
 		{
@@ -78,7 +78,7 @@ void DecreaseAllocation(Vector* _vector)
 	if(_vector->m_allocatedSize - _vector->m_nItems >= 2 * _vector->m_blockSize &&
 	                        _vector->m_allocatedSize > _vector->m_originalSize)
 	{
-		arr_tmp=realloc(_vector->m_items, sizeof(void*) * (_vector->m_allocatedSize - _vector->m_blockSize));
+		arr_tmp=realloc(_vector->m_items, sizeof(void*) * (1 + _vector->m_allocatedSize - _vector->m_blockSize));
 		
 		if(arr_tmp != NULL)
 		{
@@ -110,7 +110,7 @@ Vector* Vector_Create(size_t _initialCapacity, size_t _blockSize)
 	{
 		return NULL;
 	}
-	vector->m_items = malloc((VECTOR_SRART + _initialCapacity) * sizeof(void*));
+	vector->m_items = malloc((1 + _initialCapacity) * sizeof(void*));
 	if(vector->m_items == NULL)
 	{
 		free(vector);
