@@ -34,7 +34,6 @@ typedef size_t (*HashFunction)(const void* _key);
 typedef int (*EqualityFunction)(const void* _firstKey, const void* _secondKey);
 typedef int	(*KeyValueActionFunction)(const void* _key, void* _value, void* _context);
 
-
 /** 
  * @brief Create a new hash map with given capcity and key characteristics.
  * @param[in] _capacity - Expected max capacity 

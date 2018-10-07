@@ -271,7 +271,7 @@ ListItr_Next
 ListItr ListItr_Next(ListItr _itr)
 {
 	return (_itr == NULL) ? NULL : 
-		(((Node*)_itr)->m_next == NULL) ? _itr :							  (ListItr)(((Node*)_itr)->m_next);	
+		(((Node*)_itr)->m_next == NULL) ? _itr : (ListItr)(((Node*)_itr)->m_next);	
 }
 /*****************
 ListItr_Prev
