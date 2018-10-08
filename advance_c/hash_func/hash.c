@@ -185,12 +185,22 @@ Map_Result PairInsert(HashMap* _hash, Pair* _pair)
 	
 	key = KeyIndex(_hash, _pair);
 	
-	if(PairFind(_hash->m_buckets[key],_hash->m_keysEqualFunc, _pair))
+	if(_hash->m_buckets[key] == NULL)
+	{
+		_hash->m_buckets[key] = List_Creat();
+	}
+	else if(PairFind(_hash->m_buckets[key],_hash->m_keysEqualFunc, _pair))
 	{
 		return MAP_KEY_DUPLICATE_ERROR;
 	}
 	
+	if(!List_Size(_hash->m_buckets[key]))
+	{
+		++_hash->m_nOfBuckets;
+	}
+	
 	List_PushHead(_hash->m_buckets[key], _pair);
+	++_hash->m_nOfItems;
 	
 	return MAP_SUCCESS;
 }
@@ -285,7 +295,7 @@ void HashMap_Destroy(HashMap** _map, void (*_keyDestroy)(void* _key), void (*_va
 /*********************
 HashMap_Rehash
 **********************/
-Map_Result HashMap_Rehash(HashMap *_map, size_t newCapacity)/*TODO update the statistics*/
+Map_Result HashMap_Rehash(HashMap *_map, size_t newCapacity)
 {
 	HashMap* newHash;
 	
@@ -295,6 +305,7 @@ Map_Result HashMap_Rehash(HashMap *_map, size_t newCapacity)/*TODO update the st
 	}
 	
 	newHash = HashAllocation(newCapacity, _map->m_hashFunc, _map->m_keysEqualFunc);
+	HashInit(_newHash, newCapacity, _map->m_hashFunc, _map->m_keysEqualFunc);
 	
 	if(newHash == NULL)
 	{
@@ -312,7 +323,7 @@ Map_Result HashMap_Rehash(HashMap *_map, size_t newCapacity)/*TODO update the st
 /*********************
 HashMap_Insert
 **********************/
-Map_Result HashMap_Insert(HashMap* _map, const void* _key, const void* _value)/*TODO update the statistics*/
+Map_Result HashMap_Insert(HashMap* _map, const void* _key, const void* _value)
 {
 	Pair* pair;
 	
