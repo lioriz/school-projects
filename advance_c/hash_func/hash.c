@@ -179,7 +179,7 @@ int PairFind(List* _list, EqualityFunction _keysEqualFunc, Pair* _pair)
 /*********************
 PairInsert
 **********************/
-Map_Result PairInsert(HashMap* _hash, Pair* _pair)
+void PairInsert(HashMap* _hash, Pair* _pair)
 {
 	size_t key;
 	
@@ -346,6 +346,13 @@ Map_Result HashMap_Insert(HashMap* _map, const void* _key, const void* _value)
 	return PairInsert(_map, pair);
 }
 
+/*********************
+HashMap_Remove
+**********************/
+Map_Result HashMap_Remove(HashMap* _map, const void* _searchKey, void** _pValue)
+{
+
+}
 
 
 
