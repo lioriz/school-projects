@@ -11,7 +11,7 @@ typedef enum
     LOG_SUCCESS
 }Log_Stat;
 
-#define ZLOG(MODULE, LOG_LEVEL, STR) LogPrint(MODULE, LOG_LEVEL, STR, __func__, __FILE__,__LINE__)
+#define ZLOG(MODULE, LOG_LEVEL, STR) File_write(MODULE, LOG_LEVEL, STR, __func__, __FILE__,__LINE__)/*TODO wont work, this is the time of the preprocessor*/
 
 /**  
  * @brief Create and initiate the logger.  

@@ -12,8 +12,14 @@ Logger* logger_g;
 /*****************
 LogerInit
 *****************/
-Log_Stat LogerInit(char* _str)
+Log_Stat LogerInit(char* _config)
 {
+	char* file;
+	logLevel level;
+
+	GetPrams(_config, level, file);
+	
+
 	return LOG_SUCCESS;
 }
 

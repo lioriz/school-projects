@@ -27,5 +27,7 @@ int File_write(const char* _module, LogLevels _logLevel, const char* _str, const
     extern Logger* logger_g;
     char logLevel[] = {'T','D','I','W','E','C','S','F','N'};
 
+    printf("%s %s %d %ld %c %s %s@%s:%d %s\n", __DATE__, __TIME__, getpid(), pthread_self(), logLevel[_logLevel], _module, _func, _sourceFile, _line, _str);
+
     return fprintf(logger_g->m_logFile, "%s %s %d %ld %c %s %s@%s:%d %s\n", __DATE__, __TIME__, getpid(), pthread_self(), logLevel[_logLevel], _module, _func, _sourceFile, _line, _str);
 }
