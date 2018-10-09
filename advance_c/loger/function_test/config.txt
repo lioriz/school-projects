@@ -1,2 +1,2 @@
-Level = defult
-file = adres
+Level = LOG_ERROR
+file = TEST

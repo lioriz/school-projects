@@ -1,8 +1,8 @@
-#include "HashMap.h"
+#include "log.h"
 #include "mu_test.h"
 #include <stdio.h>
 
-# define NUM_OF_TEST 1000
+#define MAXWORD 100
 
 /*********************/
 /*normal_tests*/
@@ -10,8 +10,19 @@
 
 UNIT(normal_tests)
 	
-	printf("log tests \n");
+	LogLevels level;
+	char file[MAXWORD];
+
 	
+	GetPrams("config.txt", &level, file);
+	ASSERT_THAT(level == LOG_ERROR);
+
+	File_Open(file);
+
+	printf("\n\n\n");
+	ZLOG("MODULE", 0, "STR");
+	printf("\n\n\n");
+
 END_UNIT
 
 

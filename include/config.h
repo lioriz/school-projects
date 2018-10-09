@@ -7,7 +7,10 @@ typedef enum
 {
 	CONFIG_SUCCESS,
 	CONFIG_UNINITIALIZE,
-	CONFIG_INVALID_FILE
+	CONFIG_FILE_OPEN_ERROR,
+	CONFIG_FILE_CLOSE_ERROR,
+	CONFIG_LOG_LEVEL_ERROR,
+	CONFIG_LOGFILE_NAME_ERROR
 } Config_Stat;
 
 
@@ -24,6 +27,6 @@ typedef enum
  * 
  * warning, the file name array shoyld be long enouth for 
  */
-Config_Stat GetPrams(char* _config, LogLevels* _level, FILE* _file);
+Config_Stat GetPrams(char* _config, LogLevels* _level, char* _file);
 
 #endif /*__CONFIG_H__*/

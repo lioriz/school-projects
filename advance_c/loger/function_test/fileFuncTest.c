@@ -51,7 +51,7 @@ void test3()
 
     while(!feof(fp))
     {
-        fscanf(fp, "%s", &str)
+        fscanf(fp, "%s", str);
         printf("%s\n", str);
     }
 }

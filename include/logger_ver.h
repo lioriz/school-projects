@@ -13,7 +13,9 @@ typedef enum
 	LOG_CRITICAL,
 	LOG_SEVERE,
 	LOG_FATAL,
-	LOG_NONE
+	LOG_NONE,
+	LOG_NUM
+
 }LogLevels;
 
 typedef struct 

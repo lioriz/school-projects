@@ -6,6 +6,11 @@
 #include "logger_ver.h"
 
 
+typedef enum
+{
+    LOG_SUCCESS
+}Log_Stat;
+
 #define ZLOG(MODULE, LOG_LEVEL, STR) LogPrint(MODULE, LOG_LEVEL, STR, __func__, __FILE__,__LINE__)
 
 /**  
@@ -15,7 +20,7 @@
  * @retval 			NULL on allocation fail / NULL string / invalid file.
  *
  */
-Logger* LogerInit(char* _str);
+Log_Stat LogerInit(char* _str);
 
 /**  
  * @brief print the log, the function in the ZLOG.  
