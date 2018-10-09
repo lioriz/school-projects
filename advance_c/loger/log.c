@@ -6,19 +6,40 @@
 
 #include "log.h"
 
+#define MAGIC 0Xdeadbeaf
+#define UNMAGIC 0Xfeadbeaf
+
+#define is_invalid(L) ((L) == NULL) || ((L)->m_magic != MAGIC)
 
 Logger* logger_g;
 
 /*****************
 LogerInit
 *****************/
-Log_Stat LogerInit(char* _config)
+Log_Stat LogInit(char* _config)
 {
-	char* file;
-	logLevel level;
+	char* file = NULL;
+	LogLevels level;
+	extern Logger* logger_g;
 
-	GetPrams(_config, level, file);
-	
+	logger_g = (Logger*)malloc(sizeof(Logger));
+
+	if(logger_g == NULL)
+	{
+		return LOG_ALOCATION_ERROR;
+	}
+
+	GetPrams(_config, &level, file);
+
+	logger_g->m_logFile = File_Open(file);
+
+	if(logger_g->m_logFile == NULL)
+	{
+		return LOG_FILE_ERROR;
+	}
+
+	logger_g->m_level = level;
+	logger_g->m_magic = MAGIC;
 
 	return LOG_SUCCESS;
 }
@@ -38,7 +59,14 @@ void LogPrint(const char* _module, LogLevels _logLevel, const char* _str, const 
 /*****************
 LogClose
 *****************/
-void LogClose(Logger* _log)
+void LogClose()
 {
+	if(is_invalid(logger_g))
+	{
+		fclose(logger_g->m_logFile);
+		logger_g->m_magic = UNMAGIC;
+		free(logger_g);
+		logger_g = NULL;	
+	}
 
 }

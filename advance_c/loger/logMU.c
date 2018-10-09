@@ -2,7 +2,7 @@
 #include "mu_test.h"
 #include <stdio.h>
 
-#define MAXWORD 100
+# define NUM_OF_TEST 1000
 
 /*********************/
 /*normal_tests*/
@@ -10,18 +10,21 @@
 
 UNIT(normal_tests)
 	
-	LogLevels level;
-	char file[MAXWORD];
+	LogInit("config.txt");
+
+	ZLOG("MODULE", 1, "STR");
+	ZLOG("MODULE", 2, "STR");
+	ZLOG("MODULE", 3, "STR");
+	ZLOG("MODULE", 4, "STR");
+	
+
+	LogClose();
+
 
 	
-	GetPrams("config.txt", &level, file);
-	ASSERT_THAT(level == LOG_ERROR);
+	
+	
 
-	File_Open(file);
-
-	printf("\n\n\n");
-	ZLOG("MODULE", 0, "STR");
-	printf("\n\n\n");
 
 END_UNIT
 

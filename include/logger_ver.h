@@ -20,6 +20,7 @@ typedef enum
 
 typedef struct 
 {
+	size_t m_magic;
 	char* m_config;
 	FILE* m_logFile;
 	LogLevels m_level;

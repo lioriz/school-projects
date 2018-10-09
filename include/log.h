@@ -8,7 +8,9 @@
 
 typedef enum
 {
-    LOG_SUCCESS
+    LOG_SUCCESS,
+    LOG_ALOCATION_ERROR,
+    LOG_FILE_ERROR
 }Log_Stat;
 
 #define ZLOG(MODULE, LOG_LEVEL, STR) File_write(MODULE, LOG_LEVEL, STR, __func__, __FILE__,__LINE__)/*TODO wont work, this is the time of the preprocessor*/
@@ -20,7 +22,7 @@ typedef enum
  * @retval 			NULL on allocation fail / NULL string / invalid file.
  *
  */
-Log_Stat LogerInit(char* _str);
+Log_Stat LogInit(char* _str);
 
 /**  
  * @brief print the log, the function in the ZLOG.  
@@ -44,6 +46,6 @@ void LogPrint(const char* _module, LogLevels _logLevel, const char* _str, const 
  * @param[in] 		_log = the logger.
  *
  */
-void LogClose(Logger* _log);
+void LogClose();
 
 #endif /*__LOG_H__*/
