@@ -1,2 +1,2 @@
 Level = LOG_ERROR
-file = TEST
+file = logFileFolder/log_file01

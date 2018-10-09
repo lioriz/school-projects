@@ -20,12 +20,11 @@ typedef enum
  * @param[in/out] 	_level = pointer to the level
  * @return 			Config_Stat		
  * @retval 			CONFIG_SUCCESS - on success
- * @retval			CONFIG_UNINITIALIZE - 
-	CONFIG_INVALID_FILE
- * @retval
- * @retval 
- * 
- * warning, the file name array shoyld be long enouth for 
+ * @retval			CONFIG_FILE_OPEN_ERROR - file was not open
+ * @retval			CONFIG_LOG_LEVEL_ERROR - invalid level
+ * @retval			CONFIG_LOGFILE_NAME_ERROR - invalid file name
+ * @retval			CONFIG_FILE_CLOSE_ERROR - file was not close
+ *
  */
 Config_Stat GetPrams(char* _config, LogLevels* _level, char* _file);
 

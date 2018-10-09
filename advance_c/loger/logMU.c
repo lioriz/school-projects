@@ -10,7 +10,7 @@
 
 UNIT(normal_tests)
 	
-	LogInit("config.txt");
+	ASSERT_THAT(LogInit("config.txt") == LOG_SUCCESS);
 
 	ZLOG("MODULE", 1, "STR");
 	ZLOG("MODULE", 2, "STR");
@@ -32,7 +32,7 @@ END_UNIT
 
 
 
-TEST_SUITE(framework test)
+TEST_SUITE(\nlog file test\n)
 
 	TEST(normal_tests)
 	

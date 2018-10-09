@@ -50,7 +50,6 @@ void GetLevel(FILE* _fp, LogLevels* _level)
 	for(i = 0 ; i < 3 ; ++i)
     {
         fscanf(_fp, "%s", str);
-        printf("%s\n", str);
     }
 	GetEnum(str, _level);
 }
@@ -65,7 +64,6 @@ void GetFile(FILE* _fp, char* _file)
 	for(i = 0 ; i < 3 ; ++i)
     {
         fscanf(_fp, "%s", _file);
-        printf("%s\n", _file);
     }
 }
 /*****************
@@ -85,12 +83,14 @@ Config_Stat GetPrams(char* _config, LogLevels* _level, char* _file)
 	GetLevel(fp, _level);
 	if(*_level == LOG_NUM)
 	{
+		ConfigClose(fp);
 		return CONFIG_LOG_LEVEL_ERROR;
 	}
 	
 	GetFile(fp, _file);
 	if(_file == NULL)
 	{
+		ConfigClose(fp);
 		return CONFIG_LOGFILE_NAME_ERROR; 
 	}
 
@@ -101,5 +101,13 @@ Config_Stat GetPrams(char* _config, LogLevels* _level, char* _file)
 
 	return CONFIG_SUCCESS; 
 }
+
+
+
+
+
+
+
+
 
 

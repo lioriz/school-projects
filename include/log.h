@@ -9,20 +9,30 @@
 typedef enum
 {
     LOG_SUCCESS,
+    LOG_UNINITIALIZE,
     LOG_ALOCATION_ERROR,
     LOG_FILE_ERROR
 }Log_Stat;
 
-#define ZLOG(MODULE, LOG_LEVEL, STR) File_write(MODULE, LOG_LEVEL, STR, __func__, __FILE__,__LINE__)/*TODO wont work, this is the time of the preprocessor*/
+/*
+#define EPRINT(MODULE, LOG_LEVEL ***) ZLOG(MODULE, LOG_LEVEL, __VA_ARGS__) if(LOG_LEVEL >= logger_g->m_level {)LogPrint(MODULE, LOG_LEVEL, __VA_ARGS__, __func__, __FILE__,__LINE__)}
+*/
+
+
+
+#define ZLOG(MODULE, LOG_LEVEL, STR) LogPrint(MODULE, LOG_LEVEL, STR, __func__, __FILE__,__LINE__)
 
 /**  
  * @brief Create and initiate the logger.  
- * @param[in] 		_str - String contain the configuration file name.
- * @return 			Logger* - on success.
- * @retval 			NULL on allocation fail / NULL string / invalid file.
+ * @param[in] 		_config - String contain the configuration file name.
+ * @return 			log_status
+ * @retval 			LOG_SUCCESS - on success
+ * @retval 			LOG_UNINITIALIZE - uninitialized input
+ * @retval 			LOG_ALOCATION_ERROR - logger alocation fail
+ * @retval 			LOG_FILE_ERROR - file open error
  *
  */
-Log_Stat LogInit(char* _str);
+Log_Stat LogInit(char* _config);
 
 /**  
  * @brief print the log, the function in the ZLOG.  
@@ -43,7 +53,8 @@ void LogPrint(const char* _module, LogLevels _logLevel, const char* _str, const 
 
 /**  
  * @brief Close the file and destroy the logger.  
- * @param[in] 		_log = the logger.
+ * @param[in] 			_log - the logger.
+ * @return 				Void
  *
  */
 void LogClose();

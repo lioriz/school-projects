@@ -15,6 +15,11 @@ File_Close
 int File_Close(void)
 {
     extern Logger* logger_g;
+    
+    if(logger_g == NULL)
+    {
+    	return 0;
+    }
 
     return fclose(logger_g->m_logFile);
 }
@@ -22,12 +27,16 @@ int File_Close(void)
 /*****************
 File_write
 *****************/
-int File_write(const char* _module, LogLevels _logLevel, const char* _str, const char* _func, const char* _sourceFile, const int _line)
+int File_write(char* _line)
 {
     extern Logger* logger_g;
-    char logLevel[] = {'T','D','I','W','E','C','S','F','N'};
+    
+    if(logger_g == NULL)
+    {
+    	return 0;
+    }
 
-    printf("%s %s %d %ld %c %s %s@%s:%d %s\n", __DATE__, __TIME__, getpid(), pthread_self(), logLevel[_logLevel], _module, _func, _sourceFile, _line, _str);
+    printf("%s", _line);
 
-    return fprintf(logger_g->m_logFile, "%s %s %d %ld %c %s %s@%s:%d %s\n", __DATE__, __TIME__, getpid(), pthread_self(), logLevel[_logLevel], _module, _func, _sourceFile, _line, _str);
+    return fprintf(logger_g->m_logFile, "%s", _line);
 }
