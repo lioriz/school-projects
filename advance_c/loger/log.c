@@ -4,13 +4,6 @@
 
 #include "log.h"
 
-struct Logger
-{
-	char* m_config;
-	char* m_logFile;
-	LogLevels m_level;
-}
-
 /*****************
 LogerInit
 *****************/
@@ -19,7 +12,12 @@ Logger* LogerInit(char* _str);
 /*****************
 LogPrint
 *****************/
-void LogPrint(const char* _module, const char* _log_level, const char* _str, const char* _date, const char* _time, pid_t _pid, pthread_t _pthread,  const char* _func, const char* _file, const int _line);
+void LogPrint(const char* _module, LogLevels _logLevel, const char* _str, const char* _func, const char* _sourceFile, const int _line)
+{
+	char logLevel[] = {T,D,I,W,E,C,S,F,N};
+
+	printf("%s %s %d %d %c %s %s@%s:%d %s", __DATE__, __TIME__, getpid(), pthread_self(), logLevel[_logLevel], _module, __func__, __FILE__, __LINE, _str);
+}
 
 /*****************
 LogClose

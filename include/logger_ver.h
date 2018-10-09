@@ -1,0 +1,26 @@
+#ifndef __LOGGER_VER_H__
+#define __LOGGER_VER_H__
+
+#include <stdio.h>
+
+typedef enum 
+{
+	LOG_TRACE = 0,
+	LOG_DEGUG,
+	LOG_INFO,
+	LOG_WARNING,
+	LOG_ERROR,
+	LOG_CRITICAL,
+	LOG_SEVERE,
+	LOG_FATAL,
+	LOG_NONE
+}LogLevels;
+
+typedef struct 
+{
+	char* m_config;
+	FILE* m_logFile;
+	LogLevels m_level;
+}Logger;
+
+#endif /*__LOGGER_VER_H__*/

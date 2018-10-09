@@ -6,7 +6,7 @@
 /*****************
 ConfigOpen
 *****************/
-static File* ConfigOpen(char* _config)
+static FILE* ConfigOpen(char* _config)
 {
 	return fopen(_config, "a");
 }
@@ -14,7 +14,7 @@ static File* ConfigOpen(char* _config)
 /*****************
 ConfigClose
 *****************/
-static int ConfigClose(File* _fp)
+static int ConfigClose(FILE* _fp)
 {
 	return fclose(_fp);
 }
@@ -24,33 +24,26 @@ static int ConfigClose(File* _fp)
 /*****************
 GetLevel
 *****************/
-Config_Stat GetLevel(char* _config, int* _level);
+Config_Stat GetLevel(char* _config, LogLevels* _level)
 {
-	File* fp;
+	FILE* fp;
 	
+
 	fp = ConfigOpen(_config);
 	
 	if(fp == NULL)
 	{
 		return CONFIG_INVALID_FILE;
 	}
-	/*get the level from the file and send it to the pointer*/
+	/*level*/
+	for(i = 0 ; i < 3 ; ++i)
+    {
+        fscanf(fp, "%s", &str);
+        printf("%s\n", str);
+    }
+	
+
 	ConfigClose(fp);
 }
 
-/*****************
-GetFile
-*****************/
-Config_Stat GetFile(char* _config, char* _file)
-{
-	File* fp;
-	
-	fp = ConfigOpen(_config);
-	
-	if(fp == NULL)
-	{
-		return CONFIG_INVALID_FILE;
-	}
-	/*get the file name from the file and send it to the string*/
-	ConfigClose(fp);
-}
+
