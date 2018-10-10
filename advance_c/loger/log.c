@@ -1,8 +1,7 @@
 #include <stdio.h> /*printf, NULL*/
-#include <stdlib.h> /*malloc*/
-#include <string.h> /*strcpy*/
 #include <unistd.h>/*getpid*/
 #include <pthread.h>/* pthread*/
+#include <stdarg.h> /*va_list*/
 
 #include "log.h"
 #include "timeString.h"/*GetTime*/
@@ -11,10 +10,11 @@
 #define UNMAGIC 0Xfeadbeaf
 
 #define MAXWORD 100
+#define MAXLINE 1000
 
-#define is_invalid(L) ((L) == NULL) || ((L)->m_magic != MAGIC)
+#define is_invalid(L) ((L).m_logFile == NULL) || ((L).m_magic != MAGIC)
 
-Logger* logger_g;
+Logger g_logger = {UNMAGIC, NULL, NULL, LOG_NUM};
 
 /*****************
 LogerInit
@@ -28,26 +28,18 @@ Log_Stat LogInit(char* _config)
 	{
 		return LOG_UNINITIALIZE;
 	}	
-	
-	logger_g = (Logger*)malloc(sizeof(Logger));
-
-	if(logger_g == NULL)
-	{
-		return LOG_ALOCATION_ERROR;
-	}
 
 	GetPrams(_config, &level, file);
 
-	logger_g->m_logFile = File_Open(file);
+	g_logger.m_logFile = File_Open(file);
 
-	if(logger_g->m_logFile == NULL)
+	if(g_logger.m_logFile == NULL)
 	{
-		free(logger_g);
 		return LOG_FILE_ERROR;
 	}
 
-	logger_g->m_level = level;
-	logger_g->m_magic = MAGIC;
+	g_logger.m_level = level;
+	g_logger.m_magic = MAGIC;
 
 	return LOG_SUCCESS;
 }
@@ -55,13 +47,19 @@ Log_Stat LogInit(char* _config)
 /*****************
 LogPrint
 *****************/
-void LogPrint(const char* _module, LogLevels _logLevel, const char* _str, const char* _func, const char* _sourceFile, const int _line)
+void LogPrint(const char* _module, LogLevels _logLevel, const char* _func, const char* _sourceFile, const int _line, char* _format, ...)
 {
 	char 	logLevel[] = {'T','D','I','W','E','C','S','F','N'}, 
 			logLine[MAXWORD], 
-			lineTime[MAXWORD];
+			lineTime[MAXWORD],
+			userIn[MAXLINE];
+	
+	va_list args;
+	va_start (args, _format);
+	
 
-	sprintf(logLine, "%s %d %ld %c %s %s@%s:%d %s\n", GetTime(lineTime), getpid(), pthread_self(), logLevel[_logLevel], _module, _func, _sourceFile, _line, _str);
+  	vsprintf (userIn, _format, args);
+	sprintf(logLine, "%s %d %ld %c %s %s@%s:%d %s\n", GetTime(lineTime), getpid(), pthread_self(), logLevel[_logLevel], _module, _func, _sourceFile, _line, userIn);
 
 	File_write(logLine);
 }
@@ -71,12 +69,11 @@ LogClose
 *****************/
 void LogClose()
 {
-	if(is_invalid(logger_g))
+	if(is_invalid(g_logger))
 	{
-		fclose(logger_g->m_logFile);
-		logger_g->m_magic = UNMAGIC;
-		free(logger_g);
-		logger_g = NULL;	
+		fclose(g_logger.m_logFile);
+		g_logger.m_logFile = NULL;
+		g_logger.m_magic = UNMAGIC;
 	}
 
 }

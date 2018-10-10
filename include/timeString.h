@@ -1,6 +1,9 @@
 #ifndef __TIME_STRING_H__
 #define __TIME_STRING_H__
 
+/*
+*/
+
 
 /**  
  * @brief give the time for the log line 
@@ -9,5 +12,7 @@
  *
  */
 char* GetTime(char* _time);
+
+
 
 #endif /*__TIME_STRING_H__*/

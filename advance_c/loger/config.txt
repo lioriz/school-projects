@@ -1,2 +1,2 @@
-Level = LOG_ERROR
+Level = LOG_INFO
 file = logFileFolder/log_file01

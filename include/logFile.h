@@ -5,6 +5,7 @@
 #include "logger_ver.h"
 
 
+
 typedef enum
 {
 	FILE_SUCCESS,

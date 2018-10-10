@@ -1,7 +1,7 @@
 #ifndef __LOGGER_VER_H__
 #define __LOGGER_VER_H__
 
-#include <stdio.h>
+#include <stdio.h> /*FILE*/
 
 typedef enum 
 {
@@ -25,5 +25,7 @@ typedef struct
 	FILE* m_logFile;
 	LogLevels m_level;
 }Logger;
+
+extern Logger g_logger;
 
 #endif /*__LOGGER_VER_H__*/

@@ -14,13 +14,14 @@ typedef enum
     LOG_FILE_ERROR
 }Log_Stat;
 
-/*
-#define EPRINT(MODULE, LOG_LEVEL ***) ZLOG(MODULE, LOG_LEVEL, __VA_ARGS__) if(LOG_LEVEL >= logger_g->m_level {)LogPrint(MODULE, LOG_LEVEL, __VA_ARGS__, __func__, __FILE__,__LINE__)}
-*/
+#pragma GCC system_header
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Werror"
 
+#define ZLOG(MODULE, LOG_LEVEL, ...) if(LOG_LEVEL >= g_logger.m_level)\
+                                     {LogPrint(MODULE, LOG_LEVEL, __func__, __FILE__,__LINE__, __VA_ARGS__);}
 
-
-#define ZLOG(MODULE, LOG_LEVEL, STR) LogPrint(MODULE, LOG_LEVEL, STR, __func__, __FILE__,__LINE__)
+#pragma GCC diagnostic pop
 
 /**  
  * @brief Create and initiate the logger.  
@@ -47,7 +48,7 @@ Log_Stat LogInit(char* _config);
  *
  *warning: the log level must be correct or the log will not be printed.
  */
-void LogPrint(const char* _module, LogLevels _logLevel, const char* _str, const char* _func, const char* _sourceFile, const int _line);
+void LogPrint(const char* _module, LogLevels _logLevel, const char* _func, const char* _sourceFile, const int _line, char* _format, ...);
 
 
 
