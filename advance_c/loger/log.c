@@ -50,7 +50,7 @@ LogPrint
 void LogPrint(const char* _module, LogLevels _logLevel, const char* _func, const char* _sourceFile, const int _line, char* _format, ...)
 {
 	char 	logLevel[] = {'T','D','I','W','E','C','S','F','N'}, 
-			logLine[MAXWORD], 
+			logLine[MAXLINE], 
 			lineTime[MAXWORD],
 			userIn[MAXLINE];
 	
@@ -62,6 +62,8 @@ void LogPrint(const char* _module, LogLevels _logLevel, const char* _func, const
 	sprintf(logLine, "%s %d %ld %c %s %s@%s:%d %s\n", GetTime(lineTime), getpid(), pthread_self(), logLevel[_logLevel], _module, _func, _sourceFile, _line, userIn);
 
 	File_write(logLine);
+
+	va_end(args);
 }
 
 /*****************

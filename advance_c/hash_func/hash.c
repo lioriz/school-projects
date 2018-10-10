@@ -157,15 +157,20 @@ ListItr PairItrFind(List* _list, EqualityFunction _keysEqualFunc, void* _key)
 /*********************
 PairInsert
 **********************/
-void PairInsert(HashMap* _hash, void* _key, void* _value)
+Map_Result PairInsert(HashMap* _hash, void* _key, void* _value)
 {
 	size_t index;
-	
-	index = KeyIndex(_hash, _key);
+	Pair* pair;
+/* TODO             to function
+  	index = KeyIndex(_hash, _key);
 
 	if(_hash->m_buckets[index] == NULL)
 	{
 		_hash->m_buckets[index] = List_Create();
+		if(_hash->m_buckets[index] == NULL)
+		{
+			return MAP_ALLOCATION_ERROR;	
+		}
 	}
 	else if(PairItrFind(_hash->m_buckets[index],_hash->m_keysEqualFunc, _key))
 	{
@@ -177,12 +182,12 @@ void PairInsert(HashMap* _hash, void* _key, void* _value)
 		++_hash->m_nOfBuckets;
 	}
 	
-	Pair = PairCreate(_key, _value);
+	pair = PairCreate(_key, _value);
 	if(pair == NULL)
 	{
 		return MAP_ALLOCATION_ERROR;
 	}
-	
+	*/
 	List_PushHead(_hash->m_buckets[index], pair);
 	++_hash->m_nOfItems;
 	
@@ -192,10 +197,11 @@ void PairInsert(HashMap* _hash, void* _key, void* _value)
 /*********************
 MovePairs
 **********************/
-void MovePairs(HashMap* _map, HashMap* _newHash)
+Map_Result MovePairs(HashMap* _map, HashMap* _newHash)
 {
 	size_t hashSize, listSize;
 	Pair* pair;
+	status status;
 	
 	for(hashSize = 0 ; hashSize < _map->m_size ; ++hashSize)
 	{
@@ -203,13 +209,16 @@ void MovePairs(HashMap* _map, HashMap* _newHash)
 		{
 			for(listSize = List_size(_map->m_buckets[i]) ; listSize > 0 ; --listSize)
 			{
-				List_popHead(_map->m_buckets[i], &pair);
-				PairInsert(_newHash, pair);
+				if(List_popHead(_map->m_buckets[i], &pair) != LIST_SUCCESS || PairInsert(_newHash, pair)!= MAP_SUCCESS)
+				{
+					return MAP_ALLOCATION_ERROR;
+				}
 			}
 			
 			List_Destroy(_map->m_buckets[i], NULL);	
 		}
 	}
+	return MAP_SUCCESS;
 }
    
 /*********************
@@ -308,7 +317,8 @@ HashMap_Rehash
 Map_Result HashMap_Rehash(HashMap *_map, size_t newCapacity)
 {
 	HashMap* newHash;
-	
+	Map_Result status;
+
 	if(IS_INVALID(_map) || newCapacity == 0)
 	{
 		return MAP_UNINITIALIZED_ERROR;
@@ -322,13 +332,15 @@ Map_Result HashMap_Rehash(HashMap *_map, size_t newCapacity)
 		return MAP_ALLOCATION_ERROR;
 	}
 	
-	MovePairs(_map, newHash);
+	status = MovePairs(_map, newHash);
 	
-	free(_map);
-	
-	_map = newHash;
-	
-	return MAP_SUCCESS;
+	if(status == MAP_SUCCESS)
+	{
+		free(_map);
+		_map = newHash;
+	}
+
+	return status;
 }
 /*********************
 HashMap_Insert
