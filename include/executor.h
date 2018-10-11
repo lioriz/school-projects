@@ -1,10 +1,6 @@
+#ifndef __EXECUTOR_H__
+#define __EXECUTOR_H__
 
-
-struct Executor
-{
-    Heap* m_priorityQueue;      /* priority queue that contain the tasks */
-};
-/***********************************************************/
 typedef struct Executor Executor;
 
 
@@ -15,7 +11,6 @@ typedef enum
     EXECUTOR_UNINITIALIZE
 
 } ExecutorStat;
-/***********************************************************/
 
 /** 
  * @brief Create the executor
@@ -69,3 +64,4 @@ ExecutorStat ExecutorAppend(Executor* _executor, TaskFunc _taskFunk, void* _cont
  */
 ExecutorStat ExecutorPause(Executor* _executor);
 
+#endif /*__EXECUTOR_H__*/
