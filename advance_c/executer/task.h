@@ -2,14 +2,14 @@
 struct Task
 {
     TaskFunc    m_taskFunk;     /* Pointer to function */
-    void*       m_contex;       /* The function contex */
-    size_t      m_period;       /* The function repetition period */
+    void*       m_context;       /* The function contex */
+    double      m_period;       /* The function repetition period */
     double      m_timeToStart;  /* The time fot thr next start time */
 }
 
 
 
-typedef int (*TaskFunc)(void* _contex);
+typedef int (*TaskFunc)(void* _context);
 typedef struct Task Task;
 
 typedef enum
@@ -24,11 +24,11 @@ typedef enum
  * @brief Create the task
  *
  * @params[in]	_taskFunction - Function to be executed
- * @params[in]	_contex - Contex to be entered to the function
+ * @params[in]	_context - Contex to be entered to the function
  * @params[in]	_period - The minimum time period that need to be waited between the function activation 
  * @returns     Pointer to task
  */
-Task* TaskCreate(TaskFunc _taskFunk, void* _contex, size_t _period);
+Task* TaskCreate(TaskFunc _taskFunk, void* _context, double _period);
 
 /** 
  * @brief Destroy the task 
@@ -42,17 +42,16 @@ void* TaskDestroy(Task** _task);
  * @brief Start the function 
  *
  * @params[in]	_task - Pointer to task
- * @returns     error code
- * @retval		TASK_SUCCESS - On success
- * @retval		TASK_UNINITIALIZE - Uninitialize executor
+ * @returns     1 to run again, 0 to remove task
  */
-TaskStat TaskStart(Task* _task);
+
+int TaskStart(Task* _task);
 
 
 /** 
- * @brief Give the time for the next start 
+ * @brief  
  *
- * @params[in]	_task - Pointer to task
- * @returns     The time for the next start of the task
+ * @params[in]
+ * @returns   
  */
-double TaskStart(Task* _task);
+int TaskCmpare(Task* _task_1, Task* _task_2);

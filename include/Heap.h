@@ -20,7 +20,7 @@ typedef enum Heap_ResultCode {
 typedef struct Heap Heap;
 
 
-typedef int	(*ActionFunction)(const void *_elem, void * _context);
+typedef int	(*ActionFunction)(const void *_elem, void * _contextt);
 typedef int	(*LessThanComparator)(const void *_left, const void *_right);
 
 /**  
@@ -85,7 +85,7 @@ size_t Heap_Size(const Heap* _heap);
  * @param[in] _act - User provided function pointer to be invoked for each element
  * @returns number of times the user functions was invoked
  */
-size_t Heap_ForEach(const Heap* _heap, ActionFunction _act, void* _context);
+size_t Heap_ForEach(const Heap* _heap, ActionFunction _act, void* _contextt);
 
 
 /**  

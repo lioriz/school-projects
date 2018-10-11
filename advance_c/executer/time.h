@@ -9,7 +9,7 @@
  * @params[in]	_period - The time period of the function
  * @returns     The time for the next start time
  */
-double TimeNext(size_t _period);
+double TimeNext(double _period);
 
 /** 
  * @brief Sleep until the time to start
