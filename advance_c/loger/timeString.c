@@ -1,3 +1,4 @@
+
 #include <time.h>
 #include <stdio.h>
 
@@ -11,18 +12,14 @@
 
 char* GetTime(char* _time)
 {
-	struct tm* TheTime;
+	struct tm* theTime;
 	time_t rawtime;
 	
   	time(&rawtime);
 
-  	TheTime = gmtime(&rawtime);
+  	theTime = gmtime(&rawtime);
 
-	sprintf(_time, "%d-%d-%d %d:%d:%d ", TheTime->tm_year + COUNT_START, TheTime->tm_mon + MONTH_START, TheTime->tm_mday, 	TheTime->tm_hour + TIME_ZONE, TheTime->tm_min, TheTime->tm_sec);
-
-	
-	
-	
+	sprintf(_time, "%d-%d-%d %d:%d:%d ", theTime->tm_year + COUNT_START, theTime->tm_mon + MONTH_START, theTime->tm_mday, 	theTime->tm_hour + TIME_ZONE, theTime->tm_min, theTime->tm_sec);
 
 	return _time;
 }
@@ -32,23 +29,16 @@ char* GetTime(char* _time)
 this lines will show the micro sec
 BUG could not show this with the -ansi flag
 #########################################
-#pragma GCC diagnostic error "-Wimplicit-function-declaration"
+#########################################
 #pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wimplicit-function-declaration"
+#pragma GCC diagnostic ignored "-Wunused-variable"
 
-	struct timespec* NanoSec;
-
-	clock_gettime(&rawtime, &NanoSec);
-
-	sprintf(_time, "%d-%d-%d %d:%d:%d.%3ld ", TheTime->tm_year + COUNT_START, TheTime->tm_mon + MONTH_START, TheTime->tm_mday, TheTime->tm_hour + TIME_ZONE, TheTime->tm_min, TheTime->tm_sec, NANO_SEC(NanoSec->tv_nsec));
-
-
-
+	struct timespec nanoSec;
+	clock_gettime(CLOCK_REALTIME, &nanoSec);
+	
+	sprintf(_time, "%d-%d-%d %d:%d:%d.%3ld ", theTime->tm_year + COUNT_START, theTime->tm_mon + MONTH_START, theTime->tm_mday, theTime->tm_hour + TIME_ZONE, theTime->tm_min, theTime->tm_sec, NANO_SEC(nanoSec.tv_nsec));
 
 #pragma GCC diagnostic pop
-#########################################
-
-
 */
 
 
