@@ -3,8 +3,8 @@ struct Task
 {
     TaskFunc    m_taskFunk;     /* Pointer to function */
     void*       m_context;       /* The function contex */
-    TimeS      m_period;       /* The function repetition period */
-    TimeS      m_timeToStart;  /* The time fot thr next start time */
+    TimeVar      m_period;       /* The function repetition period */
+    TimeVar      m_timeToStart;  /* The time fot thr next start time */
 }
 
 
