@@ -155,14 +155,31 @@ ListItr PairItrFind(List* _list, EqualityFunction _keysEqualFunc, void* _key)
 }
 
 /*********************
+PairCreate
+**********************/
+Pair* PairCreate(const void* _key, const void* _value)
+{	
+	Pair* pair;
+	
+	pair = (Pair*)malloc(sizeof(Pair));
+	if(pair == NULL)
+	{
+		return NULL;
+	}
+	
+	pair->m_key = _key;
+	pair->m_item = _value;
+	
+	return pair;
+}	
+/*********************
 PairInsert
 **********************/
-Map_Result PairInsert(HashMap* _hash, void* _key, void* _value)
+Map_Result PairInsert(HashMap* _hash, Pair* _pair)
 {
 	size_t index;
-	Pair* pair;
-/* TODO             to function
-  	index = KeyIndex(_hash, _key);
+
+  	index = KeyIndex(_hash, _pair->m_key);
 
 	if(_hash->m_buckets[index] == NULL)
 	{
@@ -172,7 +189,7 @@ Map_Result PairInsert(HashMap* _hash, void* _key, void* _value)
 			return MAP_ALLOCATION_ERROR;	
 		}
 	}
-	else if(PairItrFind(_hash->m_buckets[index],_hash->m_keysEqualFunc, _key))
+	else if(PairItrFind(_hash->m_buckets[index],_hash->m_keysEqualFunc, _pair->m_key))
 	{
 		return MAP_KEY_DUPLICATE_ERROR;
 	}
@@ -182,12 +199,6 @@ Map_Result PairInsert(HashMap* _hash, void* _key, void* _value)
 		++_hash->m_nOfBuckets;
 	}
 	
-	pair = PairCreate(_key, _value);
-	if(pair == NULL)
-	{
-		return MAP_ALLOCATION_ERROR;
-	}
-	*/
 	List_PushHead(_hash->m_buckets[index], pair);
 	++_hash->m_nOfItems;
 	
@@ -221,24 +232,6 @@ Map_Result MovePairs(HashMap* _map, HashMap* _newHash)
 	return MAP_SUCCESS;
 }
    
-/*********************
-PairCreate
-**********************/
-Pair* PairCreate(const void* _key, const void* _value)
-{	
-	Pair* pair;
-	
-	pair = (Pair*)malloc(sizeof(Pair));
-	if(pair == NULL)
-	{
-		return NULL;
-	}
-	
-	pair->m_key = _key;
-	pair->m_item = _value;
-	
-	return pair;
-}	
 /****************************************************************************************/
 /*********************
 HashMap_Create
@@ -348,7 +341,8 @@ HashMap_Insert
 Map_Result HashMap_Insert(HashMap* _map, const void* _key, const void* _value)
 {
 	Pair* pair;
-	
+	Map_Result status;
+
 	if(IS_INVALID(_map))
 	{
 		return MAP_UNINITIALIZED_ERROR;
@@ -358,8 +352,20 @@ Map_Result HashMap_Insert(HashMap* _map, const void* _key, const void* _value)
 	{
 		return MAP_KEY_NULL_ERROR
 	}
+
+	pair = PairCreate(_key, _value);
+	if(pair == NULL)
+	{
+		return MAP_ALLOCATION_ERROR;
+	}
 	
-	return PairInsert(_map, _key, _value);
+	status = (PairInsert(_map, pair) != MAP_SUCCESS);
+	if(status != MAP_SUCCESS)
+	{
+		free(pair);
+	}
+
+	return status;
 }
 
 /*********************
