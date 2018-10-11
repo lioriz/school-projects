@@ -2,15 +2,31 @@
 
 #include "task.h"
 #include "executor.h"
+#include "Heap.h"
+#include "Vector.h"
 
 
 struct Executor
 {
+    size_t m_magic;
     Heap* m_priorityQueue;      /* priority queue that contain the tasks */
 };
 
+/********************
+ExecutorCreate
+********************/ 
+Executor* ExecutorCreate()
+{
+    Vector* vec;
+    Heap* heap;
+    Executor* exec;
 
-Executor* ExecutorCreate();
+    exec = (Executor*)malloc(sizeof(Executor)):
+    if(NULL == exec)
+    {
+        return NULL;
+    }
+}
 
 void* ExecutorDestroy(Executor** _executor);
 
