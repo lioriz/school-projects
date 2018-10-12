@@ -12,7 +12,7 @@
 
 UNIT(normal_tests)
 	
-    printf("start test\n");
+    printf("\n\nstart test\n\n");
 
 END_UNIT
 

@@ -53,7 +53,8 @@ Executor* ExecutorCreate()
 void ExecutorDestroy(Executor** _executor, void(*DestroyFunc)(void*))
 {
     Vector* vec;
-    if(_executor == NULL || !IS_INVALID(*_executor))
+
+    if(_executor != NULL && !IS_INVALID(*_executor))
     {
         vec = Heap_Destroy(&((*_executor)->m_priorityQueue));
         Vector_Destroy(&vec, DestroyFunc);
@@ -64,9 +65,62 @@ void ExecutorDestroy(Executor** _executor, void(*DestroyFunc)(void*))
 }
 
 
-ExecutorStat ExecutorRun(Executor* _executor);
+ExecutorStat ExecutorRun(Executor* _executor)
+{
+    Task* task;
 
-ExecutorStat ExecutorAppend(Executor* _executor, TaskFunc _taskFunk, void* _context, double _period);
+    if(IS_INVALID(_executor))
+    {
+        return EXECUTOR_UNINITIALIZE;
+    }
+
+    while(Heap_Size(_executor->m_priorityQueue))
+    {
+        task = Heap_Extract(_executor->m_priorityQueue);
+
+        if(TaskStart(task))
+        {
+            if(Heap_Insert(_executor->m_priorityQueue, task) != HEAP_SUCCESS)
+            {
+                return EXECUTOR_INSERTION_FAIL;
+            }
+        }
+        else
+        {
+            TaskDestroy(&task);
+        }
+    }
+
+    return EXECUTOR_SUCCESS;
+}
+
+ExecutorStat ExecutorAppend(Executor* _executor, TaskFunc _taskFunk, void* _context, double _period)
+{
+    Task* task;
+    
+    if(IS_INVALID(_executor) || NULL == _taskFunk)
+    {
+        return EXECUTOR_UNINITIALIZE;
+    }
+
+    if(0 == _period)
+    {
+        return EXECUTOR_INVALID_PERIOD;
+    }
+
+    task = TaskCreate(_taskFunk, _context, _period);
+    if(NULL == task)
+    {
+        return EXECUTOR_ALLOCATION_FAIL;
+    }
+
+    if(Heap_Insert(_executor->m_priorityQueue, task) != HEAP_SUCCESS)
+    {
+        return EXECUTOR_INSERTION_FAIL;
+    }
+    
+    return EXECUTOR_SUCCESS;
+}
 
 
 ExecutorStat ExecutorPause(Executor* _executor);

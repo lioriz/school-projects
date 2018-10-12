@@ -10,7 +10,12 @@
 
 #include <time.h>
         
-typedef struct timespec TimeVar;
+typedef struct timespec* TimeVar;
+
+struct test
+{
+    TimeVar m_check;
+};
 
 /** 
  * @brief Give the current time plus the added time 

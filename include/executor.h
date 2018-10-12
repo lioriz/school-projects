@@ -10,7 +10,10 @@ typedef enum
 {
     
     EXECUTOR_SUCCESS,
-    EXECUTOR_UNINITIALIZE
+    EXECUTOR_UNINITIALIZE,
+    EXECUTOR_INVALID_PERIOD,
+    EXECUTOR_ALLOCATION_FAIL,
+    EXECUTOR_INSERTION_FAIL
 
 } ExecutorStat;
 
@@ -53,6 +56,8 @@ ExecutorStat ExecutorRun(Executor* _executor);
  * @retval		EXECUTOR_SUCCESS - On success
  * @retval		EXECUTOR_UNINITIALIZE - Uninitialize function, contex
  * @retval		EXECUTOR_INVALID_PERIOD - Zero period
+ * @retval		EXECUTOR_ALLOCATION_FAIL - allocation failior
+ * @retval		EXECUTOR_INSERTION_FAIL - insertion failior
  */
 ExecutorStat ExecutorAppend(Executor* _executor, TaskFunc _taskFunk, void* _context, double _period);
 
