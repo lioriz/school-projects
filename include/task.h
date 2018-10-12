@@ -1,7 +1,7 @@
 #ifndef __TASK_H__
 #define __TASK_H__
 
-
+              
 typedef int (*TaskFunc)(void* _context);
 typedef struct Task Task;
 
@@ -29,7 +29,7 @@ Task* TaskCreate(TaskFunc _taskFunk, void* _context, double _period);
  * @params[in]	_task - Pointer to task
  * @returns     Void
  */
-void* TaskDestroy(Task** _task);
+void TaskDestroy(Task** _task);
 
 /** 
  * @brief Start the function 
@@ -47,6 +47,6 @@ int TaskStart(Task* _task);
  * @params[in]
  * @returns   
  */
-int TaskCmpare(Task* _task_1, Task* _task_2);
+int TaskCmpare(const void* _task_1, const void* _task_2);
 
 #endif /*__TASK_H__*/

@@ -1,8 +1,10 @@
 #ifndef __EXECUTOR_H__
 #define __EXECUTOR_H__
 
-typedef struct Executor Executor;
 
+#include "task.h"
+
+typedef struct Executor Executor;
 
 typedef enum
 {
@@ -27,7 +29,7 @@ Executor* ExecutorCreate();
  * @params[in]	_executor - Pointer to executor
  * @returns     Void
  */
-void* ExecutorDestroy(Executor** _executor);
+void ExecutorDestroy(Executor** _executor, void(*DestroyFunc)(void*));
 
 
 /** 

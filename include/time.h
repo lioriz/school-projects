@@ -1,8 +1,16 @@
+#if __STDC_VERSION__ >= 199901L
+#define _XOPEN_SOURCE 600
+#else
+#define _XOPEN_SOURCE 500
+#endif /* __STDC_VERSION__ */
+
+
 #ifndef __TIME_H__
 #define __TIME_H__
 
-
-typedef timespec TimeVar
+#include <time.h>
+        
+typedef struct timespec TimeVar;
 
 /** 
  * @brief Give the current time plus the added time 
