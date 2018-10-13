@@ -31,7 +31,7 @@ TimeVar TimeAdd(TimeVar _addToNow);
  * @params[in]	_addToNow - The time period of the function
  * @returns     The current time plus the added time
  */
-TimeVar TimeConvert(double _addToNow);
+TimeVar TimeConvert(double _toConvert);
 
 
 /** 

@@ -25,26 +25,11 @@ char* GetTime(char* _time)
   	time(&rawtime);
   	theTime = gmtime(&rawtime);
 
-
 	clock_gettime(CLOCK_REALTIME, &nanoSec);
 	
 	sprintf(_time, "%d-%d-%d %d:%d:%d.%ld ", theTime->tm_year + COUNT_START, theTime->tm_mon + MONTH_START, theTime->tm_mday, theTime->tm_hour + TIME_ZONE, theTime->tm_min, theTime->tm_sec, NANO_SEC(nanoSec.tv_nsec));
 
 	return _time;
 }
-
-/* 
-
-this lines will show the micro sec
-BUG could not show this with the -ansi flag
-#########################################
-#########################################
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-variable"
-
-	sprintf(_time, "%d-%d-%d %d:%d:%d ", theTime->tm_year + COUNT_START, theTime->tm_mon + MONTH_START, theTime->tm_mday, 	theTime->tm_hour + TIME_ZONE, theTime->tm_min, theTime->tm_sec);
-
-#pragma GCC diagnostic pop
-*/
 
 

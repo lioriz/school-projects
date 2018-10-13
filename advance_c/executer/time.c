@@ -4,7 +4,7 @@
 
 TimeVar TimeAdd(TimeVar _addToNow);
 
-TimeVar TimeConvert(double _addToNow);
+TimeVar TimeConvert(double _toConvert);
 
 
 TimeVar TimeCompare(TimeVar _time_1, TimeVar _time_2);
