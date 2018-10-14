@@ -1,0 +1,107 @@
+#if __STDC_VERSION__ >= 199901L
+#define _XOPEN_SOURCE 600
+#else
+#define _XOPEN_SOURCE 500
+#endif /* __STDC_VERSION__ */
+
+#include <stdlib.h>
+
+#include "task.h"
+#include "executeTime.h"
+
+#define MAGIC 0xdeadbeaf
+#define UNMAGIC 0xfeadbeaf
+#define IS_INVALID(T) ((T) == NULL || (T)->m_magic != MAGIC)
+
+
+struct Task
+{
+    size_t      m_magic;
+    TaskFunc    m_taskFunk;     /* Pointer to function */
+    void*       m_context;       /* The function contex */
+    TimeVar     m_period;       /* The function repetition period */
+    TimeVar     m_timeToStart;  /* The time fot thr next start time */
+};
+
+/********************
+TaskCreate
+********************/ 
+Task* TaskCreate(TaskFunc _taskFunk, void* _context, double _period)
+{
+    TimeVar timeV;
+    Task* tas;
+
+    tas = (Task*)malloc(sizeof(Task));
+    if(NULL == tas)
+    {
+        return NULL;
+    }
+
+    timeV = TimeConvert(_period);
+
+    tas->m_taskFunk = _taskFunk;
+    tas->m_context = _context;
+    tas->m_period = timeV;
+    tas->m_timeToStart = TimeAdd(tas->m_period);
+    tas->m_magic = MAGIC;
+
+    return tas;
+}
+
+/********************
+TaskDestroy
+********************/ 
+void TaskDestroy(void* _task)
+{
+    Task* task = (Task*)_task;
+
+     if(!IS_INVALID(task))
+     {
+         (task)->m_magic = UNMAGIC;
+         free(task);
+     }
+}
+
+/********************
+TaskStart
+********************/ 
+int TaskStart(Task* _task)
+{
+    if(IS_INVALID(_task))
+    {
+        return 0;
+    }
+
+    TimeSleep(_task->m_timeToStart);
+
+    _task->m_timeToStart = TimeAdd(_task->m_period);
+
+    return _task->m_taskFunk(_task->m_context);
+}
+
+
+/********************
+TaskCmpare
+********************/ 
+int TaskCmpare(const void* _task_1, const void* _task_2)
+{
+    Task *task1, *task2;
+    int change = 0;
+
+    task1 = (Task*)_task_1;
+    task2 = (Task*)_task_2;
+
+    if(task1->m_timeToStart.tv_sec > task2->m_timeToStart.tv_sec)
+    {
+        change = 1;
+    }
+    else if(task1->m_timeToStart.tv_sec == task2->m_timeToStart.tv_sec &&
+            task1->m_timeToStart.tv_nsec > task2->m_timeToStart.tv_nsec)
+    {
+        change = 1;
+    }
+
+    return change;
+}
+
+

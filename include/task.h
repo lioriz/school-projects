@@ -29,7 +29,7 @@ Task* TaskCreate(TaskFunc _taskFunk, void* _context, double _period);
  * @params[in]	_task - Pointer to task
  * @returns     Void
  */
-void TaskDestroy(Task** _task);
+void TaskDestroy(void* _task);
 
 /** 
  * @brief Start the function 

@@ -1,16 +1,9 @@
-#if __STDC_VERSION__ >= 199901L
-#define _XOPEN_SOURCE 600
-#else
-#define _XOPEN_SOURCE 500
-#endif /* __STDC_VERSION__ */
-
-
-#ifndef __TIME_H__
-#define __TIME_H__
+#ifndef __EXECUTETIME_H__
+#define __EXECUTETIME_H__
 
 #include <time.h>
         
-typedef struct timespec* TimeVar;
+typedef struct timespec TimeVar;
 
 struct test
 {
@@ -51,4 +44,4 @@ TimeVar TimeCompare(TimeVar _time_1, TimeVar _time_2);
  */
 void TimeSleep(TimeVar _timeToStart);
 
-#endif /*__TIME_H__*/
+#endif /*__EXECUTETIME_H__*/

@@ -49,6 +49,9 @@ Executor* ExecutorCreate()
 
     return exec;
 }
+/********************
+ExecutorDestroy
+********************/ 
 
 void ExecutorDestroy(Executor** _executor, void(*DestroyFunc)(void*))
 {
@@ -65,6 +68,9 @@ void ExecutorDestroy(Executor** _executor, void(*DestroyFunc)(void*))
 }
 
 
+/********************
+ExecutorRun
+********************/ 
 ExecutorStat ExecutorRun(Executor* _executor)
 {
     Task* task;
@@ -94,6 +100,9 @@ ExecutorStat ExecutorRun(Executor* _executor)
     return EXECUTOR_SUCCESS;
 }
 
+/********************
+ExecutorAppend
+********************/ 
 ExecutorStat ExecutorAppend(Executor* _executor, TaskFunc _taskFunk, void* _context, double _period)
 {
     Task* task;
@@ -123,4 +132,7 @@ ExecutorStat ExecutorAppend(Executor* _executor, TaskFunc _taskFunk, void* _cont
 }
 
 
+/********************
+ExecutorPause
+********************/ 
 ExecutorStat ExecutorPause(Executor* _executor);
