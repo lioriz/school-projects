@@ -28,8 +28,5 @@ File_write
 *****************/
 int File_write(char* _line)
 {
-    
-    printf("%s", _line);
-
     return fprintf(g_logger.m_logFile, "%s", _line);
 }

@@ -2,8 +2,9 @@
 #include <stdio.h>
 
 #include "executor.h"
-#include "Heap.h"
 #include "vector.h"
+#include "priorityQueue.h"
+#include "log.h"
 
 #define MAGIC 0xdeadbeaf
 #define UNMAGIC 0xfeadbeaf
@@ -12,7 +13,7 @@
 struct Executor
 {
     size_t m_magic;
-    Heap* m_priorityQueue;      /* priority queue that contain the tasks */
+    PriorityQ m_priorityQueue;      /* priority queue that contain the tasks */
     int m_run;                  /*flag that say if the logger*/
 };
 
@@ -22,10 +23,10 @@ ExecutorCreate
 Executor* ExecutorCreate()
 {
     Vector* vec;
-    Heap* heap;
+    PriorityQ priority;
     Executor* exec;
 
-    ZLOG("good luck", LOG_LEVEL, "create the executor");
+    ZLOG("First test", LOG_TRACE, "create the executor");
 
     exec = (Executor*)malloc(sizeof(Executor));
     if(NULL == exec)
@@ -40,17 +41,19 @@ Executor* ExecutorCreate()
         return NULL;
     }
 
-    heap = Heap_Build(vec,TaskCmpare);
-    if(NULL == heap)
+    priority = PriorityQCreate(vec, TaskCmpare);
+    if(NULL == priority)
     {
         Vector_Destroy(&vec, NULL);
         free(exec);
         return NULL;
     }
 
-    exec->m_priorityQueue = heap;
+    exec->m_priorityQueue = priority;
     exec->m_run = 1;
     exec->m_magic = MAGIC;
+
+    ZLOG("First test", LOG_TRACE, "create the executor end");
 
     return exec;
 }
@@ -62,14 +65,18 @@ void ExecutorDestroy(Executor** _executor)
 {
     Vector* vec;
 
+    ZLOG("First test", LOG_TRACE, "destroy the executor");
+
     if(_executor != NULL && !IS_INVALID(*_executor))
     {
-        vec = Heap_Destroy(&((*_executor)->m_priorityQueue));
+        vec = PriorityQDestroy(&((*_executor)->m_priorityQueue));
         Vector_Destroy(&vec, TaskDestroy);
         (*_executor)->m_magic = UNMAGIC;
         free(*_executor);
         _executor = NULL;
     }
+
+    ZLOG("First test", LOG_TRACE, "destroy the executor end");
 }
 
 
@@ -80,27 +87,35 @@ ExecutorStat ExecutorRun(Executor* _executor)
 {
     Task* task;
 
+    ZLOG("First test", LOG_TRACE, "executor run");
+
     if(IS_INVALID(_executor))
     {
         return EXECUTOR_UNINITIALIZE;
     }
 
-    while(Heap_Size(_executor->m_priorityQueue) && _executor->m_run)
+    while(PriorityQSize(_executor->m_priorityQueue) && _executor->m_run)
     {
-        task = Heap_Extract(_executor->m_priorityQueue);
+        ZLOG("First test", LOG_TRACE, "executor run ;PriorityQ size- %d", PriorityQSize(_executor->m_priorityQueue));
+
+        task = PriorityQExtract(_executor->m_priorityQueue);
 
         if(TaskStart(task))
         {
-            if(Heap_Insert(_executor->m_priorityQueue, task) != HEAP_SUCCESS)
+            if(PriorityQInsert(_executor->m_priorityQueue, task) != PRIORITY_SUCCESS)
             {
                 return EXECUTOR_INSERTION_FAIL;
             }
+            ZLOG("First test", LOG_TRACE, "executor run; insert task");
         }
         else
         {
             TaskDestroy(&task);
+            ZLOG("First test", LOG_TRACE, "executor run; destroy task");
         }
     }
+
+    ZLOG("First test", LOG_TRACE, "executor run end");
 
     return EXECUTOR_SUCCESS;
 }
@@ -112,6 +127,8 @@ ExecutorStat ExecutorAppend(Executor* _executor, TaskFunc _taskFunk, void* _cont
 {
     Task* task;
     
+    ZLOG("First test", LOG_TRACE, "executor add");
+
     if(IS_INVALID(_executor) || NULL == _taskFunk)
     {
         return EXECUTOR_UNINITIALIZE;
@@ -128,10 +145,12 @@ ExecutorStat ExecutorAppend(Executor* _executor, TaskFunc _taskFunk, void* _cont
         return EXECUTOR_ALLOCATION_FAIL;
     }
 
-    if(Heap_Insert(_executor->m_priorityQueue, task) != HEAP_SUCCESS)
+    if(PriorityQInsert(_executor->m_priorityQueue, task) != PRIORITY_SUCCESS)
     {
         return EXECUTOR_INSERTION_FAIL;
     }
+    
+    ZLOG("First test", LOG_TRACE, "executor add end");
     
     return EXECUTOR_SUCCESS;
 }
@@ -143,6 +162,8 @@ ExecutorPause
 int ExecutorPause(Executor* _executor)
 {
     char toContinue = 0;
+
+    ZLOG("First test", LOG_TRACE, "executor pause ");
 
     if(NULL == _executor)
     {
@@ -159,6 +180,8 @@ int ExecutorPause(Executor* _executor)
     {
         _executor->m_run = 0;
     }
+
+    ZLOG("First test", LOG_TRACE, "executor pause end");
 
     return 1;
 }

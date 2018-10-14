@@ -59,7 +59,7 @@ void LogPrint(const char* _module, LogLevels _logLevel, const char* _func, const
 	
 
   	vsprintf (userIn, _format, args);
-	sprintf(logLine, "%s %d %ld %c %s %s@%s:%d %s\n", GetTime(lineTime), getpid(), pthread_self(), logLevel[_logLevel], _module, _func, _sourceFile, _line, userIn);
+	sprintf(logLine, "\n%s %d %ld %c %s %s@%s:%d %s\n\n", GetTime(lineTime), getpid(), pthread_self(), logLevel[_logLevel], _module, _func, _sourceFile, _line, userIn);
 
 	File_write(logLine);
 

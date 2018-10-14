@@ -18,7 +18,7 @@ typedef enum
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Werror"
 
-#define ZLOG(MODULE, LOG_LEVEL, ...) if(LOG_LEVEL >= g_logger.m_level && LOG_LEVEL <= LOG_NONE)\
+#define ZLOG(MODULE, LOG_LEVEL, ...) if(g_logger.m_logFile != NULL && LOG_LEVEL >= g_logger.m_level && LOG_LEVEL <= LOG_NONE)\
                                      {LogPrint(MODULE, LOG_LEVEL, __func__, __FILE__,__LINE__, __VA_ARGS__);}
 
 #pragma GCC diagnostic pop

@@ -1,0 +1,2 @@
+Level = LOG_TRACE
+file = logFileFolder/log_file01

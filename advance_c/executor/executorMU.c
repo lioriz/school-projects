@@ -1,6 +1,8 @@
+#include <stdio.h>
+
+#include "log.h"
 #include "executor.h"
 #include "mu_test.h"
-#include <stdio.h>
 
 /***************************************************************************************/
 
@@ -72,18 +74,22 @@ UNIT(normal_tests)
     int i, arr[] = {1,2,3,4,5};
     TaskFunc func[] = {func1,func2,func3,func4,func5};
 
+    LogInit("config.txt");
+
     exe = ExecutorCreate();
 
     for(i = 0 ; i < 5 ; ++i)
     {
         ExecutorAppend(exe, func[i], &arr[i], arr[i]);
     }
-
+/*
     ExecutorAppend(exe, func6, exe, 3);
-
+*/
     ExecutorRun(exe);
 
     ExecutorDestroy(&exe);
+
+    LogClose();
 
 END_UNIT
 
