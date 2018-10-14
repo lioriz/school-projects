@@ -32,7 +32,7 @@ Executor* ExecutorCreate();
  * @params[in]	_executor - Pointer to executor
  * @returns     Void
  */
-void ExecutorDestroy(Executor** _executor, void(*DestroyFunc)(void*));
+void ExecutorDestroy(Executor** _executor);
 
 
 /** 
@@ -69,6 +69,6 @@ ExecutorStat ExecutorAppend(Executor* _executor, TaskFunc _taskFunk, void* _cont
  * @returns
  * @retval
  */
-ExecutorStat ExecutorPause(Executor* _executor);
+int ExecutorPause(Executor* _executor);
 
 #endif /*__EXECUTOR_H__*/

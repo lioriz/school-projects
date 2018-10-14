@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <stdio.h>
 
 #include "executor.h"
 #include "Heap.h"
@@ -12,6 +13,7 @@ struct Executor
 {
     size_t m_magic;
     Heap* m_priorityQueue;      /* priority queue that contain the tasks */
+    int m_run;                  /*flag that say if the logger*/
 };
 
 /********************
@@ -22,6 +24,8 @@ Executor* ExecutorCreate()
     Vector* vec;
     Heap* heap;
     Executor* exec;
+
+    ZLOG("good luck", LOG_LEVEL, "create the executor");
 
     exec = (Executor*)malloc(sizeof(Executor));
     if(NULL == exec)
@@ -45,6 +49,7 @@ Executor* ExecutorCreate()
     }
 
     exec->m_priorityQueue = heap;
+    exec->m_run = 1;
     exec->m_magic = MAGIC;
 
     return exec;
@@ -53,14 +58,14 @@ Executor* ExecutorCreate()
 ExecutorDestroy
 ********************/ 
 
-void ExecutorDestroy(Executor** _executor, void(*DestroyFunc)(void*))
+void ExecutorDestroy(Executor** _executor)
 {
     Vector* vec;
 
     if(_executor != NULL && !IS_INVALID(*_executor))
     {
         vec = Heap_Destroy(&((*_executor)->m_priorityQueue));
-        Vector_Destroy(&vec, DestroyFunc);
+        Vector_Destroy(&vec, TaskDestroy);
         (*_executor)->m_magic = UNMAGIC;
         free(*_executor);
         _executor = NULL;
@@ -80,7 +85,7 @@ ExecutorStat ExecutorRun(Executor* _executor)
         return EXECUTOR_UNINITIALIZE;
     }
 
-    while(Heap_Size(_executor->m_priorityQueue))
+    while(Heap_Size(_executor->m_priorityQueue) && _executor->m_run)
     {
         task = Heap_Extract(_executor->m_priorityQueue);
 
@@ -135,4 +140,25 @@ ExecutorStat ExecutorAppend(Executor* _executor, TaskFunc _taskFunk, void* _cont
 /********************
 ExecutorPause
 ********************/ 
-ExecutorStat ExecutorPause(Executor* _executor);
+int ExecutorPause(Executor* _executor)
+{
+    char toContinue = 0;
+
+    if(NULL == _executor)
+    {
+        return 0;
+    }
+
+    fflush(stdout);
+    printf("Do you want to continue? N/Y\n");
+    scanf("%c", &toContinue);
+
+    printf("%c\n", toContinue);
+    
+    if(toContinue == 'n')
+    {
+        _executor->m_run = 0;
+    }
+
+    return 1;
+}
