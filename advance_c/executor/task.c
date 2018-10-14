@@ -86,22 +86,12 @@ TaskCmpare
 int TaskCmpare(const void* _task_1, const void* _task_2)
 {
     Task *task1, *task2;
-    int change = 0;
 
     task1 = (Task*)_task_1;
     task2 = (Task*)_task_2;
 
-    if(task1->m_timeToStart.tv_sec > task2->m_timeToStart.tv_sec)
-    {
-        change = 1;
-    }
-    else if(task1->m_timeToStart.tv_sec == task2->m_timeToStart.tv_sec &&
-            task1->m_timeToStart.tv_nsec > task2->m_timeToStart.tv_nsec)
-    {
-        change = 1;
-    }
-
-    return change;
+    return TimeCompare(task1->m_timeToStart, task2->m_timeToStart);
 }
+
 
 

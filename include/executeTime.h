@@ -34,7 +34,7 @@ TimeVar TimeConvert(double _toConvert);
  * @params[in]	_time_2 - Time variable to compare
  * @returns     Non zero on _time_1 > _time_2
  */
-TimeVar TimeCompare(TimeVar _time_1, TimeVar _time_2);
+int TimeCompare(TimeVar _time_1, TimeVar _time_2);
 
 /** 
  * @brief Sleep until the time to start

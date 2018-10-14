@@ -39,18 +39,54 @@ TimeVar TimeConvert(double _toConvert)
 {
     TimeVar conver;
 
-    conver.tv_sec = test;
-    conver.tv_nsec = (test - conver.tv_sec) * 1000000000;
+    conver.tv_sec = _toConvert;
+    conver.tv_nsec = (_toConvert - conver.tv_sec) * EXP9;
 
     return conver;
+}
+
+int IsBigger(TimeVar _time_1, TimeVar _time_2)
+{
+    int bigger = 0;
+
+    if(_time_1.tv_sec > _time_2.tv_sec)
+    {
+        bigger = 1;
+    }
+    else if(_time_1.tv_sec == _time_2.tv_sec &&
+            _time_1.tv_nsec > _time_2.tv_nsec)
+    {
+        bigger = 1;
+    }
+
+    return bigger;
 }
 
 /********************
 TimeCompare
 ********************/ 
-TimeVar TimeCompare(TimeVar _time_1, TimeVar _time_2);
+int TimeCompare(TimeVar _time_1, TimeVar _time_2)
+{
+    return IsBigger(_time_1, _time_2);
+}
+    
 
 /********************
 TimeSleep
 ********************/ 
-void TimeSleep(TimeVar _timeToStart);
+void TimeSleep(TimeVar _timeToStart)
+{
+    TimeVar now;
+    TimeVar sleep;
+
+    clock_gettime(CLOCK_REALTIME, &now);\
+
+    if(IsBigger(_timeToStart, now))
+    {
+        sleep.tv_nsec = ((_timeToStart.tv_nsec < now.tv_nsec) ? EXP9 : 0) + _timeToStart.tv_nsec - now.tv_nsec;
+        sleep.tv_sec = _timeToStart.tv_sec - now.tv_sec - (_timeToStart.tv_nsec < now.tv_nsec);
+        
+        nanosleep(&sleep, NULL);
+    }
+
+}
