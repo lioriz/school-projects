@@ -85,6 +85,12 @@ ExecutorStat ExecutorRun(Executor* _executor)
         return EXECUTOR_UNINITIALIZE;
     }
 
+    if(!_executor->m_run)
+    {
+        /*Do something after pause*/
+        _executor->m_run = 1;
+    }
+
     while(Heap_Size(_executor->m_priorityQueue) && _executor->m_run)
     {
         task = Heap_Extract(_executor->m_priorityQueue);
@@ -93,7 +99,8 @@ ExecutorStat ExecutorRun(Executor* _executor)
         {
             if(Heap_Insert(_executor->m_priorityQueue, task) != HEAP_SUCCESS)
             {
-                return EXECUTOR_INSERTION_FAIL;
+                /*return EXECUTOR_INSERTION_FAIL;*/
+                TaskDestroy(&task);
             }
         }
         else
@@ -117,7 +124,7 @@ ExecutorStat ExecutorAppend(Executor* _executor, TaskFunc _taskFunk, void* _cont
         return EXECUTOR_UNINITIALIZE;
     }
 
-    if(0 == _period)
+    if(_period < 0.1)
     {
         return EXECUTOR_INVALID_PERIOD;
     }
@@ -130,6 +137,7 @@ ExecutorStat ExecutorAppend(Executor* _executor, TaskFunc _taskFunk, void* _cont
 
     if(Heap_Insert(_executor->m_priorityQueue, task) != HEAP_SUCCESS)
     {
+        TaskDestroy(&task);
         return EXECUTOR_INSERTION_FAIL;
     }
     
@@ -149,16 +157,7 @@ int ExecutorPause(Executor* _executor)
         return 0;
     }
 
-    fflush(stdout);
-    printf("Do you want to continue? N/Y\n");
-    scanf("%c", &toContinue);
-
-    printf("%c\n", toContinue);
-    
-    if(toContinue == 'n')
-    {
-        _executor->m_run = 0;
-    }
+    _executor->m_run = 0;
 
     return 1;
 }
