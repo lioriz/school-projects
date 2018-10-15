@@ -633,3 +633,1340 @@
 2018-10-14 25:10:31.332  10826 140161581458688 T First test ExecutorRun@executor.c:118 executor run end
 2018-10-14 25:10:31.332  10826 140161581458688 T First test ExecutorDestroy@executor.c:68 destroy the executor
 2018-10-14 25:10:31.332  10826 140161581458688 T First test ExecutorDestroy@executor.c:79 destroy the executor end
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test ExecutorCreate@executor/executor.c:29 create the executor
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test ExecutorCreate@executor/executor.c:56 create the executor end
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test ExecutorAppend@executor/executor.c:137 executor add
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TaskCreate@executor/task.c:35 task create
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeConvert@executor/executeTime.c:46 time convert, time = 1.000000
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeConvert@executor/executeTime.c:51 time convert end, time = 1 . 0
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 1 . 0
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614181 . 824920480
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TaskCreate@executor/task.c:51 task create end
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test ExecutorAppend@executor/executor.c:161 executor add end
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test ExecutorAppend@executor/executor.c:137 executor add
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TaskCreate@executor/task.c:35 task create
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeConvert@executor/executeTime.c:46 time convert, time = 2.000000
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeConvert@executor/executeTime.c:51 time convert end, time = 2 . 0
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 2 . 0
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614182 . 824931122
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TaskCreate@executor/task.c:51 task create end
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614181 . 824920480, time2 = 1539614182 . 824931122
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test ExecutorAppend@executor/executor.c:161 executor add end
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test ExecutorAppend@executor/executor.c:137 executor add
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TaskCreate@executor/task.c:35 task create
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeConvert@executor/executeTime.c:46 time convert, time = 3.000000
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeConvert@executor/executeTime.c:51 time convert end, time = 3 . 0
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 3 . 0
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614183 . 824943404
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TaskCreate@executor/task.c:51 task create end
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614181 . 824920480, time2 = 1539614183 . 824943404
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test ExecutorAppend@executor/executor.c:161 executor add end
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test ExecutorAppend@executor/executor.c:137 executor add
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TaskCreate@executor/task.c:35 task create
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeConvert@executor/executeTime.c:46 time convert, time = 4.000000
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeConvert@executor/executeTime.c:51 time convert end, time = 4 . 0
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 4 . 0
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614184 . 824978234
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TaskCreate@executor/task.c:51 task create end
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614182 . 824931122, time2 = 1539614184 . 824978234
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test ExecutorAppend@executor/executor.c:161 executor add end
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test ExecutorAppend@executor/executor.c:137 executor add
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TaskCreate@executor/task.c:35 task create
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeConvert@executor/executeTime.c:46 time convert, time = 5.000000
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeConvert@executor/executeTime.c:51 time convert end, time = 5 . 0
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 5 . 0
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614185 . 824989474
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TaskCreate@executor/task.c:51 task create end
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614182 . 824931122, time2 = 1539614185 . 824989474
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test ExecutorAppend@executor/executor.c:161 executor add end
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test ExecutorRun@executor/executor.c:90 executor run
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 5
+
+
+2018-10-15 17:36:20.824  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:20.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614183 . 824943404, time2 = 1539614182 . 824931122
+
+
+2018-10-15 17:36:20.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:20.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614183 . 824943404, time2 = 1539614182 . 824931122
+
+
+2018-10-15 17:36:20.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:20.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614185 . 824989474, time2 = 1539614182 . 824931122
+
+
+2018-10-15 17:36:20.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:20.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614185 . 824989474, time2 = 1539614184 . 824978234
+
+
+2018-10-15 17:36:20.825  12031 140531430676288 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:36:20.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614181 . 824920480
+
+
+2018-10-15 17:36:20.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614180 . 825011155
+
+
+2018-10-15 17:36:20.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  0 . 999909325
+
+
+2018-10-15 17:36:21.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 1 . 0
+
+
+2018-10-15 17:36:21.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614182 . 825096604
+
+
+2018-10-15 17:36:21.825  12031 140531430676288 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:36:21.825  12031 140531430676288 T First test TaskDestroy@executor/task.c:63 task destroy
+
+
+2018-10-15 17:36:21.825  12031 140531430676288 T First test TaskDestroy@executor/task.c:71 task destroy end
+
+
+2018-10-15 17:36:21.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:121 executor run; destroy task
+
+
+2018-10-15 17:36:21.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 4
+
+
+2018-10-15 17:36:21.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:21.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614183 . 824943404, time2 = 1539614184 . 824978234
+
+
+2018-10-15 17:36:21.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:21.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614183 . 824943404, time2 = 1539614184 . 824978234
+
+
+2018-10-15 17:36:21.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:21.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614185 . 824989474, time2 = 1539614183 . 824943404
+
+
+2018-10-15 17:36:21.825  12031 140531430676288 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:36:21.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614182 . 824931122
+
+
+2018-10-15 17:36:21.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614181 . 825140880
+
+
+2018-10-15 17:36:21.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  0 . 999790242
+
+
+2018-10-15 17:36:22.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 2 . 0
+
+
+2018-10-15 17:36:22.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614184 . 825110686
+
+
+2018-10-15 17:36:22.825  12031 140531430676288 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:36:22.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:22.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614184 . 824978234, time2 = 1539614184 . 825110686
+
+
+2018-10-15 17:36:22.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:116 executor run; insert task
+
+
+2018-10-15 17:36:22.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 4
+
+
+2018-10-15 17:36:22.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:22.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614185 . 824989474, time2 = 1539614184 . 824978234
+
+
+2018-10-15 17:36:22.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:22.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614185 . 824989474, time2 = 1539614184 . 824978234
+
+
+2018-10-15 17:36:22.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:22.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614184 . 825110686, time2 = 1539614184 . 824978234
+
+
+2018-10-15 17:36:22.825  12031 140531430676288 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:36:22.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614183 . 824943404
+
+
+2018-10-15 17:36:22.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614182 . 825277853
+
+
+2018-10-15 17:36:22.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  0 . 999665551
+
+
+2018-10-15 17:36:23.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 3 . 0
+
+
+2018-10-15 17:36:23.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614186 . 825155179
+
+
+2018-10-15 17:36:23.825  12031 140531430676288 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:36:23.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:23.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614184 . 825110686, time2 = 1539614186 . 825155179
+
+
+2018-10-15 17:36:23.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:116 executor run; insert task
+
+
+2018-10-15 17:36:23.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 4
+
+
+2018-10-15 17:36:23.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:23.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614185 . 824989474, time2 = 1539614184 . 825110686
+
+
+2018-10-15 17:36:23.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:23.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614185 . 824989474, time2 = 1539614184 . 825110686
+
+
+2018-10-15 17:36:23.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:23.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614186 . 825155179, time2 = 1539614184 . 825110686
+
+
+2018-10-15 17:36:23.825  12031 140531430676288 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:36:23.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614184 . 824978234
+
+
+2018-10-15 17:36:23.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614183 . 825308288
+
+
+2018-10-15 17:36:23.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  0 . 999669946
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 4 . 0
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614188 . 825182621
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614186 . 825155179, time2 = 1539614188 . 825182621
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:116 executor run; insert task
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 4
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614185 . 824989474, time2 = 1539614186 . 825155179
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614185 . 824989474, time2 = 1539614186 . 825155179
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614188 . 825182621, time2 = 1539614185 . 824989474
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614184 . 825110686
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614184 . 825307161
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 2 . 0
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614186 . 825327132
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TaskDestroy@executor/task.c:63 task destroy
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TaskDestroy@executor/task.c:71 task destroy end
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:121 executor run; destroy task
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 3
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614188 . 825182621, time2 = 1539614186 . 825155179
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614185 . 824989474
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614184 . 825370003
+
+
+2018-10-15 17:36:24.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  0 . 999619471
+
+
+2018-10-15 17:36:25.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 5 . 0
+
+
+2018-10-15 17:36:25.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614190 . 825170504
+
+
+2018-10-15 17:36:25.825  12031 140531430676288 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:36:25.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:25.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614186 . 825155179, time2 = 1539614190 . 825170504
+
+
+2018-10-15 17:36:25.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:116 executor run; insert task
+
+
+2018-10-15 17:36:25.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 3
+
+
+2018-10-15 17:36:25.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:25.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614190 . 825170504, time2 = 1539614188 . 825182621
+
+
+2018-10-15 17:36:25.825  12031 140531430676288 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:36:25.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614186 . 825155179
+
+
+2018-10-15 17:36:25.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614185 . 825216869
+
+
+2018-10-15 17:36:25.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  0 . 999938310
+
+
+2018-10-15 17:36:26.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 3 . 0
+
+
+2018-10-15 17:36:26.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614189 . 825413755
+
+
+2018-10-15 17:36:26.825  12031 140531430676288 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:36:26.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:26.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614188 . 825182621, time2 = 1539614189 . 825413755
+
+
+2018-10-15 17:36:26.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:116 executor run; insert task
+
+
+2018-10-15 17:36:26.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 3
+
+
+2018-10-15 17:36:26.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:26.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614189 . 825413755, time2 = 1539614190 . 825170504
+
+
+2018-10-15 17:36:26.825  12031 140531430676288 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:36:26.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614188 . 825182621
+
+
+2018-10-15 17:36:26.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614186 . 825463697
+
+
+2018-10-15 17:36:26.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  1 . 999718924
+
+
+2018-10-15 17:36:28.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 4 . 0
+
+
+2018-10-15 17:36:28.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614192 . 825403828
+
+
+2018-10-15 17:36:28.825  12031 140531430676288 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:36:28.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:28.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614189 . 825413755, time2 = 1539614192 . 825403828
+
+
+2018-10-15 17:36:28.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:116 executor run; insert task
+
+
+2018-10-15 17:36:28.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 3
+
+
+2018-10-15 17:36:28.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:28.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614192 . 825403828, time2 = 1539614190 . 825170504
+
+
+2018-10-15 17:36:28.825  12031 140531430676288 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:36:28.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614189 . 825413755
+
+
+2018-10-15 17:36:28.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614188 . 825492137
+
+
+2018-10-15 17:36:28.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  0 . 999921618
+
+
+2018-10-15 17:36:29.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 3 . 0
+
+
+2018-10-15 17:36:29.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614192 . 825629740
+
+
+2018-10-15 17:36:29.825  12031 140531430676288 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:36:29.825  12031 140531430676288 T First test TaskDestroy@executor/task.c:63 task destroy
+
+
+2018-10-15 17:36:29.825  12031 140531430676288 T First test TaskDestroy@executor/task.c:71 task destroy end
+
+
+2018-10-15 17:36:29.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:121 executor run; destroy task
+
+
+2018-10-15 17:36:29.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 2
+
+
+2018-10-15 17:36:29.825  12031 140531430676288 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:36:29.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614190 . 825170504
+
+
+2018-10-15 17:36:29.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614189 . 825783450
+
+
+2018-10-15 17:36:29.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  0 . 999387054
+
+
+2018-10-15 17:36:30.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 5 . 0
+
+
+2018-10-15 17:36:30.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614195 . 825394852
+
+
+2018-10-15 17:36:30.825  12031 140531430676288 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:36:30.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:30.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614192 . 825403828, time2 = 1539614195 . 825394852
+
+
+2018-10-15 17:36:30.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:116 executor run; insert task
+
+
+2018-10-15 17:36:30.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 2
+
+
+2018-10-15 17:36:30.825  12031 140531430676288 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:36:30.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614192 . 825403828
+
+
+2018-10-15 17:36:30.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614190 . 825470086
+
+
+2018-10-15 17:36:30.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  1 . 999933742
+
+
+2018-10-15 17:36:32.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 4 . 0
+
+
+2018-10-15 17:36:32.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614196 . 825552249
+
+
+2018-10-15 17:36:32.825  12031 140531430676288 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:36:32.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:32.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614195 . 825394852, time2 = 1539614196 . 825552249
+
+
+2018-10-15 17:36:32.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:116 executor run; insert task
+
+
+2018-10-15 17:36:32.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 2
+
+
+2018-10-15 17:36:32.825  12031 140531430676288 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:36:32.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614195 . 825394852
+
+
+2018-10-15 17:36:32.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614192 . 825578769
+
+
+2018-10-15 17:36:32.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  2 . 999816083
+
+
+2018-10-15 17:36:35.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 5 . 0
+
+
+2018-10-15 17:36:35.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614200 . 825597243
+
+
+2018-10-15 17:36:35.825  12031 140531430676288 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:36:35.825  12031 140531430676288 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:36:35.825  12031 140531430676288 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614196 . 825552249, time2 = 1539614200 . 825597243
+
+
+2018-10-15 17:36:35.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:116 executor run; insert task
+
+
+2018-10-15 17:36:35.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 2
+
+
+2018-10-15 17:36:35.825  12031 140531430676288 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:36:35.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614196 . 825552249
+
+
+2018-10-15 17:36:35.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614195 . 825827400
+
+
+2018-10-15 17:36:35.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  0 . 999724849
+
+
+2018-10-15 17:36:36.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 4 . 0
+
+
+2018-10-15 17:36:36.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614200 . 825789056
+
+
+2018-10-15 17:36:36.825  12031 140531430676288 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:36:36.825  12031 140531430676288 T First test TaskDestroy@executor/task.c:63 task destroy
+
+
+2018-10-15 17:36:36.825  12031 140531430676288 T First test TaskDestroy@executor/task.c:71 task destroy end
+
+
+2018-10-15 17:36:36.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:121 executor run; destroy task
+
+
+2018-10-15 17:36:36.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 1
+
+
+2018-10-15 17:36:36.825  12031 140531430676288 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:36:36.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614200 . 825597243
+
+
+2018-10-15 17:36:36.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614196 . 825864831
+
+
+2018-10-15 17:36:36.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  3 . 999732412
+
+
+2018-10-15 17:36:40.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 5 . 0
+
+
+2018-10-15 17:36:40.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614205 . 825823460
+
+
+2018-10-15 17:36:40.825  12031 140531430676288 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:36:40.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:116 executor run; insert task
+
+
+2018-10-15 17:36:40.825  12031 140531430676288 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 1
+
+
+2018-10-15 17:36:40.825  12031 140531430676288 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:36:40.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614205 . 825823460
+
+
+2018-10-15 17:36:40.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614200 . 825886491
+
+
+2018-10-15 17:36:40.825  12031 140531430676288 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  4 . 999936969
+
+
+2018-10-15 17:36:45.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 5 . 0
+
+
+2018-10-15 17:36:45.825  12031 140531430676288 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614210 . 825974752
+
+
+2018-10-15 17:36:45.825  12031 140531430676288 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:36:45.825  12031 140531430676288 T First test TaskDestroy@executor/task.c:63 task destroy
+
+
+2018-10-15 17:36:45.825  12031 140531430676288 T First test TaskDestroy@executor/task.c:71 task destroy end
+
+
+2018-10-15 17:36:45.826  12031 140531430676288 T First test ExecutorRun@executor/executor.c:121 executor run; destroy task
+
+
+2018-10-15 17:36:45.826  12031 140531430676288 T First test ExecutorRun@executor/executor.c:125 executor run end
+
+
+2018-10-15 17:36:45.826  12031 140531430676288 T First test ExecutorDestroy@executor/executor.c:68 destroy the executor
+
+
+2018-10-15 17:36:45.826  12031 140531430676288 T First test ExecutorDestroy@executor/executor.c:79 destroy the executor end
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test ExecutorCreate@executor/executor.c:29 create the executor
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test ExecutorCreate@executor/executor.c:56 create the executor end
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test ExecutorAppend@executor/executor.c:137 executor add
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCreate@executor/task.c:35 task create
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeConvert@executor/executeTime.c:46 time convert, time = 1.000000
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeConvert@executor/executeTime.c:51 time convert end, time = 1 . 0
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 1 . 0
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614223 . 385474150
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCreate@executor/task.c:51 task create end
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test ExecutorAppend@executor/executor.c:161 executor add end
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test ExecutorAppend@executor/executor.c:137 executor add
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCreate@executor/task.c:35 task create
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeConvert@executor/executeTime.c:46 time convert, time = 2.000000
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeConvert@executor/executeTime.c:51 time convert end, time = 2 . 0
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 2 . 0
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614224 . 385491725
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCreate@executor/task.c:51 task create end
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614223 . 385474150, time2 = 1539614224 . 385491725
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test ExecutorAppend@executor/executor.c:161 executor add end
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test ExecutorAppend@executor/executor.c:137 executor add
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCreate@executor/task.c:35 task create
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeConvert@executor/executeTime.c:46 time convert, time = 3.000000
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeConvert@executor/executeTime.c:51 time convert end, time = 3 . 0
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 3 . 0
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614225 . 385511131
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCreate@executor/task.c:51 task create end
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614223 . 385474150, time2 = 1539614225 . 385511131
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test ExecutorAppend@executor/executor.c:161 executor add end
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test ExecutorAppend@executor/executor.c:137 executor add
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCreate@executor/task.c:35 task create
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeConvert@executor/executeTime.c:46 time convert, time = 4.000000
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeConvert@executor/executeTime.c:51 time convert end, time = 4 . 0
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 4 . 0
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614226 . 385561781
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCreate@executor/task.c:51 task create end
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614224 . 385491725, time2 = 1539614226 . 385561781
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test ExecutorAppend@executor/executor.c:161 executor add end
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test ExecutorAppend@executor/executor.c:137 executor add
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCreate@executor/task.c:35 task create
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeConvert@executor/executeTime.c:46 time convert, time = 5.000000
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeConvert@executor/executeTime.c:51 time convert end, time = 5 . 0
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 5 . 0
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614227 . 385581803
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCreate@executor/task.c:51 task create end
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614224 . 385491725, time2 = 1539614227 . 385581803
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test ExecutorAppend@executor/executor.c:161 executor add end
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:90 executor run
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 5
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614225 . 385511131, time2 = 1539614224 . 385491725
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614225 . 385511131, time2 = 1539614224 . 385491725
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614227 . 385581803, time2 = 1539614224 . 385491725
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614227 . 385581803, time2 = 1539614226 . 385561781
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614223 . 385474150
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614222 . 385618732
+
+
+2018-10-15 17:37:2.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  0 . 999855418
+
+
+2018-10-15 17:37:3.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 1 . 0
+
+
+2018-10-15 17:37:3.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614224 . 385565048
+
+
+2018-10-15 17:37:3.385  12112 140406292318016 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:37:3.385  12112 140406292318016 T First test TaskDestroy@executor/task.c:63 task destroy
+
+
+2018-10-15 17:37:3.385  12112 140406292318016 T First test TaskDestroy@executor/task.c:71 task destroy end
+
+
+2018-10-15 17:37:3.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:121 executor run; destroy task
+
+
+2018-10-15 17:37:3.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 4
+
+
+2018-10-15 17:37:3.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:3.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614225 . 385511131, time2 = 1539614226 . 385561781
+
+
+2018-10-15 17:37:3.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:3.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614225 . 385511131, time2 = 1539614226 . 385561781
+
+
+2018-10-15 17:37:3.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:3.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614227 . 385581803, time2 = 1539614225 . 385511131
+
+
+2018-10-15 17:37:3.385  12112 140406292318016 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:37:3.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614224 . 385491725
+
+
+2018-10-15 17:37:3.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614223 . 385636664
+
+
+2018-10-15 17:37:3.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  0 . 999855061
+
+
+2018-10-15 17:37:4.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 2 . 0
+
+
+2018-10-15 17:37:4.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614226 . 385592488
+
+
+2018-10-15 17:37:4.385  12112 140406292318016 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:37:4.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:4.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614226 . 385561781, time2 = 1539614226 . 385592488
+
+
+2018-10-15 17:37:4.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:116 executor run; insert task
+
+
+2018-10-15 17:37:4.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 4
+
+
+2018-10-15 17:37:4.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:4.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614227 . 385581803, time2 = 1539614226 . 385561781
+
+
+2018-10-15 17:37:4.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:4.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614227 . 385581803, time2 = 1539614226 . 385561781
+
+
+2018-10-15 17:37:4.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:4.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614226 . 385592488, time2 = 1539614226 . 385561781
+
+
+2018-10-15 17:37:4.385  12112 140406292318016 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:37:4.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614225 . 385511131
+
+
+2018-10-15 17:37:4.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614224 . 385640446
+
+
+2018-10-15 17:37:4.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  0 . 999870685
+
+
+2018-10-15 17:37:5.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 3 . 0
+
+
+2018-10-15 17:37:5.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614228 . 385689596
+
+
+2018-10-15 17:37:5.385  12112 140406292318016 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:37:5.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:5.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614226 . 385592488, time2 = 1539614228 . 385689596
+
+
+2018-10-15 17:37:5.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:116 executor run; insert task
+
+
+2018-10-15 17:37:5.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 4
+
+
+2018-10-15 17:37:5.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:5.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614227 . 385581803, time2 = 1539614226 . 385592488
+
+
+2018-10-15 17:37:5.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:5.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614227 . 385581803, time2 = 1539614226 . 385592488
+
+
+2018-10-15 17:37:5.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:5.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614228 . 385689596, time2 = 1539614226 . 385592488
+
+
+2018-10-15 17:37:5.385  12112 140406292318016 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:37:5.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614226 . 385561781
+
+
+2018-10-15 17:37:5.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614225 . 385724800
+
+
+2018-10-15 17:37:5.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  0 . 999836981
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 4 . 0
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614230 . 385696820
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614228 . 385689596, time2 = 1539614230 . 385696820
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:116 executor run; insert task
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 4
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614227 . 385581803, time2 = 1539614228 . 385689596
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614227 . 385581803, time2 = 1539614228 . 385689596
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614230 . 385696820, time2 = 1539614227 . 385581803
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614226 . 385592488
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614226 . 385832107
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 2 . 0
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614228 . 385859806
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TaskDestroy@executor/task.c:63 task destroy
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TaskDestroy@executor/task.c:71 task destroy end
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:121 executor run; destroy task
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 3
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614230 . 385696820, time2 = 1539614228 . 385689596
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614227 . 385581803
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614226 . 385915760
+
+
+2018-10-15 17:37:6.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  0 . 999666043
+
+
+2018-10-15 17:37:7.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 5 . 0
+
+
+2018-10-15 17:37:7.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614232 . 385702537
+
+
+2018-10-15 17:37:7.385  12112 140406292318016 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:37:7.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:7.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614228 . 385689596, time2 = 1539614232 . 385702537
+
+
+2018-10-15 17:37:7.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:116 executor run; insert task
+
+
+2018-10-15 17:37:7.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 3
+
+
+2018-10-15 17:37:7.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:7.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614232 . 385702537, time2 = 1539614230 . 385696820
+
+
+2018-10-15 17:37:7.385  12112 140406292318016 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:37:7.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614228 . 385689596
+
+
+2018-10-15 17:37:7.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614227 . 385728790
+
+
+2018-10-15 17:37:7.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  0 . 999960806
+
+
+2018-10-15 17:37:8.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 3 . 0
+
+
+2018-10-15 17:37:8.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614231 . 385850769
+
+
+2018-10-15 17:37:8.385  12112 140406292318016 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:37:8.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:8.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614230 . 385696820, time2 = 1539614231 . 385850769
+
+
+2018-10-15 17:37:8.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:116 executor run; insert task
+
+
+2018-10-15 17:37:8.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 3
+
+
+2018-10-15 17:37:8.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:8.386  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614231 . 385850769, time2 = 1539614232 . 385702537
+
+
+2018-10-15 17:37:8.386  12112 140406292318016 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:37:8.386  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614230 . 385696820
+
+
+2018-10-15 17:37:8.386  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614228 . 386030689
+
+
+2018-10-15 17:37:8.386  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  1 . 999666131
+
+
+2018-10-15 17:37:10.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 4 . 0
+
+
+2018-10-15 17:37:10.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614234 . 385850672
+
+
+2018-10-15 17:37:10.385  12112 140406292318016 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:37:10.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:10.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614231 . 385850769, time2 = 1539614234 . 385850672
+
+
+2018-10-15 17:37:10.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:116 executor run; insert task
+
+
+2018-10-15 17:37:10.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:105 executor run ;PriorityQ size- 3
+
+
+2018-10-15 17:37:10.385  12112 140406292318016 T First test TaskCmpare@executor/task.c:107 task compare
+
+
+2018-10-15 17:37:10.385  12112 140406292318016 T First test TimeCompare@executor/executeTime.c:78 time compare time1 = 1539614234 . 385850672, time2 = 1539614232 . 385702537
+
+
+2018-10-15 17:37:10.385  12112 140406292318016 T First test TaskStart@executor/task.c:81 task start
+
+
+2018-10-15 17:37:10.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:92 time sleep, time to start =  1539614231 . 385850769
+
+
+2018-10-15 17:37:10.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:96 time sleep, current time =  1539614230 . 385938951
+
+
+2018-10-15 17:37:10.385  12112 140406292318016 T First test TimeSleep@executor/executeTime.c:103 time sleep, sleep time =  0 . 999911818
+
+
+2018-10-15 17:37:11.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:21 time add, apend = 3 . 0
+
+
+2018-10-15 17:37:11.385  12112 140406292318016 T First test TimeAdd@executor/executeTime.c:34 time add end, new time = 1539614234 . 385979436
+
+
+2018-10-15 17:37:11.385  12112 140406292318016 T First test TaskStart@executor/task.c:94 task start end
+
+
+2018-10-15 17:37:11.385  12112 140406292318016 T First test TaskDestroy@executor/task.c:63 task destroy
+
+
+2018-10-15 17:37:11.385  12112 140406292318016 T First test TaskDestroy@executor/task.c:71 task destroy end
+
+
+2018-10-15 17:37:11.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:121 executor run; destroy task
+
+
+2018-10-15 17:37:11.385  12112 140406292318016 T First test ExecutorRun@executor/executor.c:105 ex

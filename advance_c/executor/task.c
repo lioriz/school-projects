@@ -76,6 +76,8 @@ TaskStart
 ********************/ 
 int TaskStart(Task* _task)
 {
+    int funcOut;
+    
     ZLOG("First test", LOG_TRACE, "task start");
 
     if(IS_INVALID(_task))
@@ -85,11 +87,13 @@ int TaskStart(Task* _task)
 
     TimeSleep(_task->m_timeToStart);
 
+    funcOut = _task->m_taskFunk(_task->m_context);
+
     _task->m_timeToStart = TimeAdd(_task->m_period);
 
     ZLOG("First test", LOG_TRACE, "task start end");
 
-    return _task->m_taskFunk(_task->m_context);
+    return funcOut;
 }
 
 

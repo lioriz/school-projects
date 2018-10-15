@@ -2,7 +2,7 @@
 TARGET=vectorMU.out
 LIBS=ADS
 
-.PHONY: run clean gdb
+.PHONY: run clean gdb mklibs
 
 # General compilation flags
 
@@ -33,7 +33,10 @@ $(TARGET): $(OBJECTS) libs
 
 #let's link library files into a static library
 
-libs: libADS.a 
+libs: mklibs libADS.a 
+
+mklibs:
+	mkdir -p $(LIB_PATH)
 
 libADS.a: $(LIB_OBJ) 
 	ar rcs $(LIB_PATH)/libADS.a $(LIB_OBJ)
