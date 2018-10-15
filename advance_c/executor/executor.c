@@ -34,7 +34,7 @@ Executor* ExecutorCreate()
         return NULL;
     }
 
-    vec = Vector_Create(3, 4);
+    vec = Vector_Create(128, 32);
     if(NULL == vec)
     {
         free(exec);
@@ -100,7 +100,7 @@ ExecutorStat ExecutorRun(Executor* _executor)
         _executor->m_run = 1;
     }
 
-    while(Heap_Size(_executor->m_priorityQueue) && _executor->m_run)
+    while(PriorityQSize(_executor->m_priorityQueue) && _executor->m_run)
     {
         ZLOG("First test", LOG_TRACE, "executor run ;PriorityQ size- %d", PriorityQSize(_executor->m_priorityQueue));
 
@@ -169,8 +169,6 @@ ExecutorPause
 ********************/ 
 int ExecutorPause(Executor* _executor)
 {
-    char toContinue = 0;
-
     ZLOG("First test", LOG_TRACE, "executor pause ");
 
     if(NULL == _executor)
