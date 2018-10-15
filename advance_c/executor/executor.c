@@ -94,7 +94,6 @@ ExecutorStat ExecutorRun(Executor* _executor)
         return EXECUTOR_UNINITIALIZE;
     }
 
-<<<<<<< HEAD
     if(!_executor->m_run)
     {
         /*Do something after pause*/
@@ -102,9 +101,6 @@ ExecutorStat ExecutorRun(Executor* _executor)
     }
 
     while(Heap_Size(_executor->m_priorityQueue) && _executor->m_run)
-=======
-    while(PriorityQSize(_executor->m_priorityQueue) && _executor->m_run)
->>>>>>> 1e93405afd8dba8f702ec641312a0cd43061d8a4
     {
         ZLOG("First test", LOG_TRACE, "executor run ;PriorityQ size- %d", PriorityQSize(_executor->m_priorityQueue));
 
