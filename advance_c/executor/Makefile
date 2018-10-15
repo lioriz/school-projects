@@ -35,7 +35,7 @@ $(TARGET): $(OBJECTS) libs libsd
 
 libs: mklibs libADS.a 
 
-libsd: libADS.so
+libsd: mklibs libADS.so
 
 mklibs:
 	mkdir -p $(LIB_PATH)
@@ -44,7 +44,7 @@ libADS.a: $(LIB_OBJ)
 	ar rcs $(LIB_PATH)/libADS.a $(LIB_OBJ)
 	
 libADS.so:
-	gcc -shared $(LIB_SRC) -cdI$(INC_DIR) -fPIC -o $(LIB_PATH)/libADS.so
+	gcc -shared $(LIB_SRC) -I$(INC_DIR) -fPIC -o $(LIB_PATH)/libADS_EXECUTOR.so
     
 
 # Built-in recipe for link("include" is MAKE command), include call "depends"
@@ -56,8 +56,6 @@ include depends
 
 depends:
 	$(CC) -MM -I$(INC_DIR) $(SOURCES) $(LIB_SRC) > depends
-
-
 
 clean:
 	-rm $(TARGET) *.o depends
