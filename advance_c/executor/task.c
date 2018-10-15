@@ -8,6 +8,7 @@
 
 #include "task.h"
 #include "executeTime.h"
+#include "log.h"
 
 #define MAGIC 0xdeadbeaf
 #define UNMAGIC 0xfeadbeaf
@@ -31,6 +32,8 @@ Task* TaskCreate(TaskFunc _taskFunk, void* _context, double _period)
     TimeVar timeV;
     Task* tas;
 
+    ZLOG("First test", LOG_TRACE, "task create");
+
     tas = (Task*)malloc(sizeof(Task));
     if(NULL == tas)
     {
@@ -45,6 +48,8 @@ Task* TaskCreate(TaskFunc _taskFunk, void* _context, double _period)
     tas->m_timeToStart = TimeAdd(tas->m_period);
     tas->m_magic = MAGIC;
 
+    ZLOG("First test", LOG_TRACE, "task create end");
+
     return tas;
 }
 
@@ -55,11 +60,15 @@ void TaskDestroy(void* _task)
 {
     Task* task = (Task*)_task;
 
+    ZLOG("First test", LOG_TRACE, "task destroy");
+
      if(!IS_INVALID(task))
      {
          (task)->m_magic = UNMAGIC;
          free(task);
      }
+
+     ZLOG("First test", LOG_TRACE, "task destroy end");
 }
 
 /********************
@@ -67,6 +76,8 @@ TaskStart
 ********************/ 
 int TaskStart(Task* _task)
 {
+    ZLOG("First test", LOG_TRACE, "task start");
+
     if(IS_INVALID(_task))
     {
         return 0;
@@ -75,6 +86,8 @@ int TaskStart(Task* _task)
     TimeSleep(_task->m_timeToStart);
 
     _task->m_timeToStart = TimeAdd(_task->m_period);
+
+    ZLOG("First test", LOG_TRACE, "task start end");
 
     return _task->m_taskFunk(_task->m_context);
 }
@@ -86,6 +99,8 @@ TaskCmpare
 int TaskCmpare(const void* _task_1, const void* _task_2)
 {
     Task *task1, *task2;
+
+    ZLOG("First test", LOG_TRACE, "task compare");
 
     task1 = (Task*)_task_1;
     task2 = (Task*)_task_2;

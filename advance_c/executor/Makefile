@@ -21,7 +21,7 @@ CFLAGS+=-I$(INC_DIR)
 
 # The tests .c files in this directory are my sources and the functions are going to library
 SOURCES=executorMU.c
-LIB_SRC=executor.c executeTime.c task.c 
+LIB_SRC=executor.c executeTime.c task.c priorityQueue.c
 
 # All .o files in this directory are my objects
 OBJECTS=$(SOURCES:.c=.o)
