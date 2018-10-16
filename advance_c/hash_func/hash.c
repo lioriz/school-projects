@@ -157,7 +157,7 @@ ListItr PairItrFind(List* _list, EqualityFunction _keysEqualFunc, void* _key)
 /*********************
 PairCreate
 **********************/
-Pair* PairCreate(const void* _key, const void* _value)
+static Pair* PairCreate(void* _key, void* _value)
 {	
 	Pair* pair;
 	
@@ -199,7 +199,7 @@ Map_Result PairInsert(HashMap* _hash, Pair* _pair)
 		++_hash->m_nOfBuckets;
 	}
 	
-	List_PushHead(_hash->m_buckets[index], pair);
+	List_PushHead(_hash->m_buckets[index], _pair);
 	++_hash->m_nOfItems;
 	
 	return MAP_SUCCESS;
@@ -212,15 +212,14 @@ Map_Result MovePairs(HashMap* _map, HashMap* _newHash)
 {
 	size_t hashSize, listSize;
 	Pair* pair;
-	status status;
 	
 	for(hashSize = 0 ; hashSize < _map->m_size ; ++hashSize)
 	{
-		if(_map->m_buckets[i])
+		if(_map->m_buckets[hashSize])
 		{
-			for(listSize = List_size(_map->m_buckets[i]) ; listSize > 0 ; --listSize)
+			for(listSize = List_size(_map->m_buckets[hashSize]) ; listSize > 0 ; --listSize)
 			{
-				if(List_popHead(_map->m_buckets[i], &pair) != LIST_SUCCESS || PairInsert(_newHash, pair)!= MAP_SUCCESS)
+				if(List_popHead(_map->m_buckets[hashSize], &pair) != LIST_SUCCESS || PairInsert(_newHash, pair)!= MAP_SUCCESS)
 				{
 					return MAP_ALLOCATION_ERROR;
 				}
