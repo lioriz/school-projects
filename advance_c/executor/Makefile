@@ -28,25 +28,19 @@ OBJECTS=$(SOURCES:.c=.o)
 LIB_OBJ=$(LIB_SRC:.c=.o)
 
 # The default command, compile all the sources
-$(TARGET): $(OBJECTS) libs libsd
-	$(CC) $(OBJECTS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -l ADS   
+$(TARGET): $(OBJECTS) libs
+	$(CC) $(OBJECTS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -lADS -lexe  
 
 #let's link library files into a static library
 
 libs: mklibs libADS.a 
 
-libsd: mklibs libADS.so
-
 mklibs:
 	mkdir -p $(LIB_PATH)
 
 libADS.a: $(LIB_OBJ) 
-	ar rcs $(LIB_PATH)/libADS.a $(LIB_OBJ)
+	ar rcs $(LIB_PATH)/libexe.a $(LIB_OBJ)
 	
-libADS.so:
-	gcc -shared $(LIB_SRC) -I$(INC_DIR) -fPIC -o $(LIB_PATH)/libADS_EXECUTOR.so
-    
-
 # Built-in recipe for link("include" is MAKE command), include call "depends"
 
 include depends
