@@ -13,14 +13,13 @@ CFLAGS=-ansi -pedantic -Wall -Werror -g
 LDFLAGS=-g
 
 # Include directory
-INC_DIR=../include
+INC_DIR=./include
 LIB_PATH=../../LIB
 CFLAGS+=-I$(INC_DIR) 
 
 
 # The tests .c files in this directory are my sources and the functions are going to library
 SOURCES=calculate.c
-LIB_SRC=sub.c add.c molty.c div.c
 
 # All .o files in this directory are my objects
 OBJECTS=$(SOURCES:.c=.o)
@@ -28,17 +27,20 @@ LIB_OBJ=$(LIB_SRC:.c=.o)
 
 # The default command, compile all the sources
 $(TARGET): $(OBJECTS) libs
-	$(CC) $(OBJECTS) -o $(TARGET) 
+	$(CC) $(OBJECTS) -o $(TARGET) -ldl
 
 #let's link library files into a static library
 
-libs: mklibs libADS.a 
+libs: mklibs libcal.a 
 
 mklibs:
 	mkdir -p $(LIB_PATH)
 
-libADS.a: $(LIB_OBJ) 
-	gcc -shared -I../include/ $(LIB_PATH) -fPIC -o ../LIB/libCalOp.so
+libcal.a: $(LIB_OBJ) 
+	$(CC) -shared -I$(INC_DIR) sub.c -fPIC -o $(LIB_PATH)/libsub.so
+	$(CC) -shared -I$(INC_DIR) add.c -fPIC -o $(LIB_PATH)/libadd.so
+	$(CC) -shared -I$(INC_DIR) multy.c -fPIC -o $(LIB_PATH)/libmulty.so
+	$(CC) -shared -I$(INC_DIR) div.c -fPIC -o $(LIB_PATH)/libdiv.so
 	
 # Built-in recipe for link("include" is MAKE command), include call "depends"
 
