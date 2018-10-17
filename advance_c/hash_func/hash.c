@@ -73,9 +73,9 @@ void PrimeCapacity(size_t* _capacity)
 }
 
 /*********************
-BusketInit
+HashInit
 **********************/
-void BusketInit(HashMap* _hash, size_t _capacity, HashFunction _hashFunc, EqualityFunction _keysEqualFunc)
+void HashInit(HashMap* _hash, size_t _capacity, HashFunction _hashFunc, EqualityFunction _keysEqualFunc)
 {
 	int i;
 	
@@ -217,15 +217,15 @@ Map_Result MovePairs(HashMap* _map, HashMap* _newHash)
 	{
 		if(_map->m_buckets[hashSize])
 		{
-			for(listSize = List_size(_map->m_buckets[hashSize]) ; listSize > 0 ; --listSize)
+			for(listSize = List_Size(_map->m_buckets[hashSize]) ; listSize > 0 ; --listSize)
 			{
-				if(List_popHead(_map->m_buckets[hashSize], &pair) != LIST_SUCCESS || PairInsert(_newHash, pair)!= MAP_SUCCESS)
+				if(List_PopHead(_map->m_buckets[hashSize], (void**)&pair) != LIST_SUCCESS || PairInsert(_newHash, pair)!= MAP_SUCCESS)
 				{
 					return MAP_ALLOCATION_ERROR;
 				}
 			}
 			
-			List_Destroy(_map->m_buckets[i], NULL);	
+			List_Destroy(&(_map->m_buckets[hashSize]), NULL);	
 		}
 	}
 	return MAP_SUCCESS;
@@ -256,14 +256,14 @@ Pair_Key_Val_Destroy
 **********************/
 int Pair_Key_Val_Destroy(void* _pair, void* _destroyFuncs)
 {
-	if((*(KeyValDestroy*)_destroyFuncs)->m_keyDestroy)
+	if(((KeyValDestroy*)_destroyFuncs)->m_keyDestroy)
 	{
-		(*(KeyValDestroy*)_destroyFuncs)->m_keyDestroy(_pair->m_key);
+		((KeyValDestroy*)_destroyFuncs)->m_keyDestroy(((Pair*)_pair)->m_key);
 	}
 	
-	if((*(KeyValDestroy*)_destroyFuncs)->m_valDestroy)
+	if(((KeyValDestroy*)_destroyFuncs)->m_valDestroy)
 	{
-		(*(KeyValDestroy*)_destroyFuncs)->m_valDestroy(_pair->m_item);
+		((KeyValDestroy*)_destroyFuncs)->m_valDestroy(((Pair*)_pair)->m_item);
 	}
 	
 	free(_pair);
@@ -273,16 +273,16 @@ int Pair_Key_Val_Destroy(void* _pair, void* _destroyFuncs)
 /*********************
 HashMap_Destroy
 **********************/
-void HashMap_Destroy(HashMap** _map, void (*_keyDestroy)(void* _key), void (*_valDestroy)(void* _value))
+void HashMap_Destroy(HashMap** _map, keyDestroy _key, valDestroy _value)
 {
 	int i;
-	KeyValDestroy* destroyFuncs;
+	KeyValDestroy destroyFuncs;
 	ListItr begin, end;
 
 	if(!IS_INVALID(*_map) || _map == NULL)
 	{
-		destroyFuncs_s->m_keyDestroy = _key;
-		destroyFuncs_s->m_valDestroy = _value;
+		destroyFuncs_s.m_keyDestroy = _key;
+		destroyFuncs_s.m_valDestroy = _value;
 
 		for(i = 0 ; i < (*_map)->m_size ; ++i)
 		{
@@ -293,7 +293,7 @@ void HashMap_Destroy(HashMap** _map, void (*_keyDestroy)(void* _key), void (*_va
 				
 				ListItr_ForEach(begin, end, Pair_Key_Val_Destroy, destroyFuncs);
 
-				List_Destroy((*_map)->m_buckets[i], NULL);
+				List_Destroy(&((*_map)->m_buckets[i]), NULL);
 			}
 		}
 		
