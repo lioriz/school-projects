@@ -5,6 +5,7 @@
 # include "HashMap.h"
 #include "list.h"
 #include "list_itr.h"
+#include "list_functions.h"
 
 #define MAGIC 0xdeadbeaf
 #define UNMAGIC 0xfeadbeaf
