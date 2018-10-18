@@ -1,22 +1,87 @@
-# include <stdio.h>
-# include <stddef.h>
+#include <stdio.h>
+#include <string.h>
 
-void foo(size_t a, size_t b, size_t c, size_t d, size_t e, size_t f, size_t g)
+/*0x7fffffffdb88*/
+
+
+void foo1 (size_t arg1, size_t arg2, size_t arg3, size_t arg4, size_t arg5, size_t arg6, size_t arg7, size_t arg8);
+
+void foo2()
 {
-    printf("address %d, %x, value %lu\n", &a, &a, a);
-    printf("address %d, %x, value %lu\n", &b, &b, b);
-    printf("address %d, %x, value %lu\n", &c, &c, c);
-    printf("address %d, %x, value %lu\n", &d, &d, d);
-    printf("address %d, %x, value %lu\n", &e, &e, e);
-    printf("address %d, %x, value %lu\n", &f, &f, f);
-    printf("address %d, %x, value %lu\n", &g, &g, g);
-    printf("address %d, %x, value %lu\n", ((&g) - 1), ((&g) - 1), *((&g) - 1));
-
+	printf("hack\n\n\n");
 }
+
 
 int main()
 {
-    foo(1, 2, 3, 4, 5, 6, 7);
+	
+	foo1(1, 2, 3, 4, 5, 6, 7, 8);	
+	printf("\n");
+	
+	return 0;
+}
 
-    return 0;
+
+void foo1 (size_t arg1, size_t arg2, size_t arg3, size_t arg4, size_t arg5, size_t arg6, size_t arg7, size_t arg8)
+{
+	size_t* ptr = &arg8;
+	
+	printf("main\t%p\n\n", main);	
+	
+	*(ptr + 2) = foo2;
+
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+	--ptr;
+	printf("Address %p\tValue\t%d\t\t%p \n", ptr, *ptr, *ptr);
+
+	
+	
 }
