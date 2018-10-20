@@ -86,27 +86,49 @@ void PoolDestroy(Pool* _pool)
 /*********************
 FindBestFree
 *********************/
-void* FindBestFree(Pool* _pool, size_t _size)
+void* FindBestFree(Pool* _pool, size_t* _size, void** _bestPrev)
 {
-    void *bestFree = NULL, *nextFree = _pool->m_firstFree;
-    size_t freeSize;
+    void *bestFree = NULL, *nextFree = _pool->m_firstFree, *prevFree = NULL;
+    size_t freeSize, bestSize;
 
-    if(_size % sizeof(size_t))
+    if(*_size % sizeof(size_t))
     {
-        _size = _size + sizeof(size_t) - _size % sizeof(size_t);
+        *_size = *_size + sizeof(size_t) - *_size % sizeof(size_t);
     }
 
-    do
+    while(nextFree)
     {
-        freeSize = *(size_t*)((char*)nextFree;
-        if(freeSize >= _size)
+        
+        freeSize = *(size_t*)((char*)nextFree - sizeof(size_t));
+        if(freeSize >= *_size)
         {
+            if(bestFree == NULL || bestSize > freeSize)
+            {
+                bestFree = nextFree;
+                bestSize = freeSize;
+                *_bestPrev = prevFree;
+            }
 
+            if(freeSize == *_size)
+            {
+                break;
+            }
+            
+            prevFree = nextFree;
+            nextFree = *(void**)nextFree;
         }
 
-    }while(nextFree);
+    }
 
     return bestFree;
+}
+
+/*********************
+AllocateFreeSpace
+*********************/
+void AllocateFreeSpace(Pool* _pool, size_t _size, void* _myMalloc ,void* _bestPrev)
+{
+
 }
 
 /*********************
@@ -114,12 +136,21 @@ MyMalloc
 *********************/
 void* MyMalloc(Pool* _pool, size_t _size)
 {
+    void *myMalloc, *bestPrev;
+    
     if(ISINVALID(_pool) || _pool->m_size == 0)
     {
         return NULL;
     }
 
-    return FindBestFree(_pool, _size);
+    myMalloc = FindBestFree(_pool, &_size, &_bestPrev);
+    
+    if(myMalloc)
+    {
+        AllocateFreeSpace(_pool, _size, myMalloc, _bestPrev);
+    }
+    
+    return myMalloc;
 }
 /*********************
 MyFree
