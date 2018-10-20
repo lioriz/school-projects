@@ -5,10 +5,14 @@
 
 typedef struct Pool Pool;
 
-Pool* CreatePool(size_t _bufSize, size_t _nOfBuufs);
+Pool* PoolCreate(size_t _bufSize, size_t _nOfBuufs);
 
-void* MyMalloc(Pool _pool);
+void PoolDestroy(Pool* _pool);
 
-void MyFree(Pool _pool, void* _poolPtr);
+void* MyMalloc(Pool* _pool);
+
+void MyFree(Pool* _pool, void* _poolPtr);
+
+size_t NumOfBufs(Pool* _pool);
 
 #endif /*__ALLOCATOR_H__*/
