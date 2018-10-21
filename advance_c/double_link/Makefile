@@ -1,6 +1,7 @@
 # this is my target
 TARGET = listMU.out
-.PHONY: run clean gdb
+
+.PHONY: run clean gdb mklibs
 
 # General compilation flags
 
@@ -12,21 +13,34 @@ CFLAGS = -ansi -pedantic -Wall -Werror -g
 LDFLAGS = -g
 
 # Include directory
-INC_DIR = ../include
+INC_DIR=../../include
+LIB_PATH=../../LIB
+CFLAGS+=-I$(INC_DIR) 
 
-CFLAGS += -I$(INC_DIR)
 
+# The tests .c files in this directory are my sources and the functions are going to library
+SOURCES=listMU.c
+LIB_SRC=list.c list_func.c
 
-# All .c files in this directory are my sources
-SOURCES = $(wildcard *.c)
 # All .o files in this directory are my objects
-OBJECTS = $(SOURCES:.c=.o)
+OBJECTS=$(SOURCES:.c=.o)
+LIB_OBJ=$(LIB_SRC:.c=.o)
 
 # The default command, compile all the sources
-$(TARGET): $(OBJECTS)
-	$(CC) $(OBJECTS) -o $(TARGET) 
+$(TARGET): $(OBJECTS) libs
+	$(CC) $(OBJECTS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -l ADS
 
 # Built-in recipe for link("include" is MAKE command), include call "depends"
+
+#let's link library files into a static library
+
+libs: mklibs libADS.a 
+
+mklibs:
+	mkdir -p $(LIB_PATH)
+
+libADS.a: $(LIB_OBJ) 
+	ar rcs $(LIB_PATH)/libADS.a $(LIB_OBJ)
 
 include depends
 

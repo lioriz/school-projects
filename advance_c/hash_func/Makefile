@@ -2,7 +2,7 @@
 TARGET=hashMU.out
 LIBS=ADS
 
-.PHONY: run clean gdb
+.PHONY: run clean gdb mklibs
 
 # General compilation flags
 
@@ -29,11 +29,14 @@ LIB_OBJ=$(LIB_SRC:.c=.o)
 
 # The default command, compile all the sources
 $(TARGET): $(OBJECTS) libs
-	$(CC) $(OBJECTS) -o $(TARGET)  -L$(LIB_PATH) -l ADS   
+	$(CC) $(OBJECTS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -lADS   
 
 #let's link library files into a static library
 
-libs: libADS.a 
+libs: mklibs libADS.a 
+
+mklibs:
+	mkdir -p $(LIB_PATH)
 
 libADS.a: $(LIB_OBJ) 
 	ar rcs $(LIB_PATH)/libADS.a $(LIB_OBJ)

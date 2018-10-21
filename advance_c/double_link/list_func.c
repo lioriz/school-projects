@@ -94,7 +94,8 @@ ListItr ListItr_Splice(ListItr _dest, ListItr _begin, ListItr _end)
 ListItr_Merge
 ******************/
 ListItr ListItr_Merge(ListItr _destBegin, ListItr _firstBegin, ListItr _firstEnd,
-			ListItr _secondBegin, ListItr _secondEnd, LessFunction _less)
+			ListItr _secondBegin, ListItr _secondEnd, LessFunction _less);
+/*
 {
 	ListItr itr;
 	
@@ -103,7 +104,7 @@ ListItr ListItr_Merge(ListItr _destBegin, ListItr _firstBegin, ListItr _firstEnd
 		
 	}
 }
-
+*/
 
 
 
