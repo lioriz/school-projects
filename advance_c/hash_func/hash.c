@@ -38,10 +38,6 @@ struct HashMap
     EqualityFunction m_keysEqualFunc;/**< The key compare fanction*/
 };
 
-
-static KeyValDestroy destroyFuncs_s;
-
-
 /*********************
 IsPrime
 **********************/
@@ -284,8 +280,8 @@ void HashMap_Destroy(HashMap** _map, keyDestroy _key, valDestroy _value)
 
 	if(!IS_INVALID(*_map) || _map == NULL)
 	{
-		destroyFuncs_s.m_keyDestroy = _key;
-		destroyFuncs_s.m_valDestroy = _value;
+		destroyFuncs.m_keyDestroy = _key;
+		destroyFuncs.m_valDestroy = _value;
 
 		for(i = 0 ; i < (*_map)->m_size ; ++i)
 		{
@@ -331,8 +327,8 @@ Map_Result HashMap_Rehash(HashMap *_map, size_t newCapacity)
 	
 	if(status == MAP_SUCCESS)
 	{
-		free(_map);
-		_map = newHash;
+		*_map = *newHash;
+		free(newHash);
 	}
 
 	return status;
@@ -345,7 +341,7 @@ Map_Result HashMap_Insert(HashMap* _map, const void* _key, const void* _value)
 	Pair* pair;
 	Map_Result status;
 
-	if(IS_INVALID(_map) || _key == NULL)
+	if(IS_INVALID(_map))
 	{
 		return MAP_UNINITIALIZED_ERROR;
 	}
@@ -395,33 +391,76 @@ Map_Result RemovePair(HashMap* _map, size_t _index, ListItr _itr, void** _pValue
 }
 
 /*********************
+keyFind
+**********************/
+Map_Result keyFind(size_t* index, ListItr* itr, HashMap* _map, const void* _searchKey)
+{
+	if(IS_INVALID(_map))
+	{
+		return MAP_UNINITIALIZED_ERROR;
+	}
+	
+	if(_searchKey == NULL)
+	{
+		return MAP_KEY_NULL_ERROR;
+	}
+
+	*index = KeyIndex(_map, (void*)_searchKey);
+
+	if(_map->m_buckets[*index] == NULL)
+	{
+		return MAP_KEY_NOT_FOUND_ERROR;
+	}
+	
+	*itr = PairItrFind(_map->m_buckets[*index], _map->m_keysEqualFunc, (void*)_searchKey);
+
+	if(!*itr)
+	{
+		return MAP_KEY_NOT_FOUND_ERROR;
+	}
+
+	return MAP_SUCCESS;
+}
+
+/*********************
 HashMap_Remove
 **********************/
 Map_Result HashMap_Remove(HashMap* _map, const void* _searchKey, void** _pValue)
 {
 	ListItr itr;
 	size_t index;
+	Map_Result status;
 
-	index = KeyIndex(_map, (void*)_searchKey);
+	status = keyFind(&index, &itr, _map, _searchKey);
 
-	if(_map->m_buckets[index] == NULL)
+	if(status == MAP_SUCCESS)
 	{
-		return MAP_KEY_NOT_FOUND_ERROR;
+		RemovePair(_map, index, itr, _pValue);
 	}
 	
-	itr = PairItrFind(_map->m_buckets[index], _map->m_keysEqualFunc, (void*)_searchKey);
-
-	if(!itr)
-	{
-		return MAP_KEY_NOT_FOUND_ERROR;
-	}
-
-	return RemovePair(_map, index, itr, _pValue);	
+	return status;
 }
 
 
 
+/*********************
+HashMap_Find
+**********************/
+Map_Result HashMap_Find(const HashMap* _map, const void* _key, void** _pValue)
+{
+	ListItr itr;
+	size_t index;
+	Map_Result status;
 
+	status = keyFind(&index, &itr, (HashMap*)_map, _key);
+
+	if(status == MAP_SUCCESS)
+	{
+		*_pValue = ListItr_Get(itr);
+	}
+	
+	return status;
+}
 
 
 

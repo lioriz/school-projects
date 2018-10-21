@@ -20,7 +20,7 @@ CFLAGS+=-I$(INC_DIR)
 
 
 # The tests .c files in this directory are my sources and the functions are going to library
-SOURCES=hashMU.c
+SOURCES=hashMU.c hash.c
 LIB_SRC=hash.c
 
 # All .o files in this directory are my objects

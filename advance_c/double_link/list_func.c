@@ -56,7 +56,7 @@ ListItr ListItr_ForEach(ListItr _begin, ListItr _end, ListActionFunction _action
 		return 0;
 	}
 	
-	for(; ListItr_Equals(_begin , _end) != 0 ; _begin = ListItr_Next(_begin))
+	for(; !ListItr_Equals(_begin , _end) ; _begin = ListItr_Next(_begin))
 	{
 		if(!_action(ListItr_Get(_begin), _context))
 		{
