@@ -163,6 +163,7 @@ UNIT(multiple_remove_check_value)
 	for(i = 0 ; i < NUM_OF_TEST ; ++i)
 	{
 		status = HashMap_Remove(map, &key[i], (void**)&ptrVal);
+		ASSERT_THAT(status == MAP_SUCCESS);
 		ASSERT_THAT(*ptrVal == i);
 	}
 
@@ -171,15 +172,12 @@ UNIT(multiple_remove_check_value)
 		status = HashMap_Insert(map, &key[i], &value[i]);
 	}
 		
-	for(i = 0 ; i < NUM_OF_TEST ; ++i)
-	{
-		status = HashMap_Rehash(map, 8 + i);
-		ASSERT_THAT(status == MAP_SUCCESS);
-	}
+	status = HashMap_Rehash(map, 20);
 
 	for(i = 0 ; i < NUM_OF_TEST ; ++i)
 	{
 		status = HashMap_Remove(map, &key[i], (void**)&ptrVal);
+		ASSERT_THAT(status == MAP_SUCCESS);
 		ASSERT_THAT(*ptrVal == i);
 	}
 
@@ -187,43 +185,55 @@ UNIT(multiple_remove_check_value)
 
 END_UNIT
 
-
-/*
-
-Map_Result HashMap_Remove(HashMap* _map, const void* _searchKey, void** _pValue);
-{
-	ListItr itr;
-	size_t index;
-
-	if(IS_INVALID(_map))
-	{
-		return MAP_UNINITIALIZED_ERROR;
-	}
+UNIT(size_find_check)
 	
-	if(_searchKey == NULL)
-	{
-		return MAP_KEY_NULL_ERROR;
-	}
+	HashMap* map;
+	Map_Result status;
+	int i, key[NUM_OF_TEST], value[NUM_OF_TEST], *ptrVal;
 
-	index = KeyIndex(_map, (void*)_searchKey);
+	map = HashMap_Create(7, HashFunc1, EqualityFunc1);
 
-	if(_map->m_buckets[index] == NULL)
-	{
-		return MAP_KEY_NOT_FOUND_ERROR;
-	}
+	KeyValInit(key, value, NUM_OF_TEST);
 	
-	itr = PairItrFind(_map->m_buckets[index], _map->m_keysEqualFunc, (void*)_searchKey);
-
-	if(!itr)
+	for(i = 0 ; i < NUM_OF_TEST ; ++i)
 	{
-		return MAP_KEY_NOT_FOUND_ERROR;
+		HashMap_Insert(map, &key[i], &value[i]);
+		ASSERT_THAT(HashMap_Size(map) == i + 1);
 	}
 
-	return RemovePair(_map, index, itr, _pValue);	
-}
+	for(i = 0 ; i < NUM_OF_TEST ; ++i)
+	{
+		status = HashMap_Find(map, &key[i], (void**)&ptrVal);
+		ASSERT_THAT(status == MAP_SUCCESS);
+		ASSERT_THAT(*ptrVal == value[i]);
+	}
+
+	for(i = 0 ; i < 7 ; ++i)
+	{
+		HashMap_Remove(map, &key[i], (void**)&ptrVal);
+		ASSERT_THAT(HashMap_Size(map) == NUM_OF_TEST - i - 1);
+	}
+
+	for(i = 0 ; i < 7 ; ++i)
+	{
+		HashMap_Insert(map, &key[i], &value[i]);
+		ASSERT_THAT(HashMap_Size(map) == NUM_OF_TEST - 7 + i + 1);
+	}
+
+	HashMap_Rehash(map, 8 + i);
+	ASSERT_THAT(HashMap_Size(map) == NUM_OF_TEST);
+
+	for(i = 0 ; i < NUM_OF_TEST ; ++i)
+	{
+		status = HashMap_Find(map, &key[i], (void**)&ptrVal);
+		ASSERT_THAT(status == MAP_SUCCESS);
+		ASSERT_THAT(*ptrVal == value[i]);
+	}
 
 
-*/
+	HashMap_Destroy(&map, NULL, NULL);
+
+END_UNIT
 
 
 TEST_SUITE(framework test)
@@ -232,6 +242,7 @@ TEST_SUITE(framework test)
 	TEST(normal_tests)
 	TEST(multiple_insert_rehash)
 	TEST(multiple_remove_check_value)
+	TEST(size_find_check)
 
 END_SUITE
 

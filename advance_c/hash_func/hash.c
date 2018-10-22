@@ -207,47 +207,26 @@ MovePairs
 **********************/
 Map_Result MovePairs(HashMap* _map, HashMap* _newHash)
 {
-	size_t hashSize, listSize;
+	size_t hashIndex, listSize;
 	Pair* pair;
 	
-	for(hashSize = 0 ; hashSize < _map->m_size ; ++hashSize)
+	for(hashIndex = 0 ; hashIndex < _map->m_size ; ++hashIndex)
 	{
-		if(_map->m_buckets[hashSize])
+		if(_map->m_buckets[hashIndex])
 		{
-			for(listSize = List_Size(_map->m_buckets[hashSize]) ; listSize > 0 ; --listSize)
+			for(listSize = List_Size(_map->m_buckets[hashIndex]) ; listSize > 0 ; --listSize)
 			{
-				if(List_PopHead(_map->m_buckets[hashSize], (void**)&pair) != LIST_SUCCESS || PairInsert(_newHash, pair)!= MAP_SUCCESS)
+				if(List_PopHead(_map->m_buckets[hashIndex], (void**)&pair) != LIST_SUCCESS || PairInsert(_newHash, pair)!= MAP_SUCCESS)
 				{
 					return MAP_ALLOCATION_ERROR;
 				}
 			}
 			
-			List_Destroy(&(_map->m_buckets[hashSize]), NULL);	
+			List_Destroy(&(_map->m_buckets[hashIndex]), NULL);	
 		}
 	}
 	return MAP_SUCCESS;
 }
-   
-/****************************************************************************************/
-/*********************
-HashMap_Create
-**********************/
-HashMap* HashMap_Create(size_t _capacity, HashFunction _hashFunc, EqualityFunction _keysEqualFunc)
-{
-    HashMap* hash;
-	
-	hash = HashAllocation(_capacity, _hashFunc, _keysEqualFunc);
-	
-	if(hash == NULL)
-	{
-		return hash;
-	}
-	
-    HashInit(hash, _capacity, _hashFunc, _keysEqualFunc);
-    
-    return hash;
-}
-
 /*********************
 Pair_Key_Val_Destroy
 **********************/
@@ -269,6 +248,82 @@ int Pair_Key_Val_Destroy(void* _pair, void* _destroyFuncs)
 	
 	return 1;
 }
+   
+/*********************
+RemovePair
+**********************/
+Map_Result RemovePair(HashMap* _map, size_t _index, ListItr _itr, void** _pValue)
+{
+	Pair* pair;
+	
+	if(List_Size(_map->m_buckets[_index]) == 1)
+	{
+		--_map->m_nOfBuckets;
+	}
+
+	--_map->m_nOfItems;
+
+	pair = ListItr_Remove(_itr);
+
+	*_pValue = pair->m_item;
+
+	free(pair);
+
+	return MAP_SUCCESS;
+}
+
+/*********************
+keyFind
+**********************/
+Map_Result keyFind(size_t* index, ListItr* itr, HashMap* _map, const void* _searchKey)
+{
+	if(IS_INVALID(_map))
+	{
+		return MAP_UNINITIALIZED_ERROR;
+	}
+	
+	if(_searchKey == NULL)
+	{
+		return MAP_KEY_NULL_ERROR;
+	}
+
+	*index = KeyIndex(_map, (void*)_searchKey);
+
+	if(_map->m_buckets[*index] == NULL)
+	{
+		return MAP_KEY_NOT_FOUND_ERROR;
+	}
+	
+	*itr = PairItrFind(_map->m_buckets[*index], _map->m_keysEqualFunc, (void*)_searchKey);
+
+	if(!*itr)
+	{
+		return MAP_KEY_NOT_FOUND_ERROR;
+	}
+
+	return MAP_SUCCESS;
+}
+
+/****************************************************************************************/
+/*********************
+HashMap_Create
+**********************/
+HashMap* HashMap_Create(size_t _capacity, HashFunction _hashFunc, EqualityFunction _keysEqualFunc)
+{
+    HashMap* hash;
+	
+	hash = HashAllocation(_capacity, _hashFunc, _keysEqualFunc);
+	
+	if(hash == NULL)
+	{
+		return hash;
+	}
+	
+    HashInit(hash, _capacity, _hashFunc, _keysEqualFunc);
+    
+    return hash;
+}
+
 /*********************
 HashMap_Destroy
 **********************/
@@ -333,6 +388,7 @@ Map_Result HashMap_Rehash(HashMap *_map, size_t newCapacity)
 
 	return status;
 }
+
 /*********************
 HashMap_Insert
 **********************/
@@ -368,61 +424,6 @@ Map_Result HashMap_Insert(HashMap* _map, const void* _key, const void* _value)
 }
 
 /*********************
-RemovePair
-**********************/
-Map_Result RemovePair(HashMap* _map, size_t _index, ListItr _itr, void** _pValue)
-{
-	Pair* pair;
-	
-	if(List_Size(_map->m_buckets[_index]) == 1)
-	{
-		--_map->m_nOfBuckets;
-	}
-
-	--_map->m_nOfItems;
-
-	pair = ListItr_Remove(_itr);
-
-	*_pValue = pair->m_item;
-
-	free(pair);
-
-	return MAP_SUCCESS;
-}
-
-/*********************
-keyFind
-**********************/
-Map_Result keyFind(size_t* index, ListItr* itr, HashMap* _map, const void* _searchKey)
-{
-	if(IS_INVALID(_map))
-	{
-		return MAP_UNINITIALIZED_ERROR;
-	}
-	
-	if(_searchKey == NULL)
-	{
-		return MAP_KEY_NULL_ERROR;
-	}
-
-	*index = KeyIndex(_map, (void*)_searchKey);
-
-	if(_map->m_buckets[*index] == NULL)
-	{
-		return MAP_KEY_NOT_FOUND_ERROR;
-	}
-	
-	*itr = PairItrFind(_map->m_buckets[*index], _map->m_keysEqualFunc, (void*)_searchKey);
-
-	if(!*itr)
-	{
-		return MAP_KEY_NOT_FOUND_ERROR;
-	}
-
-	return MAP_SUCCESS;
-}
-
-/*********************
 HashMap_Remove
 **********************/
 Map_Result HashMap_Remove(HashMap* _map, const void* _searchKey, void** _pValue)
@@ -441,14 +442,13 @@ Map_Result HashMap_Remove(HashMap* _map, const void* _searchKey, void** _pValue)
 	return status;
 }
 
-
-
 /*********************
 HashMap_Find
 **********************/
 Map_Result HashMap_Find(const HashMap* _map, const void* _key, void** _pValue)
 {
 	ListItr itr;
+	Pair* pair;
 	size_t index;
 	Map_Result status;
 
@@ -456,15 +456,61 @@ Map_Result HashMap_Find(const HashMap* _map, const void* _key, void** _pValue)
 
 	if(status == MAP_SUCCESS)
 	{
-		*_pValue = ListItr_Get(itr);
+		pair = ListItr_Get(itr);
+		*_pValue = pair->m_item;
 	}
 	
 	return status;
 }
 
+/*********************
+HashMap_Size
+**********************/
+size_t HashMap_Size(const HashMap* _map)
+{
+	if(IS_INVALID(_map))
+	{
+		return 0;
+	}
 
+	return _map->m_nOfItems;
+}
 
+/*********************
+HashMap_ForEach
+**********************/
+size_t HashMap_ForEach(const HashMap* _map, KeyValueActionFunction _action, void* _context)
+{
+	size_t hashIndex, count = 0; 
+	ListItr begin, end;
+	Pair* pair;
 
+	if(IS_INVALID(_map) || _action == 0)
+	{
+		return MAP_UNINITIALIZED_ERROR;
+	}
+	
+	for(hashIndex = 0 ; hashIndex < _map->m_size ; ++hashIndex)
+	{
+		if(_map->m_buckets[hashIndex])
+		{
+			begin = ListItr_Begin((_map)->m_buckets[hashIndex]);
+			end = ListItr_End((_map)->m_buckets[hashIndex]);
+
+			for(; !ListItr_Equals(begin , end) ; begin = ListItr_Next(begin))
+			{
+				++count;
+				pair = (Pair*)ListItr_Get(begin);
+				if(!_action((const void*)(pair->m_key), pair->m_item, _context))
+				{
+					return count;
+				}
+			}
+		}
+	}
+	
+	return count;
+}
 
 
 
