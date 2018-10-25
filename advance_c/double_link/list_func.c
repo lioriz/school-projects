@@ -86,6 +86,7 @@ ListItr ListItr_Splice(ListItr _dest, ListItr _begin, ListItr _end)
 	{
 		_end = ListItr_Prev(_end);
 		_dest = ListItr_InsertBefore(_dest, ListItr_Get(_end));
+		free(_end);
 	}
 	
 	return _begin;		
