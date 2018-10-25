@@ -225,6 +225,9 @@ Map_Result MovePairs(HashMap* _map, HashMap* _newHash)
 			List_Destroy(&(_map->m_buckets[hashIndex]), NULL);	
 		}
 	}
+
+	free(_map->m_buckets);
+
 	return MAP_SUCCESS;
 }
 /*********************
@@ -277,16 +280,6 @@ keyFind
 **********************/
 Map_Result keyFind(size_t* index, ListItr* itr, HashMap* _map, const void* _searchKey)
 {
-	if(IS_INVALID(_map))
-	{
-		return MAP_UNINITIALIZED_ERROR;
-	}
-	
-	if(_searchKey == NULL)
-	{
-		return MAP_KEY_NULL_ERROR;
-	}
-
 	*index = KeyIndex(_map, (void*)_searchKey);
 
 	if(_map->m_buckets[*index] == NULL)
@@ -352,6 +345,7 @@ void HashMap_Destroy(HashMap** _map, keyDestroy _key, valDestroy _value)
 		}
 		
 		(*_map)->m_magic = UNMAGIC;
+		free((*_map)->m_buckets);
 		free(*_map);
 		*_map = NULL;
 	}
@@ -428,10 +422,20 @@ HashMap_Remove
 **********************/
 Map_Result HashMap_Remove(HashMap* _map, const void* _searchKey, void** _pValue)
 {
-	ListItr itr;
-	size_t index;
-	Map_Result status;
+	ListItr itr = NULL;
+	size_t index = 0;
+	Map_Result status = 0;
 
+	if(IS_INVALID(_map) || _pValue == NULL)
+	{
+		return MAP_UNINITIALIZED_ERROR;
+	}
+	
+	if(_searchKey == NULL)
+	{
+		return MAP_KEY_NULL_ERROR;
+	}
+	
 	status = keyFind(&index, &itr, _map, _searchKey);
 
 	if(status == MAP_SUCCESS)
@@ -452,6 +456,16 @@ Map_Result HashMap_Find(const HashMap* _map, const void* _key, void** _pValue)
 	size_t index;
 	Map_Result status;
 
+	if(IS_INVALID(_map) || _pValue == NULL)
+	{
+		return MAP_UNINITIALIZED_ERROR;
+	}
+	
+	if(_key == NULL)
+	{
+		return MAP_KEY_NULL_ERROR;
+	}
+	
 	status = keyFind(&index, &itr, (HashMap*)_map, _key);
 
 	if(status == MAP_SUCCESS)
@@ -485,9 +499,9 @@ size_t HashMap_ForEach(const HashMap* _map, KeyValueActionFunction _action, void
 	ListItr begin, end;
 	Pair* pair;
 
-	if(IS_INVALID(_map) || _action == 0)
+	if(IS_INVALID(_map) || _action == NULL)
 	{
-		return MAP_UNINITIALIZED_ERROR;
+		return count;
 	}
 	
 	for(hashIndex = 0 ; hashIndex < _map->m_size ; ++hashIndex)

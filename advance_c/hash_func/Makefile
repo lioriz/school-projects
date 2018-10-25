@@ -64,3 +64,5 @@ gdb:  $(TARGET)
 	gdb -q ./$(TARGET)
 	 
 	
+valgrind:  $(TARGET)
+	valgrind --leak-check=full ./$(TARGET)
