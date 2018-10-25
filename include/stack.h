@@ -11,7 +11,7 @@ typedef enum
 
 
 Stack*  StackCreate( size_t _size, size_t _blockSize);
-void    StackDestroy(Stack** _stack);
+void    StackDestroy(Stack** _stack, void (*_elementDestroy)(void* _item));
 Stack_Stat  StackPush(   Stack* _stack, void*  _item);
 Stack_Stat  StackPop(    Stack* _stack, void** _item);
 Stack_Stat  StackTop(    Stack* _stack, void** _item);
