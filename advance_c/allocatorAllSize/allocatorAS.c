@@ -4,13 +4,27 @@
 #define MAGIC 0xdeadbeaf131
 #define UNMAGIC 0xfdeadbeaf13
 #define PRECENT 0.2
+#define NODENUM 10
 #define ISINVALID(P) ((P) == NULL || (P)->m_magic != MAGIC)
+
+typedef struct Node Node
+
+struct Node
+{
+    size_t m_size;
+    Node* m_prev;
+}
+
+struct NodeFree
+{
+    Node* m_next; 
+}
 
 struct Pool
 {
 
     size_t m_magic;
-    void* m_firstFree;
+    Node* m_firstNode;
     size_t m_size;
     size_t m_OriginalSize;
 
@@ -19,7 +33,7 @@ struct Pool
 /*********************
 PoolAlignment
 *********************/
-int PoolAlignment(size_t* _size, size_t _metadata)
+void PoolAlignment(size_t* _size, size_t _metadata)
 {
     if((*_size + _metadata) % sizeof(size_t))
     {
@@ -29,8 +43,6 @@ int PoolAlignment(size_t* _size, size_t _metadata)
     {
         *_size = *_size + _metadata;
     }
-    
-    return (sizeof(Pool) % sizeof(size_t)) ? (sizeof(Pool) + sizeof(size_t) - sizeof(Pool) % sizeof(size_t)) : sizeof(Pool);
 }
 
 /*********************
@@ -39,18 +51,17 @@ CreatePool
 Pool* PoolCreate(size_t _size)
 {
     Pool* pool;
-    char* firstFree;
-    int poolSize;
-    size_t metadata = 2 + _size * PRECENT;
+    Node* m_firstNode;
+    size_t metadata = sizeof(Node) * NODENUM + _size * PRECENT;
 
     if(_size == 0)
     {
         return NULL;
     }
 
-    poolSize = PoolAlignment(&_size, metadata);
+    PoolAlignment(&_size, metadata);
 
-    pool = (Pool*)calloc(poolSize + _size, 1);
+    pool = (Pool*)calloc(_size, 1);
 
     if(pool == NULL)
     {
