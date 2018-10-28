@@ -24,12 +24,13 @@ int main(void)
     got_usr1 = 0;
 
     sa.sa_handler = sigusr1_handler;
-    sa.sa_flags = 0;
+    sa.sa_flags = SA_RESTART; // 0 or SA_RESTART
     sigemptyset(&sa.sa_mask);
 
+    printf("\n\nhallo\n\n");
 
     sb.sa_handler = sigint_handler;
-    sb.sa_flags = SA_RESTART; // or SA_RESTART
+    sb.sa_flags = SA_RESTART; // 0 or SA_RESTART
     sigemptyset(&sb.sa_mask);
 
     if (sigaction(SIGUSR1, &sa, NULL) == -1) {
