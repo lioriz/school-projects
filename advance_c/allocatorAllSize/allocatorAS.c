@@ -17,14 +17,15 @@ struct Node
 
 struct NodeFree
 {
-    Node* m_next; 
+    Node* m_next;
+    Node* m_prev; 
 }
 
 struct Pool
 {
 
     size_t m_magic;
-    Node* m_firstNode;
+    NodeFree* m_firstNode;
     size_t m_size;
     size_t m_OriginalSize;
 
@@ -50,14 +51,15 @@ CreatePool
 *********************/
 Pool* PoolCreate(size_t _size)
 {
-    Pool* pool;
-    Node* m_firstNode;
-    size_t metadata = sizeof(Node) * NODENUM + _size * PRECENT;
+    Pool* pool = NULL;
+    size_t metadata = 0;
 
     if(_size == 0)
     {
         return NULL;
     }
+
+    metadata = sizeof(Node) * NODENUM + _size * PRECENT;
 
     PoolAlignment(&_size, metadata);
 
@@ -68,7 +70,7 @@ Pool* PoolCreate(size_t _size)
         return NULL;
     }
 
-    firstFree = ((char*)pool + poolSize);
+    firstFree = (NodeFree*)((char*)(pool) + sizeof(pool) + sizeof(Node)) 
     *firstFree = (char)(_size);
     firstFree = firstFree + sizeof(size_t);
 
