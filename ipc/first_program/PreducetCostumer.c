@@ -1,3 +1,7 @@
+#ifndef _XOPEN_SOURCE
+#define _XOPEN_SOURCE 500
+#endif
+
 #include <stdio.h> /*printf*/
 #include <string.h> /*strcmp*/
 #include <stdlib.h> /*atoi*/
@@ -26,7 +30,7 @@ void consumer_handler(int sig, siginfo_t *siginfo, void *contex)
 }
 
 
-void optionA()
+int optionA()
 {
     struct sigaction producer;
     struct sigaction consumer;
@@ -44,21 +48,21 @@ void optionA()
     if (sigaction(SIGNAL_PRODUCER, &producer, NULL) == -1) 
     {
         perror("sigaction");
-        exit(1);
+        return errno;
     }
 
     if (sigaction(SIGNAL_CONSUMER, &consumer, NULL) == -1) 
     {
         perror("sigaction");
-        exit(1);
+        return errno;
     }
 
     childPid = fork();
 
     if(childPid < 0)
     {
-        perror("sigaction");
-        exit(1);
+        perror("fork");
+        return errno;
     }
     else if(childPid > 0)
     {
@@ -66,22 +70,23 @@ void optionA()
         
         if(pause() == -1)
         {
-            perror("sigaction");
-            exit(1);
+            perror("pause producer");
+			return errno;
         }
     }
     else if(childPid == 0)
     {
         if(pause() == -1)
         {
-            perror("sigaction");
-            exit(1);
+            perror("pause consumer");
+			return errno;
         }
     }
     printf("\n\nin\n\n");
+    return 0;
 }
 
-void optionB()
+int optionB()
 {
     struct sigaction producer;
     struct sigaction consumer;
@@ -91,8 +96,8 @@ void optionB()
 
     if(childPid < 0)
     {
-        perror("sigaction");
-        exit(1);
+        perror("fork");
+        return errno;
     }
     else if(childPid > 0)
     {
@@ -103,7 +108,7 @@ void optionB()
         if (sigaction(SIGNAL_PRODUCER, &producer, NULL) == -1) 
         {
             perror("sigaction");
-            exit(1);
+			return errno;
         }
 
         sleep(1);/*because we need to wait until comsumer is build*/
@@ -112,8 +117,8 @@ void optionB()
         
         if(pause() == -1)
         {
-            perror("sigaction");
-            exit(1);
+            perror("pause");
+			return errno;
         }
     }
     else if(childPid == 0)
@@ -125,16 +130,17 @@ void optionB()
         if (sigaction(SIGNAL_CONSUMER, &consumer, NULL) == -1) 
         {
             perror("sigaction");
-            exit(1);
+			return errno;
         }
         
         if(pause() == -1)
         {
-            perror("sigaction");
-            exit(1);
+            perror("pause");
+			return errno;
         }
     }
     printf("\n\nin\n\n");
+    return 0;
 }
 
 /*
@@ -169,9 +175,11 @@ int OptCheck(int p, int c, int argc, char* argv[])
 
 int main(int argc, char* argv[])
 {
-    /*int p = 0, c = 0, opt = 0;
+	int err = 1;
+/*    int p = 0, c = 0, opt = 0;
 
-    while(opt = getopt(argc, argv, "p:c:") != -1)
+
+    while(-1 != (opt = getopt(argc, argv, "p:c:")))
     {
         switch(opt)
         {
@@ -183,20 +191,20 @@ int main(int argc, char* argv[])
                 break;
         }
     }
-    
+ 
     if(OptCheck(p, c, argc, argv))
     {
         printf("invalid input\n");
-    }*/
-    
+    }
+*/    
     if(strcmp(argv[1],"a") == 0)
     {
-        optionA();
+        err = optionA();
         printf("\n\na\n\n");
     }
     else if(strcmp(argv[1],"b") == 0)
     {
-        optionB();
+        err = optionB();
         printf("\n\nb\n\n");
     }
     else
@@ -204,5 +212,5 @@ int main(int argc, char* argv[])
         printf("invalid input\n");
     }
     
-    return 0;
+    return err;
 }
