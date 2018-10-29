@@ -175,17 +175,9 @@ int OptCheck(int p, int c, int argc, char* argv[])
 
 int main(int argc, char* argv[])
 {
-<<<<<<< HEAD
     int p = 0, c = 0, opt = 0;
 
     while((opt = getopt(argc, argv, "p:c:")) != -1)
-=======
-	int err = 1;
-/*    int p = 0, c = 0, opt = 0;
-
-
-    while(-1 != (opt = getopt(argc, argv, "p:c:")))
->>>>>>> f81ff04a5b4f42e82933779f8b6746e91d5330d2
     {
         switch(opt)
         {
@@ -202,11 +194,7 @@ int main(int argc, char* argv[])
     {
         printf("invalid input\n");
     }
-<<<<<<< HEAD
     
-=======
-*/    
->>>>>>> f81ff04a5b4f42e82933779f8b6746e91d5330d2
     if(strcmp(argv[1],"a") == 0)
     {
         err = optionA();
