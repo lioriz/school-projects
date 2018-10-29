@@ -137,7 +137,7 @@ void optionB()
     printf("\n\nin\n\n");
 }
 
-/*
+
 int OptCheck(int p, int c, int argc, char* argv[])
 {
     int check = 0;
@@ -165,13 +165,13 @@ int OptCheck(int p, int c, int argc, char* argv[])
 
     return check;
 }
-*/
+
 
 int main(int argc, char* argv[])
 {
-    /*int p = 0, c = 0, opt = 0;
+    int p = 0, c = 0, opt = 0;
 
-    while(opt = getopt(argc, argv, "p:c:") != -1)
+    while((opt = getopt(argc, argv, "p:c:")) != -1)
     {
         switch(opt)
         {
@@ -187,7 +187,7 @@ int main(int argc, char* argv[])
     if(OptCheck(p, c, argc, argv))
     {
         printf("invalid input\n");
-    }*/
+    }
     
     if(strcmp(argv[1],"a") == 0)
     {
