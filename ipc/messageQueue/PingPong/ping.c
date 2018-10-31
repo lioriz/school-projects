@@ -15,16 +15,16 @@
 
 #define PRINT(I) (I).m_verbose
 
-static int MsgInit(const int _argc, char* const* _argv, Info* _info)
+static int MsgInit(const int _argc, char* const* _argv, PingInfo* _info)
 {
     int opt = 0;
     
     _info->m_fileName = DEFULT_FILE_NAME;
-    _info->m_nOfMessage = 20;
+    _info->m_nOfMessage = 10;
     _info->m_simulation = 500000;
     _info->m_verbose = 0;
-    _info->m_create = 1;
-    _info->m_delete = 1;
+    _info->m_create = 0;
+    _info->m_delete = 0;
     _info->m_eofMessage = 0;
 
     while((opt = getopt(_argc, _argv, "vcdf:n:es:")) != -1)
@@ -61,13 +61,12 @@ static int MsgInit(const int _argc, char* const* _argv, Info* _info)
     printf("v is %d, file name is %s, the work simulation is %d mSec, create %d, delete %d, number of writes %d, change eof channel %d\n", _info->m_verbose, _info->m_fileName, _info->m_simulation / 1000, _info->m_create, _info->m_delete, _info->m_nOfMessage, _info->m_eofMessage);
 
     return 1;
-
 }
 
 int main(int argc, char* argv[])
 {
-    My_msgbuf buf;
-    Info info;
+    My_msgbuf ping = {0, {0}}, pongMess = {0, {0}};
+    PingInfo info;
     int msqid, i, len, create = 0, count = 0;
     key_t key;
 
@@ -78,7 +77,8 @@ int main(int argc, char* argv[])
         printf("Ping pid %d     init\n", getpid());
     }
 
-    if ((key = ftok(info.m_fileName, 'A')) == -1) {
+    if ((key = ftok(info.m_fileName, 'A')) == -1) 
+    {
         perror("ftok");
         exit(1);
     }
@@ -90,7 +90,8 @@ int main(int argc, char* argv[])
 
     create = (info.m_create) ? IPC_CREAT : 0;
 
-    if ((msqid = msgget(key, 0644 | create)) == -1) {
+    if ((msqid = msgget(key, 0644 | create)) == -1) 
+    {
         perror("msgget");
         exit(1);
     }
@@ -100,47 +101,72 @@ int main(int argc, char* argv[])
         printf("Ping pid %d     message queue create, msqid: %d\n", getpid(), msqid);
     }
     
-    buf.m_type = PING_CHANNEL;
+    ping.m_type = PING_CHANNEL;
 
     for(i = 0 ; i < info.m_nOfMessage ; ++i)
     {
-        sprintf(buf.m_text, "%d %s %d", getpid(), PING_MESSAGE, i + 1);
+        len = sprintf(ping.m_text, "%d %s %d", getpid(), PING_MESSAGE, i + 1);
         
-        len = strlen(buf.m_text);
-
         /* ditch newline at end, if it exists */
-        if (buf.m_text[len-1] == '\n') 
+        if (ping.m_text[len-1] == '\n') 
         {
-            buf.m_text[len-1] = '\0';
+            ping.m_text[len-1] = '\0';
         }
 
-        if (msgsnd(msqid, &buf, len+1, 0) == -1)/* +1 for '\0' */
+        if (msgsnd(msqid, &ping, len+1, 0) == -1)/* +1 for '\0' */
         {
             perror("msgsnd");
         } 
 
-        if(PRINT(info))
-        {
-            printf("Ping Send:  %s\n", buf.m_text);
-        }
+        printf("Ping Send:  %s\n", ping.m_text);
 
         usleep(info.m_simulation);
+
         ++count;
+
+        if(msgrcv(msqid, &pongMess, sizeof(pongMess.m_text), PONG_CHANNEL, IPC_NOWAIT) == -1)
+        {
+            perror("msgrcv");
+        }
+        else 
+        {
+            printf("Ping pid %d receive:  %s\n", getpid(), pongMess.m_text);
+        } 
     }
+
+    ping.m_type = (info.m_eofMessage) ? EOF_CHANNEL : PING_CHANNEL;
+
+    sprintf(ping.m_text, "%s", EXIT_MESSAGE);
+
+    if (msgsnd(msqid, &ping, sizeof(EXIT_MESSAGE), 0) == -1)
+    {
+        perror("msgsnd");
+    } 
+
+    printf("Ping pid %d     send last message: \"%s\"\n", getpid(), ping.m_text);
 
     if(PRINT(info))
     {
         printf("Ping pid %d     send %d messages\n", getpid(), count);
     }
 
-    if (msgctl(msqid, IPC_RMID, NULL) == -1) {
-        perror("msgctl");
-        exit(1);
+    if(info.m_delete)
+    {
+        if (msgctl(msqid, IPC_RMID, NULL) == -1) 
+        {
+            perror("msgctl");
+            exit(1);
+        }
+
+        if(PRINT(info))
+        {
+            printf("Ping pid %d     message queue was delited\n", getpid());
+        }
     }
 
     if(PRINT(info))
     {
-        printf("Ping pid %d     message queue was delited\n", getpid());
+        printf("Ping pid %d     ping is over\n", getpid());
     }
 
     return 0;

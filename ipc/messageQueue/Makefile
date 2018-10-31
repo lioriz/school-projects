@@ -1,6 +1,6 @@
 # this is my target
-TARGET1=ping.out
-TARGET2=pong.out
+TARGET1=pingEx.out
+TARGET2=pongEx.out
 
 .PHONY: run clean gdb
 
@@ -24,10 +24,10 @@ SOURCES=*.c
 OBJECTS=$(SOURCES:.c=.o)
 
 # The default command, compile all the sources
-ping:
+pingEx:
 $(TARGET1): $(OBJECTS) 
 	$(CC) $(OBJECTS) -o $(TARGET1)
-pong:
+pongEx:
 $(TARGET2): $(OBJECTS)
 	$(CC) $(OBJECTS) -o $(TARGET2)    
 
