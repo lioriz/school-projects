@@ -64,7 +64,7 @@ int main(int argc, char* argv[])
     if ((key = ftok(info.m_fileName, 'A')) == -1) 
     {  /* same key as kirk.c */
         perror("ftok");
-        exit(1);
+        return errno;
     }
 
     if(PRINT(info))
@@ -75,7 +75,7 @@ int main(int argc, char* argv[])
     if ((msqid = msgget(key, 0644)) == -1) 
     { /* connect to the queue */
         perror("msgget");
-        exit(1);
+        return errno;
     }
 
     if(PRINT(info))
@@ -102,6 +102,7 @@ int main(int argc, char* argv[])
         if (msgsnd(msqid, &pong, len+1, 0) == -1)/* +1 for '\0' */
         {
             perror("msgsnd");
+            return errno;
         } 
 
         printf("Pong Send:  %s\n", pong.m_text);

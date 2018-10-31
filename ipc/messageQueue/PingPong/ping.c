@@ -80,7 +80,7 @@ int main(int argc, char* argv[])
     if ((key = ftok(info.m_fileName, 'A')) == -1) 
     {
         perror("ftok");
-        exit(1);
+        return errno;
     }
 
     if(PRINT(info))
@@ -93,7 +93,7 @@ int main(int argc, char* argv[])
     if ((msqid = msgget(key, 0644 | create)) == -1) 
     {
         perror("msgget");
-        exit(1);
+        return errno;
     }
 
     if(PRINT(info))
@@ -116,6 +116,7 @@ int main(int argc, char* argv[])
         if (msgsnd(msqid, &ping, len+1, 0) == -1)/* +1 for '\0' */
         {
             perror("msgsnd");
+            return errno;
         } 
 
         printf("Ping Send:  %s\n", ping.m_text);
@@ -155,7 +156,7 @@ int main(int argc, char* argv[])
         if (msgctl(msqid, IPC_RMID, NULL) == -1) 
         {
             perror("msgctl");
-            exit(1);
+            return errno;
         }
 
         if(PRINT(info))
