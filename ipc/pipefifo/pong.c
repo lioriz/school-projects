@@ -9,16 +9,16 @@
 #include <unistd.h>/*pause*/
 #include <sys/types.h>/*mkfifo*/
 #include <sys/stat.h>/*mkfifo*/
- #include <fcntl.h>/*open*/
+#include <fcntl.h>/*open*/
 
-#define MAXFILENAME 256
+#define DEFAULT_FILE_NAME "pingPongFifo"
 
 typedef struct
 {
     int v;
     int s;
     int r;
-    char fileName[MAXFILENAME];
+    char* fileName;
 } Pong;
 
 static int pongInit(int _argc, char* _argv[], Pong* _pong)
@@ -28,6 +28,7 @@ static int pongInit(int _argc, char* _argv[], Pong* _pong)
     _pong->v = 0;
     _pong->s = 250;
     _pong->r = 64;
+    _pong->fileName = DEFAULT_FILE_NAME;
 
     while((opt = getopt(_argc, _argv, "vf:s:r:")) != -1)
     {
@@ -37,7 +38,7 @@ static int pongInit(int _argc, char* _argv[], Pong* _pong)
                 _pong->v = 1;
                 break;
             case 'f':
-                strcpy(_pong->fileName, optarg);
+                _pong->fileName = optarg;
                 break;
             case 's':
                 _pong->s = atoi(optarg) * 1000;

@@ -11,8 +11,8 @@
 #include <sys/stat.h>/*mkfifo*/
  #include <fcntl.h>/*open*/
 
+#define DEFAULT_FILE_NAME "pingPongFifo"
 #define MAXFILENAME 256
-
 typedef struct
 {
     int v;
@@ -20,7 +20,7 @@ typedef struct
     int c;
     int d;
     int n;
-    char fileName[MAXFILENAME];
+    char* fileName;
 } Ping;
 
 int PingInit(int _argc, char* _argv[], Ping* _ping)
@@ -32,6 +32,7 @@ int PingInit(int _argc, char* _argv[], Ping* _ping)
     _ping->c = 0;
     _ping->d = 0;
     _ping->n = 10;
+    _ping->fileName = DEFAULT_FILE_NAME;
 
     while((opt = getopt(_argc, _argv, "vf:s:cdn:")) != -1)
     {
@@ -41,7 +42,7 @@ int PingInit(int _argc, char* _argv[], Ping* _ping)
                 _ping->v = 1;
                 break;
             case 'f':
-                strcpy(_ping->fileName, optarg);
+                _ping->fileName = optarg;
                 break;
             case 's':
                 _ping->s = atoi(optarg) * 1000;
