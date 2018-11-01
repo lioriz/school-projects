@@ -1,6 +1,6 @@
 # this is my target
-TARGET1=pingEx.out
-TARGET2=pongEx.out
+TARGET1=pingEx
+TARGET2=pongEx
 
 .PHONY: run clean gdb
 
@@ -24,12 +24,12 @@ SOURCES=*.c
 OBJECTS=$(SOURCES:.c=.o)
 
 # The default command, compile all the sources
-pingEx:
-$(TARGET1): $(OBJECTS) 
-	$(CC) $(OBJECTS) -o $(TARGET1)
-pongEx:
-$(TARGET2): $(OBJECTS)
-	$(CC) $(OBJECTS) -o $(TARGET2)    
+
+all: ping pong
+
+ping: $(TARGET1) 
+
+pong: $(TARGET2)
 
 # Built-in recipe for link("include" is MAKE command), include call "depends"
 

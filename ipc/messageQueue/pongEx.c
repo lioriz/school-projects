@@ -108,27 +108,27 @@ int main(int argc, char* argv[])
         {
             printf("Pong pid %d receive:  %s\n", getpid(), pingMess.m_text);
         }
-        
-        ++count;
-        
-        len = sprintf(pong.m_text, "%d %s %d", getpid(), PONG_MESSAGE, count);
-        
-        /* ditch newline at end, if it exists */
-        if (pong.m_text[len-1] == '\n') 
+        else
         {
-            pong.m_text[len-1] = '\0';
+            ++count;
+            
+            len = sprintf(pong.m_text, "%d %s %d", getpid(), PONG_MESSAGE, count);
+            
+            /* ditch newline at end, if it exists */
+            if (pong.m_text[len-1] == '\n') 
+            {
+                pong.m_text[len-1] = '\0';
+            }
+
+            if (msgsnd(msqid, &pong, len+1, 0) == -1)/* +1 for '\0' */
+            {
+                perror("msgsnd");
+            } 
+
+            printf("Pong Send:  %s\n", pong.m_text);
         }
 
-        if (msgsnd(msqid, &pong, len+1, 0) == -1)/* +1 for '\0' */
-        {
-            perror("msgsnd");
-        } 
-
-        printf("Pong Send:  %s\n", pong.m_text);
-
         usleep(info.m_simulation);
-
-        ++count;
     }
 
     if (msgctl(msqid, IPC_RMID, NULL) == -1) 
@@ -140,7 +140,7 @@ int main(int argc, char* argv[])
 
     if(PRINT(info))
     {
-        printf("Pong pid %d     loop %d times\n", getpid(), count);
+        printf("Pong pid %d     send %d messages\n", getpid(), count);
         printf("Pong pid %d     pong is over\n", getpid());
     }
 

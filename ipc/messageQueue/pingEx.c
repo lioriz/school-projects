@@ -130,14 +130,12 @@ int main(int argc, char* argv[])
 
         ++count;
 
-        if(msgrcv(msqid, &pongMess, sizeof(pongMess.m_text), PONG_CHANNEL, IPC_NOWAIT) == -1)
+        if(msgrcv(msqid, &pongMess, sizeof(pongMess.m_text), PONG_CHANNEL, 0) == -1)
         {
             perror("msgrcv");
         }
-        else 
-        {
-            printf("Ping pid %d receive:  %s\n", getpid(), pongMess.m_text);
-        } 
+     
+        printf("Ping pid %d receive:  %s\n", getpid(), pongMess.m_text);
     }
 
     if(msgrcv(msqid, &pingCount, 0, PING_COUNT, IPC_NOWAIT) == -1)
@@ -147,7 +145,6 @@ int main(int argc, char* argv[])
 
     if(PRINT(info))
     {
-        printf("Ping pid %d     read the count ping message\n", getpid());
         printf("Ping pid %d     send %d messages\n", getpid(), count);
         printf("Ping pid %d     ping is over\n", getpid());
     }
