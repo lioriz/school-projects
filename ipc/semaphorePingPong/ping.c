@@ -121,6 +121,7 @@ int main(int argc, char* argv[])
     {
         printf("Ping pid %d     ping sem_count up\n", getpid());
     }
+    /*TODO if create = 1 (first pong) initialize get_lock_sem*/
 
     for(i = 0 ; i < info.m_nOfMessage ; ++i)
     {

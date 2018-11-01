@@ -9,6 +9,9 @@
 #define EOF_CHANNEL 5
 #define PING_MESSAGE "ping message number"
 #define PONG_MESSAGE "pong message number"
+#define PING_COUNT_SEM 0
+#define PONG_COUNT_SEM 1
+#define LOCK_GET_SEM 2
 
 typedef struct
 {
