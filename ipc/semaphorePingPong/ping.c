@@ -119,9 +119,22 @@ int main(int argc, char* argv[])
 
     if(PRINT(info))
     {
-        printf("Ping pid %d     ping sem_count up\n", getpid());
+        printf("Ping pid %d     ping_count_sem up\n", getpid());
     }
-    /*TODO if create = 1 (first pong) initialize get_lock_sem*/
+
+    if(info.m_create)
+    {
+        if(semctl(semid, LOCK_GET_SEM, SETVAL, 1) == -1)
+        {
+            perror("semctl");
+            return errno;
+        }
+
+        if(PRINT(info))
+        {
+            printf("Printer pid %d     lock_get_sem initialize\n", getpid());
+        }
+    }
 
     for(i = 0 ; i < info.m_nOfMessage ; ++i)
     {
@@ -141,23 +154,26 @@ int main(int argc, char* argv[])
 
         printf("Ping Send:  %s\n", ping.m_text);
 
-        usleep(info.m_simulation);
-
-        ++count;
-
         if(msgrcv(msqid, &pongMess, sizeof(pongMess.m_text), PONG_CHANNEL, 0) == -1)
         {
             perror("msgrcv");
         }
      
+        usleep(info.m_simulation);
+
+        ++count;
+
         printf("Ping pid %d receive:  %s\n", getpid(), pongMess.m_text);
     }
+
+/* TODO replace with semaphore get lock
 
     if(msgrcv(msqid, &pingCount, 0, PING_COUNT, IPC_NOWAIT) == -1)
     {
         perror("msgrcv");
     }
 
+*/
     if(PRINT(info))
     {
         printf("Ping pid %d     send %d messages\n", getpid(), count);
