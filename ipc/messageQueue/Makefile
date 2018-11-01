@@ -42,7 +42,7 @@ depends:
 	$(CC) -MM $(SOURCES) > depends
 
 clean:
-	-rm $(TARGET) *.o depends
+	-rm $(TARGET1) $(TARGET2) *.o depends
 
 run:  $(TARGET)
 	./$(TARGET)

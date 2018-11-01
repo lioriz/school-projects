@@ -2,20 +2,20 @@
 #define _XOPEN_SOURCE 500
 #endif
 
-#include <stdio.h> /*printf*/
-#include <stdlib.h>/*exit*/
-#include <errno.h>/*peror*/
+#include <stdio.h> /*printf, perror*/
+#include <stdlib.h>/*atoi*/
+#include <errno.h>/*errno*/
 #include <string.h>/*strlen*/
-#include <sys/types.h>/*msg func*/
-#include <sys/ipc.h>/*msg func*/
-#include <sys/msg.h>/*msg func*/
-#include <unistd.h>/*getpid*/
+#include <sys/types.h>/*msg_func, ftok, semctl, semop, semget*/
+#include <sys/ipc.h>/*msg_func, ftok, semctl, semop, semget*/
+#include <sys/msg.h>/*msg_func, semctl, semop, semget*/
+#include <unistd.h>/*getopt, getpid*/
 
 #include "PingPongEx.h"
 
 #define PRINT(I) (I).m_verbose
 
-static int MsgInit(const int _argc, char* const* _argv, PingInfo* _info)
+static int MsgInit(const int _argc, char* const* _argv, Info* _info)
 {
     int opt = 0;
     
@@ -58,12 +58,16 @@ static int MsgInit(const int _argc, char* const* _argv, PingInfo* _info)
 
 int main(int argc, char* argv[])
 {
-    My_msgbuf ping = {0, {0}}, pongMess = {0, {0}}, pingCount = {0, {0}};
-    PingInfo info;
-    int msqid, i, len, create = 0, count = 0;
+    My_msgbuf ping = {0, {0}}, pongMess = {0, {0}};
+    Info info;
+    int msqid, semid, i, len, create = 0, count = 0;
     key_t key;
 
-    MsgInit(argc, argv, &info);
+    if(!MsgInit(argc, argv, &info))
+    {
+        perror("init");
+        return 1;
+    }
 
     if(PRINT(info))
     {
@@ -81,9 +85,9 @@ int main(int argc, char* argv[])
         printf("Ping pid %d     key create: %d\n", getpid(), key);
     }
 
-    create = (info.m_create) ? IPC_CREAT : 0;
+    create = (info.m_create) ? IPC_CREAT | IPC_EXCL | 0666 : 0666;
 
-    if ((msqid = msgget(key, 0644 | create)) == -1) 
+    if ((msqid = msgget(key, create)) == -1) 
     {
         perror("msgget");
         return errno;
@@ -95,17 +99,27 @@ int main(int argc, char* argv[])
     }
     
     ping.m_type = PING_CHANNEL;
-    pingCount.m_type = PING_COUNT;
 
-    if (msgsnd(msqid, &pingCount, 0, 0) == -1)
+    if((semid = semget(key, 3, create)) == -1)
     {
-        perror("msgsnd");
+        perror("semget");
         return errno;
-    }       
- 
+    }
+
     if(PRINT(info))
     {
-        printf("Ping pid %d     write the count ping message\n", getpid());
+        printf("Ping pid %d     semaphore open: %d\n", getpid(), semid);
+    }
+
+    if(!up(semid, PING_COUNT_SEM, 1, 0))
+    {
+        perror("up");
+        return 1;
+    } 
+
+    if(PRINT(info))
+    {
+        printf("Ping pid %d     ping sem_count up\n", getpid());
     }
 
     for(i = 0 ; i < info.m_nOfMessage ; ++i)
