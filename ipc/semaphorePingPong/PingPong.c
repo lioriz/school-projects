@@ -1,4 +1,9 @@
+#include <stdio.h>/*perror*/
+#include <sys/types.h>/*semop*/
+#include <sys/ipc.h>/*semop*/
+#include <sys/sem.h>/*semop*/
 
+typedef struct sembuf Sembuf;
 
 int PingPongUp(const int _semid, const int _index, const short _amount, const short _flag)
 {

@@ -27,9 +27,9 @@ OBJECTS=$(SOURCES:.c=.o)
 
 all: ping pong
 
-ping: $(TARGET1) 
+ping: PingPong.c PingPong.h 
 
-pong: $(TARGET2)
+pong: PingPong.c PingPong.h
 
 # Built-in recipe for link("include" is MAKE command), include call "depends"
 
@@ -42,7 +42,7 @@ depends:
 	$(CC) -MM $(SOURCES) > depends
 
 clean:
-	-rm $(TARGET) *.o depends
+	-rm $(TARGET1) $(TARGET2) *.o depends
 
 run:  $(TARGET)
 	./$(TARGET)

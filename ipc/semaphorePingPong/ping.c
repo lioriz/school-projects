@@ -8,14 +8,15 @@
 #include <string.h>/*strlen*/
 #include <sys/types.h>/*msg_func, ftok, semctl, semop, semget*/
 #include <sys/ipc.h>/*msg_func, ftok, semctl, semop, semget*/
-#include <sys/msg.h>/*msg_func, semctl, semop, semget*/
+#include <sys/msg.h>/*msg_func*/
+#include <sys/sem.h>/*semctl, semop, semget*/
 #include <unistd.h>/*getopt, getpid*/
 
-#include "PingPongEx.h"
+#include "PingPong.h"
 
 #define PRINT(I) (I).m_verbose
 
-static int MsgInit(const int _argc, char* const* _argv, Info* _info)
+static int Init(const int _argc, char* const* _argv, Info* _info)
 {
     int opt = 0;
     
@@ -24,9 +25,9 @@ static int MsgInit(const int _argc, char* const* _argv, Info* _info)
     _info->m_simulation = 500000;
     _info->m_verbose = 0;
     _info->m_create = 0;
-    _info->m_nOfMessage = 10;
+    _info->m_delete = 0;
 
-    while((opt = getopt(_argc, _argv, "vcdf:n:es:")) != -1)
+    while((opt = getopt(_argc, _argv, "vcdf:n:s:")) != -1)
     {
         switch(opt)
         {
@@ -42,16 +43,19 @@ static int MsgInit(const int _argc, char* const* _argv, Info* _info)
             case 'c':
                 _info->m_create = 1;
                 break;
+            case 'd':
+                _info->m_delete = 1;
+                break;
             case 'n':
                 _info->m_nOfMessage = atoi(optarg);
                 break;
             default:
-                printf("Usage: %s, -v -f[name of file] -s[work simulation [mSec]], -c[create file], -n[# of writes]\n", _argv[0]);
+                printf("Usage: %s, -v -f[name of file] -s[work simulation [mSec]], -c[create file], -n[# of writes], -d[delete]\n", _argv[0]);
                 break;
         }
     }
 
-    printf("v is %d, file name is %s, the work simulation is %d mSec, create %d, number of writes %d\n", _info->m_verbose, _info->m_fileName, _info->m_simulation / 1000, _info->m_create, _info->m_nOfMessage);
+    printf("v is %d, file name is %s, the work simulation is %d mSec, create %d, delete %d, number of writes %d\n", _info->m_verbose, _info->m_fileName, _info->m_simulation / 1000, _info->m_create, _info->m_delete, _info->m_nOfMessage);
 
     return 1;
 }
@@ -63,7 +67,7 @@ int main(int argc, char* argv[])
     int msqid = 0, semid = 0, i = 0, len = 0, create = 0, count = 0, pingCount = 0;
     key_t key = 0;
 
-    if(!MsgInit(argc, argv, &info))
+    if(!Init(argc, argv, &info))
     {
         perror("init");
         return 1;
@@ -203,7 +207,7 @@ int main(int argc, char* argv[])
     }
 
     /*Unlock the GETVAL*/
-    if(!PingPongUP(semid, LOCK_GET_SEM, 1, 0))
+    if(!PingPongUp(semid, LOCK_GET_SEM, 1, 0))
     {
         perror("LOCK_GET_SEM up");
         return 1;
@@ -216,6 +220,11 @@ int main(int argc, char* argv[])
 
     if(pingCount == 0)
     {
+        if(PRINT(info))
+        {
+            printf("Ping pid %d     is the last ping\n", getpid());
+        }
+
         ping.m_type = EOF_CHANNEL;
 
         len = sprintf(ping.m_text, "%s", EXIT_MESSAGE);
@@ -241,25 +250,6 @@ int main(int argc, char* argv[])
             }
         }
     }
-
-
-
-    /*
-    
-
-    sprintf(ping.m_text, "%s", EXIT_MESSAGE);
-
-
-
-    */
-
-
-
-
-
-
-
-
 
     if(PRINT(info))
     {
