@@ -60,8 +60,8 @@ int main(int argc, char* argv[])
 {
     My_msgbuf ping = {0, {0}}, pongMess = {0, {0}};
     Info info;
-    int msqid, semid, i, len, create = 0, count = 0;
-    key_t key;
+    int msqid = 0, semid = 0, i = 0, len = 0, create = 0, count = 0, pingCount = 0;
+    key_t key = 0;
 
     if(!MsgInit(argc, argv, &info))
     {
@@ -111,9 +111,9 @@ int main(int argc, char* argv[])
         printf("Ping pid %d     semaphore open: %d\n", getpid(), semid);
     }
 
-    if(!up(semid, PING_COUNT_SEM, 1, 0))
+    if(!PingPongUp(semid, PING_COUNT_SEM, 1, 0))
     {
-        perror("up");
+        perror("PING_COUNT_SEM up");
         return 1;
     } 
 
@@ -146,7 +146,8 @@ int main(int argc, char* argv[])
             ping.m_text[len-1] = '\0';
         }
 
-        if (msgsnd(msqid, &ping, len+1, 0) == -1)/* +1 for '\0' */
+        /* +1 for '\0' */
+        if (msgsnd(msqid, &ping, len + 1, 0) == -1)
         {
             perror("msgsnd");
             return errno;
@@ -165,15 +166,103 @@ int main(int argc, char* argv[])
 
         printf("Ping pid %d receive:  %s\n", getpid(), pongMess.m_text);
     }
-
-/* TODO replace with semaphore get lock
-
-    if(msgrcv(msqid, &pingCount, 0, PING_COUNT, IPC_NOWAIT) == -1)
+    /*Lock the GETVAL*/
+    if(!PingPongDown(semid, PING_LOCK_GET_SEM, 1, 0))
     {
-        perror("msgrcv");
+        perror("PING_LOCK_GET_SEM down");
+        return 1;
+    } 
+
+    if(PRINT(info))
+    {
+        printf("Ping pid %d     ping_lock_get_sem down\n", getpid());
     }
 
-*/
+    /*Decrease ping count*/
+    if(!PingPongDown(semid, PING_COUNT_SEM, 1, 0))
+    {
+        perror("PING_COUNT down");
+        return 1;
+    }
+
+    if(PRINT(info))
+    {
+        printf("Ping pid %d     ping_count_sem down\n", getpid());
+    } 
+
+    /*Get ping count value*/
+    if((pingCount = semctl(semid, PING_COUNT_SEM, GETVAL, 0)) == -1)
+    {
+        perror("semctl PING_COUNT_SEM getval");
+        return errno;
+    }
+    
+    if(PRINT(info))
+    {
+        printf("Ping pid %d     ping_count get value\n", getpid());
+    }
+
+    /*Unlock the GETVAL*/
+    if(!PingPongUP(semid, PING_LOCK_GET_SEM, 1, 0))
+    {
+        perror("PING_LOCK_GET_SEM up");
+        return 1;
+    } 
+
+    if(PRINT(info))
+    {
+        printf("Ping pid %d     ping_lock_get_sem up\n", getpid());
+    }
+
+    if(pingCount == 0)
+    {
+
+    }
+
+
+
+    /*
+    
+    ping.m_type = (info.m_eofMessage) ? EOF_CHANNEL : PING_CHANNEL;
+
+    sprintf(ping.m_text, "%s", EXIT_MESSAGE);
+
+    if (msgsnd(msqid, &ping, sizeof(EXIT_MESSAGE), 0) == -1)
+    {
+        perror("msgsnd");
+    } 
+
+    printf("Ping pid %d     send last message: \"%s\"\n", getpid(), ping.m_text);
+
+    if(PRINT(info))
+    {
+        printf("Ping pid %d     send %d messages\n", getpid(), count);
+    }
+
+    if(info.m_delete)
+    {
+        if (msgctl(msqid, IPC_RMID, NULL) == -1) 
+        {
+            perror("msgctl");
+            return errno;
+        }
+
+        if(PRINT(info))
+        {
+            printf("Ping pid %d     message queue was delited\n", getpid());
+        }
+    }
+
+    */
+
+
+
+
+
+
+
+
+
     if(PRINT(info))
     {
         printf("Ping pid %d     send %d messages\n", getpid(), count);
