@@ -14,8 +14,7 @@ typedef enum
 {
     PING_COUNT_SEM = 0,
     PONG_COUNT_SEM,
-    PING_LOCK_GET_SEM,
-    PONG_LOCK_GET_SEM,
+    LOCK_GET_SEM,
     SEM_NUM 
 }Sem;
 

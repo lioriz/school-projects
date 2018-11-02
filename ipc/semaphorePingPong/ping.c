@@ -100,7 +100,7 @@ int main(int argc, char* argv[])
     
     ping.m_type = PING_CHANNEL;
 
-    if((semid = semget(key, 3, create)) == -1)
+    if((semid = semget(key, SEM_NUM, create)) == -1)
     {
         perror("semget");
         return errno;
@@ -167,15 +167,15 @@ int main(int argc, char* argv[])
         printf("Ping pid %d receive:  %s\n", getpid(), pongMess.m_text);
     }
     /*Lock the GETVAL*/
-    if(!PingPongDown(semid, PING_LOCK_GET_SEM, 1, 0))
+    if(!PingPongDown(semid, LOCK_GET_SEM, 1, 0))
     {
-        perror("PING_LOCK_GET_SEM down");
+        perror("LOCK_GET_SEM down");
         return 1;
     } 
 
     if(PRINT(info))
     {
-        printf("Ping pid %d     ping_lock_get_sem down\n", getpid());
+        printf("Ping pid %d     LOCK_GET_SEM down\n", getpid());
     }
 
     /*Decrease ping count*/
@@ -203,55 +203,53 @@ int main(int argc, char* argv[])
     }
 
     /*Unlock the GETVAL*/
-    if(!PingPongUP(semid, PING_LOCK_GET_SEM, 1, 0))
+    if(!PingPongUP(semid, LOCK_GET_SEM, 1, 0))
     {
-        perror("PING_LOCK_GET_SEM up");
+        perror("LOCK_GET_SEM up");
         return 1;
     } 
 
     if(PRINT(info))
     {
-        printf("Ping pid %d     ping_lock_get_sem up\n", getpid());
+        printf("Ping pid %d     LOCK_GET_SEM up\n", getpid());
     }
 
     if(pingCount == 0)
     {
+        ping.m_type = EOF_CHANNEL;
 
+        len = sprintf(ping.m_text, "%s", EXIT_MESSAGE);
+
+        if (msgsnd(msqid, &ping, len + 1, 0) == -1)
+        {
+            perror("msgsnd");
+        }
+
+        printf("Ping pid %d     send last message: \"%s\"\n", getpid(), ping.m_text);
+
+        if(info.m_delete)
+        {
+            if (msgctl(msqid, IPC_RMID, NULL) == -1) 
+            {
+                perror("msgctl");
+                return errno;
+            }
+
+            if(PRINT(info))
+            {
+                printf("Ping pid %d     message queue was delited\n", getpid());
+            }
+        }
     }
 
 
 
     /*
     
-    ping.m_type = (info.m_eofMessage) ? EOF_CHANNEL : PING_CHANNEL;
 
     sprintf(ping.m_text, "%s", EXIT_MESSAGE);
 
-    if (msgsnd(msqid, &ping, sizeof(EXIT_MESSAGE), 0) == -1)
-    {
-        perror("msgsnd");
-    } 
 
-    printf("Ping pid %d     send last message: \"%s\"\n", getpid(), ping.m_text);
-
-    if(PRINT(info))
-    {
-        printf("Ping pid %d     send %d messages\n", getpid(), count);
-    }
-
-    if(info.m_delete)
-    {
-        if (msgctl(msqid, IPC_RMID, NULL) == -1) 
-        {
-            perror("msgctl");
-            return errno;
-        }
-
-        if(PRINT(info))
-        {
-            printf("Ping pid %d     message queue was delited\n", getpid());
-        }
-    }
 
     */
 
