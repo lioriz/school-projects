@@ -164,11 +164,11 @@ int main(int argc, char* argv[])
             perror("msgrcv");
         }
      
+        printf("Ping pid %d receive:  %s\n", getpid(), pongMess.m_text);
+        
         usleep(info.m_simulation);
 
         ++count;
-
-        printf("Ping pid %d receive:  %s\n", getpid(), pongMess.m_text);
     }
     /*Lock the GETVAL*/
     if(!PingPongDown(semid, LOCK_GET_SEM, 1, 0))
@@ -236,18 +236,30 @@ int main(int argc, char* argv[])
 
         printf("Ping pid %d     send last message: \"%s\"\n", getpid(), ping.m_text);
 
-        if(info.m_delete)
-        {
-            if (msgctl(msqid, IPC_RMID, NULL) == -1) 
-            {
-                perror("msgctl");
-                return errno;
-            }
+    }
 
-            if(PRINT(info))
-            {
-                printf("Ping pid %d     message queue was delited\n", getpid());
-            }
+    if(info.m_delete)
+    {
+        if (msgctl(msqid, IPC_RMID, NULL) == -1) 
+        {
+            perror("msgctl");
+            return errno;
+        }
+
+        if(PRINT(info))
+        {
+            printf("Ping pid %d     message queue was delited\n", getpid());
+        }
+        
+        if(semctl(semid, 0, IPC_RMID) == -1)
+        {
+            perror("semctl");
+            return errno;
+        }
+
+        if(PRINT(info))
+        {
+            printf("Ping pid %d     semaphore was deleted\n", getpid());
         }
     }
 

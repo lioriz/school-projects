@@ -100,6 +100,23 @@ int main(int argc, char* argv[])
         printf("Pong pid %d     semaphore open: %d\n", getpid(), semid);
     }
 
+    if(!PingPongDown(semid, PING_COUNT_SEM, 1, 0))
+    {
+        perror("PING_COUNT_SEM down");
+        return 1;
+    } 
+    
+    if(!PingPongUp(semid, PING_COUNT_SEM, 1, 0))
+    {
+        perror("PING_COUNT_SEM up");
+        return 1;
+    }
+
+    if(PRINT(info))
+    {
+        printf("Pong pid %d     ping count down_up\n", getpid());
+    }
+
     if(!PingPongUp(semid, PONG_COUNT_SEM, 1, 0))
     {
         perror("PONG_COUNT_SEM up");
@@ -121,6 +138,7 @@ int main(int argc, char* argv[])
 
         if(!strcmp(pingMess.m_text, EXIT_MESSAGE))
         {
+            printf("Pong pid %d     receive EOF message\n", getpid());
             break;
         }
 
@@ -143,7 +161,7 @@ int main(int argc, char* argv[])
             return errno;
         } 
 
-        printf("Pong Send:  %s\n", pong.m_text);
+        printf("Pong pid %d Send:  %s\n", getpid(), pong.m_text);
 
         usleep(info.m_simulation);
     }
@@ -163,7 +181,7 @@ int main(int argc, char* argv[])
         printf("Pong pid %d     LOCK_GET_SEM down\n", getpid());
     }
 
-    /*Decrease ping count*/
+    /*Decrease pong count*/
     if(!PingPongDown(semid, PONG_COUNT_SEM, 1, 0))
     {
         perror("PONG_COUNT down");
@@ -175,7 +193,7 @@ int main(int argc, char* argv[])
         printf("Pong pid %d     pong_count_sem down\n", getpid());
     } 
 
-    /*Get ping count value*/
+    /*Get pong count value*/
     if((pongCount = semctl(semid, PONG_COUNT_SEM, GETVAL, 0)) == -1)
     {
         perror("semctl PONG_COUNT_SEM getval");
@@ -198,6 +216,7 @@ int main(int argc, char* argv[])
     {
         printf("Pong pid %d     LOCK_GET_SEM up\n", getpid());
     }
+
 
     if(pongCount > 0)
     {
@@ -237,6 +256,17 @@ int main(int argc, char* argv[])
             if(PRINT(info))
             {
                 printf("Ping pid %d     message queue was delited\n", getpid());
+            }
+
+            if(semctl(semid, 0, IPC_RMID) == -1)
+            {
+                perror("semctl");
+                return errno;
+            }
+
+            if(PRINT(info))
+            {
+                printf("Pong pid %d     semaphore delete\n", getpid());
             }
         }
     }
