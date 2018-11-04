@@ -14,8 +14,17 @@
 
 #include "PingPong.h"
 
-#define PRINT(I) (I).m_verbose
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wvariadic-macros"
 
+#define VARIADIC(I, ...) if((I).m_verbose){fprintf (stderr, __VA_ARGS__);}
+
+#pragma GCC diagnostic pop
+
+
+/*******************
+Init
+*******************/
 static int Init(const int _argc, char* const* _argv, Info* _info)
 {
     int opt = 0;
@@ -60,12 +69,245 @@ static int Init(const int _argc, char* const* _argv, Info* _info)
     return 1;
 }
 
-int main(int argc, char* argv[])
+
+/*******************
+KeyCreate
+*******************/
+key_t KeyCreate(Info _info)
+{
+    key_t key = 0;
+
+    if ((key = ftok(_info.m_fileName, 'A')) == -1) 
+    {
+        perror("ftok");
+        return -1;
+    }
+
+    VARIADIC(_info, "Ping pid %d     key create: %d\n", getpid(), key);
+
+    
+    return key;
+}
+
+/*******************
+MsqCreate
+*******************/
+int MsqCreate(int* _msqid, Info _info)
+{
+	key_t key = 0;
+    int create = 0;
+	
+	key = KeyCreate(_info);
+    create = (_info.m_create) ? IPC_CREAT | IPC_EXCL | 0666 : 0666;
+	
+	if(key < 0)
+	{
+		perror("KeyCreate");
+        return 0;
+	}
+	
+    if ((*_msqid = msgget(key, create)) == -1) 
+    {
+        perror("msgget");
+        return 0;
+    }
+
+    VARIADIC(_info, "Ping pid %d     message queue create, msqid: %d\n", getpid(), *_msqid);
+	
+	return 1;
+}
+/*******************
+SemCreate
+*******************/
+int SemCreate(int* _semid, Info _info)
+{
+    key_t key = 0;
+	int create = 0;
+	
+	key = KeyCreate(_info);
+	create = (_info.m_create) ? IPC_CREAT | IPC_EXCL | 0666 : 0666;
+	
+	if(key < 0)
+	{
+		perror("KeyCreate");
+        return 0;
+	}
+    
+    if((*_semid = semget(key, SEM_NUM, create)) == -1)
+    {
+        perror("semget");
+        return 0;
+    }
+
+    VARIADIC(_info, "Ping pid %d     semaphore open: %d\n", getpid(), *_semid);
+
+    if(!PingPongUp(*_semid, PING_COUNT_SEM, 1, 0))
+    {
+        perror("PING_COUNT_SEM up");
+        return 0;
+    } 
+
+    VARIADIC(_info, "Ping pid %d     ping_count_sem up\n", getpid());
+
+    if(_info.m_create)
+    {
+        if(semctl(*_semid, LOCK_GET_SEM, SETVAL, 1) == -1)
+        {
+            perror("semctl");
+
+            return 0;
+        }
+
+        VARIADIC(_info, "Ping pid %d     lock_get_sem initialize\n", getpid());
+    }
+
+    return 1;
+}
+
+/*******************
+MessageLoop
+********************/
+int MessageLoop(const Info _info, const int _msqid, int* _count)
 {
     My_msgbuf ping = {0, {0}}, pongMess = {0, {0}};
+    int len = 0, i = 0;
+
+    ping.m_type = PING_CHANNEL;
+
+    for(i = 0 ; i < _info.m_nOfMessage ; ++i)
+    {
+        len = snprintf(ping.m_text,sizeof(ping.m_text), "%d %s %d", getpid(), PING_MESSAGE, i);
+        
+        if (ping.m_text[len-1] == '\n') 
+        {
+            ping.m_text[len-1] = '\0';
+        }
+
+        if (msgsnd(_msqid, &ping, len + 1, 0) == -1)
+        {
+            perror("msgsnd");
+            return 0;
+        } 
+
+        printf("Ping Send:  %s\n", ping.m_text);
+
+        if(msgrcv(_msqid, &pongMess, sizeof(pongMess.m_text), PONG_CHANNEL, MSG_NOERROR) == -1)
+        {
+            perror("msgrcv");
+        }
+     
+        printf("Ping pid %d receive:  %s\n", getpid(), pongMess.m_text);
+        
+        usleep(_info.m_simulation);
+
+        ++(*_count);
+    }
+
+    return 1;
+}
+
+/******************
+PingDecrease
+******************/
+int PingDecrease(const int _semid, const Info _info)  
+{
+    int pingCount = 0;
+    
+    if(!PingPongDown(_semid, LOCK_GET_SEM, 1, 0))/*Lock*/
+    {
+        perror("LOCK_GET_SEM down");
+        return -1;
+    } 
+
+    VARIADIC(_info, "Ping pid %d     LOCK_GET_SEM down\n", getpid());
+
+    if(!PingPongDown(_semid, PING_COUNT_SEM, 1, 0))
+    {
+        perror("PING_COUNT down");
+        return -1;
+    }
+
+    VARIADIC(_info, "Ping pid %d     ping_count_sem down\n", getpid());
+
+    if((pingCount = semctl(_semid, PING_COUNT_SEM, GETVAL, 0)) == -1)
+    {
+        perror("semctl PING_COUNT_SEM getval");
+        return -1;
+    }
+    
+    VARIADIC(_info, "Ping pid %d     ping_count get value\n", getpid());
+
+    if(!PingPongUp(_semid, LOCK_GET_SEM, 1, 0))/*Unlock*/
+    {
+        perror("LOCK_GET_SEM up");
+        return -1;
+    } 
+    
+    VARIADIC(_info, "Ping pid %d     LOCK_GET_SEM up\n", getpid());
+    
+    return pingCount;
+}
+
+/******************
+EndMessage
+******************/
+int EndMessage(const Info _info, const int _msqid)
+{
+	My_msgbuf ping = {0, {0}};
+	int len = 0;
+		
+    VARIADIC(_info, "Ping pid %d     is the last ping\n", getpid());
+
+    ping.m_type = EOF_CHANNEL;
+
+    len = sprintf(ping.m_text, "%s", EXIT_MESSAGE);
+
+    if (msgsnd(_msqid, &ping, len + 1, 0) == -1)
+    {
+        perror("msgsnd");
+        return 0;
+    }
+
+    printf("Ping pid %d     send last message: \"%s\"\n", getpid(), ping.m_text);
+    
+    return 1;
+}
+
+/******************
+DeleteFunc
+******************/
+int DeleteFunc(const int _msqid, const int _semid, const Info _info)
+{ 
+    PingPongWaitForZero(_semid, PING_COUNT_SEM);
+    PingPongWaitForZero(_semid, PONG_COUNT_SEM);
+    
+    
+    if (msgctl(_msqid, IPC_RMID, NULL) == -1) 
+    {
+        perror("msgctl");
+        return 0;
+    }
+
+    VARIADIC(_info, "Ping pid %d     message queue was delited\n", getpid());
+    
+    if(semctl(_semid, 0, IPC_RMID) == -1)
+    {
+        perror("semctl");
+        return 0;
+    }
+
+    VARIADIC(_info, "Ping pid %d     semaphore was deleted\n", getpid());
+    
+    return 1;
+}
+
+/******************
+main
+******************/
+int main(int argc, char* argv[])
+{
     Info info;
-    int msqid = 0, semid = 0, i = 0, len = 0, create = 0, count = 0, pingCount = 0;
-    key_t key = 0;
+    int msqid = 0, semid = 0, count = 0, pingCount = 0;
 
     if(!Init(argc, argv, &info))
     {
@@ -73,201 +315,57 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    if(PRINT(info))
+    VARIADIC(info, "Ping pid %d     init\n", getpid());
+    
+    if(!MsqCreate(&msqid, info))
     {
-        printf("Ping pid %d     init\n", getpid());
-    }
-
-    if ((key = ftok(info.m_fileName, 'A')) == -1) 
-    {
-        perror("ftok");
-        return errno;
-    }
-
-    if(PRINT(info))
-    {
-        printf("Ping pid %d     key create: %d\n", getpid(), key);
-    }
-
-    create = (info.m_create) ? IPC_CREAT | IPC_EXCL | 0666 : 0666;
-
-    if ((msqid = msgget(key, create)) == -1) 
-    {
-        perror("msgget");
-        return errno;
-    }
-
-    if(PRINT(info))
-    {
-        printf("Ping pid %d     message queue create, msqid: %d\n", getpid(), msqid);
+        perror("MsqCreate");
+        return 1;
     }
     
-    ping.m_type = PING_CHANNEL;
-
-    if((semid = semget(key, SEM_NUM, create)) == -1)
+    if(!SemCreate(&semid, info))
     {
-        perror("semget");
-        return errno;
-    }
-
-    if(PRINT(info))
-    {
-        printf("Ping pid %d     semaphore open: %d\n", getpid(), semid);
-    }
-
-    if(!PingPongUp(semid, PING_COUNT_SEM, 1, 0))
-    {
-        perror("PING_COUNT_SEM up");
+        perror("SemCreate");
         return 1;
-    } 
-
-    if(PRINT(info))
-    {
-        printf("Ping pid %d     ping_count_sem up\n", getpid());
-    }
-
-    if(info.m_create)
-    {
-        if(semctl(semid, LOCK_GET_SEM, SETVAL, 1) == -1)
-        {
-            perror("semctl");
-            return errno;
-        }
-
-        if(PRINT(info))
-        {
-            printf("Printer pid %d     lock_get_sem initialize\n", getpid());
-        }
-    }
-
-    for(i = 0 ; i < info.m_nOfMessage ; ++i)
-    {
-        len = sprintf(ping.m_text, "%d %s %d", getpid(), PING_MESSAGE, i + 1);
-        
-        /* ditch newline at end, if it exists */
-        if (ping.m_text[len-1] == '\n') 
-        {
-            ping.m_text[len-1] = '\0';
-        }
-
-        /* +1 for '\0' */
-        if (msgsnd(msqid, &ping, len + 1, 0) == -1)
-        {
-            perror("msgsnd");
-            return errno;
-        } 
-
-        printf("Ping Send:  %s\n", ping.m_text);
-
-        if(msgrcv(msqid, &pongMess, sizeof(pongMess.m_text), PONG_CHANNEL, 0) == -1)
-        {
-            perror("msgrcv");
-        }
-     
-        printf("Ping pid %d receive:  %s\n", getpid(), pongMess.m_text);
-        
-        usleep(info.m_simulation);
-
-        ++count;
-    }
-    /*Lock the GETVAL*/
-    if(!PingPongDown(semid, LOCK_GET_SEM, 1, 0))
-    {
-        perror("LOCK_GET_SEM down");
-        return 1;
-    } 
-
-    if(PRINT(info))
-    {
-        printf("Ping pid %d     LOCK_GET_SEM down\n", getpid());
-    }
-
-    /*Decrease ping count*/
-    if(!PingPongDown(semid, PING_COUNT_SEM, 1, 0))
-    {
-        perror("PING_COUNT down");
-        return 1;
-    }
-
-    if(PRINT(info))
-    {
-        printf("Ping pid %d     ping_count_sem down\n", getpid());
-    } 
-
-    /*Get ping count value*/
-    if((pingCount = semctl(semid, PING_COUNT_SEM, GETVAL, 0)) == -1)
-    {
-        perror("semctl PING_COUNT_SEM getval");
-        return errno;
     }
     
-    if(PRINT(info))
-    {
-        printf("Ping pid %d     ping_count get value\n", getpid());
-    }
+    MessageLoop(info, msqid, &count);
 
-    /*Unlock the GETVAL*/
-    if(!PingPongUp(semid, LOCK_GET_SEM, 1, 0))
-    {
-        perror("LOCK_GET_SEM up");
+	pingCount = PingDecrease(semid, info);
+	
+	if(pingCount < 0)
+	{
+        perror("PingDecrease");
         return 1;
-    } 
-
-    if(PRINT(info))
-    {
-        printf("Ping pid %d     LOCK_GET_SEM up\n", getpid());
     }
-
+    
     if(pingCount == 0)
     {
-        if(PRINT(info))
-        {
-            printf("Ping pid %d     is the last ping\n", getpid());
-        }
-
-        ping.m_type = EOF_CHANNEL;
-
-        len = sprintf(ping.m_text, "%s", EXIT_MESSAGE);
-
-        if (msgsnd(msqid, &ping, len + 1, 0) == -1)
-        {
-            perror("msgsnd");
-        }
-
-        printf("Ping pid %d     send last message: \"%s\"\n", getpid(), ping.m_text);
-
+		if(!EndMessage(info, msqid))
+		{
+			perror("EndMessage");
+        	return 1;
+		}
     }
 
     if(info.m_delete)
     {
-        if (msgctl(msqid, IPC_RMID, NULL) == -1) 
-        {
-            perror("msgctl");
-            return errno;
-        }
-
-        if(PRINT(info))
-        {
-            printf("Ping pid %d     message queue was delited\n", getpid());
-        }
-        
-        if(semctl(semid, 0, IPC_RMID) == -1)
-        {
-            perror("semctl");
-            return errno;
-        }
-
-        if(PRINT(info))
-        {
-            printf("Ping pid %d     semaphore was deleted\n", getpid());
-        }
+		if(!DeleteFunc(msqid, semid, info))
+		{
+			perror("DeleteFunc");
+		    return 1;
+		}
     }
 
-    if(PRINT(info))
-    {
-        printf("Ping pid %d     send %d messages\n", getpid(), count);
-        printf("Ping pid %d     ping is over\n", getpid());
-    }
+    VARIADIC(info, "Ping pid %d     send %d messages, ping is over\n", getpid(), count);
 
     return 0;
 }
+
+
+
+
+
+
+
+

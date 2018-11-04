@@ -38,7 +38,7 @@ int PingPongUp(const int _semid, const int _index, const short _amount, const sh
 
 int PingPongDown(const int _semid, const int _index, const short _amount, const short _flag);
 
-
+int PingPongWaitForZero(const int _semid, const int _index);
 
 
 

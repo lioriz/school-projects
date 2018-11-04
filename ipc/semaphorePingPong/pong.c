@@ -2,19 +2,24 @@
 #define _XOPEN_SOURCE 500
 #endif
 
-#include <stdio.h> /*printf*/
-#include <stdlib.h>/*exit*/
+#include <stdio.h> /*printf, perror*/
+#include <stdlib.h>/*atoi*/
 #include <errno.h>/*errno*/
 #include <string.h>/*strlen, strcmp*/
-#include <sys/types.h>/*msg func*/
-#include <sys/ipc.h>/*msg func*/
+#include <sys/types.h>/*msg func, ftok, semctl, semop, semget*/
+#include <sys/ipc.h>/*msg func, ftok, semctl, semop, semget*/
 #include <sys/msg.h>/*msg func*/
 #include <sys/sem.h>/*semctl, semop, semget*/
 #include <unistd.h>/*getpid*/
 
 #include "PingPong.h"
 
-#define PRINT(I) (I).m_verbose
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wvariadic-macros"
+
+#define VARIADIC(I, ...) if((I).m_verbose){fprintf (stderr, __VA_ARGS__);}
+
+#pragma GCC diagnostic pop
 
 static int PongInit(const int _argc, char* const* _argv, Info* _info)
 {
@@ -60,10 +65,7 @@ int main(int argc, char* argv[])
 
     PongInit(argc, argv, &info);
 
-    if(PRINT(info))
-    {
-        printf("Pong pid %d     init\n", getpid());
-    }
+    VARIADIC(info, "Pong pid %d     init\n", getpid());
 
     if ((key = ftok(info.m_fileName, 'A')) == -1) 
     {  /* same key as kirk.c */
@@ -71,10 +73,7 @@ int main(int argc, char* argv[])
         return errno;
     }
 
-    if(PRINT(info))
-    {
-        printf("Pong pid %d     key create: %d\n", getpid(), key);
-    }
+    VARIADIC(info, "Pong pid %d     key create: %d\n", getpid(), key);
 
     if ((msqid = msgget(key, 0644)) == -1) 
     { /* connect to the queue */
@@ -82,10 +81,7 @@ int main(int argc, char* argv[])
         return errno;
     }
 
-    if(PRINT(info))
-    {
-        printf("Pong pid %d     message queue create, msqid: %d\n", getpid(), msqid);
-    }
+    VARIADIC(info, "Pong pid %d     message queue create, msqid: %d\n", getpid(), msqid);
     
     pong.m_type = PONG_CHANNEL;
 
@@ -95,10 +91,7 @@ int main(int argc, char* argv[])
         return errno;
     }
 
-    if(PRINT(info))
-    {
-        printf("Pong pid %d     semaphore open: %d\n", getpid(), semid);
-    }
+    VARIADIC(info, "Pong pid %d     semaphore open: %d\n", getpid(), semid);
 
     if(!PingPongDown(semid, PING_COUNT_SEM, 1, 0))
     {
@@ -112,10 +105,7 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    if(PRINT(info))
-    {
-        printf("Pong pid %d     ping count down_up\n", getpid());
-    }
+    VARIADIC(info, "Pong pid %d     ping count down_up\n", getpid());
 
     if(!PingPongUp(semid, PONG_COUNT_SEM, 1, 0))
     {
@@ -123,10 +113,7 @@ int main(int argc, char* argv[])
         return 1;
     } 
 
-    if(PRINT(info))
-    {
-        printf("Pong pid %d     pong_count_sem up\n", getpid());
-    }
+    VARIADIC(info, "Pong pid %d     pong_count_sem up\n", getpid());
 
     while(1) 
     {  
@@ -165,9 +152,6 @@ int main(int argc, char* argv[])
 
         usleep(info.m_simulation);
     }
-
-
-
     
     /*Lock the GETVAL*/
     if(!PingPongDown(semid, LOCK_GET_SEM, 1, 0))
@@ -176,10 +160,7 @@ int main(int argc, char* argv[])
         return 1;
     } 
 
-    if(PRINT(info))
-    {
-        printf("Pong pid %d     LOCK_GET_SEM down\n", getpid());
-    }
+    VARIADIC(info, "Pong pid %d     LOCK_GET_SEM down\n", getpid());
 
     /*Decrease pong count*/
     if(!PingPongDown(semid, PONG_COUNT_SEM, 1, 0))
@@ -188,10 +169,7 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    if(PRINT(info))
-    {
-        printf("Pong pid %d     pong_count_sem down\n", getpid());
-    } 
+    VARIADIC(info, "Pong pid %d     pong_count_sem down\n", getpid());
 
     /*Get pong count value*/
     if((pongCount = semctl(semid, PONG_COUNT_SEM, GETVAL, 0)) == -1)
@@ -200,10 +178,7 @@ int main(int argc, char* argv[])
         return errno;
     }
     
-    if(PRINT(info))
-    {
-        printf("Pong pid %d     pong_count get value\n", getpid());
-    }
+    VARIADIC(info, "Pong pid %d     pong_count get value\n", getpid());
 
     /*Unlock the GETVAL*/
     if(!PingPongUp(semid, LOCK_GET_SEM, 1, 0))
@@ -212,18 +187,11 @@ int main(int argc, char* argv[])
         return 1;
     } 
 
-    if(PRINT(info))
-    {
-        printf("Pong pid %d     LOCK_GET_SEM up\n", getpid());
-    }
-
+    VARIADIC(info, "Pong pid %d     LOCK_GET_SEM up\n", getpid());
 
     if(pongCount > 0)
     {
-        if(PRINT(info))
-        {
-            printf("Pong pid %d     is the #%d pong\n", getpid(), pongCount + 1);
-        }
+        VARIADIC(info, "Pong pid %d     is the #%d pong\n", getpid(), pongCount + 1);
 
         pong.m_type = EOF_CHANNEL;
 
@@ -240,10 +208,7 @@ int main(int argc, char* argv[])
     }
     else if(pongCount == 0)
     {
-        if(PRINT(info))
-        {
-            printf("Pong pid %d     is the last pong\n", getpid());
-        }
+        VARIADIC(info, "Pong pid %d     is the last pong\n", getpid());
         
         if(info.m_delete)
         {
@@ -253,10 +218,7 @@ int main(int argc, char* argv[])
                 return errno;
             }
 
-            if(PRINT(info))
-            {
-                printf("Ping pid %d     message queue was delited\n", getpid());
-            }
+            VARIADIC(info, "Ping pid %d     message queue was delited\n", getpid());
 
             if(semctl(semid, 0, IPC_RMID) == -1)
             {
@@ -264,18 +226,11 @@ int main(int argc, char* argv[])
                 return errno;
             }
 
-            if(PRINT(info))
-            {
-                printf("Pong pid %d     semaphore delete\n", getpid());
-            }
+            VARIADIC(info, "Pong pid %d     semaphore delete\n", getpid());
         }
     }
 
-    if(PRINT(info))
-    {
-        printf("Pong pid %d     send %d messages\n", getpid(), count);
-        printf("Pong pid %d     pong is over\n", getpid());
-    }
+    VARIADIC(info, "Pong pid %d     send %d messages, pong is over\n", getpid(), count);
 
     return 0;
 }
