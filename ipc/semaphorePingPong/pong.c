@@ -14,13 +14,9 @@
 
 #include "PingPong.h"
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wvariadic-macros"
-
-#define VARIADIC(I, ...) if((I).m_verbose){fprintf (stderr, __VA_ARGS__);}
-
-#pragma GCC diagnostic pop
-
+/***********************
+PongInit
+***********************/
 static int PongInit(const int _argc, char* const* _argv, Info* _info)
 {
     int opt = 0;
@@ -29,6 +25,7 @@ static int PongInit(const int _argc, char* const* _argv, Info* _info)
     _info->m_simulation = 500000;
     _info->m_verbose = 0;
     _info->m_delete = 0;
+    _info->m_create = 0;
 
     while((opt = getopt(_argc, _argv, "vcdf:n:es:")) != -1)
     {
@@ -56,42 +53,81 @@ static int PongInit(const int _argc, char* const* _argv, Info* _info)
     return 1;
 }
 
+
+
+/******************
+MessageLoop
+******************/
+int MessageLoop(const Info _info, const int _msqid, int* _count)
+{   
+	My_msgbuf pong = {0, {0}}, pingMess = {0, {0}}; 
+    int len = 0;
+    
+    pong.m_type = PONG_CHANNEL;
+    
+    while(1) 
+    {
+		if(msgrcv(_msqid, &pingMess, sizeof(pingMess.m_text), -1 * PONG_CHANNEL, 0) == -1)
+		{
+		    perror("msgrcv");
+		    return 0;
+		}
+
+		if(!strcmp(pingMess.m_text, EXIT_MESSAGE))
+		{
+		    printf("Pong pid %d     receive EOF message\n", getpid());
+		    break;
+		}
+
+
+		printf("Pong pid %d receive:  %s\n", getpid(), pingMess.m_text);
+		
+		++(*_count);
+		
+		len = sprintf(pong.m_text, "%d %s %d", getpid(), PONG_MESSAGE, *_count);
+		
+		if (pong.m_text[len-1] == '\n') 
+		{
+		    pong.m_text[len-1] = '\0';
+		}
+
+		if (msgsnd(_msqid, &pong, len+1, 0) == -1)/* +1 for '\0' */
+		{
+		    perror("msgsnd");
+		    return 0;
+		} 
+
+		printf("Pong pid %d Send:  %s\n", getpid(), pong.m_text);
+
+		usleep(_info.m_simulation);
+    }
+    
+    return 1;
+}
+
+/******************
+main
+******************/
 int main(int argc, char* argv[])
 {
-    My_msgbuf pong = {0, {0}}, pingMess = {0, {0}};
-    int msqid = 0, semid = 0, len = 0, count = 0, pongCount = 0;
+    int msqid = 0, semid = 0, count = 0, pongCount = 0;
     Info info;
-    key_t key = 0;
 
     PongInit(argc, argv, &info);
 
     VARIADIC(info, "Pong pid %d     init\n", getpid());
 
-    if ((key = ftok(info.m_fileName, 'A')) == -1) 
-    {  /* same key as kirk.c */
-        perror("ftok");
-        return errno;
-    }
-
-    VARIADIC(info, "Pong pid %d     key create: %d\n", getpid(), key);
-
-    if ((msqid = msgget(key, 0644)) == -1) 
-    { /* connect to the queue */
-        perror("msgget");
-        return errno;
-    }
-
-    VARIADIC(info, "Pong pid %d     message queue create, msqid: %d\n", getpid(), msqid);
-    
-    pong.m_type = PONG_CHANNEL;
-
-    if((semid = semget(key, SEM_NUM, 0644)) == -1)
+    if(!MsqCreate(&msqid, info))
     {
-        perror("semget");
-        return errno;
+        perror("MsqCreate");
+        return 1;
     }
-
-    VARIADIC(info, "Pong pid %d     semaphore open: %d\n", getpid(), semid);
+    
+    if(!SemCreate(&semid, info))
+    {
+        perror("SemCreate");
+        return 1;
+    }
 
     if(!PingPongDown(semid, PING_COUNT_SEM, 1, 0))
     {
@@ -115,119 +151,38 @@ int main(int argc, char* argv[])
 
     VARIADIC(info, "Pong pid %d     pong_count_sem up\n", getpid());
 
-    while(1) 
-    {  
-        if(msgrcv(msqid, &pingMess, sizeof(pingMess.m_text), -1 * PONG_CHANNEL, 0) == -1)
-        {
-            perror("msgrcv");
-            return errno;
-        }
-
-        if(!strcmp(pingMess.m_text, EXIT_MESSAGE))
-        {
-            printf("Pong pid %d     receive EOF message\n", getpid());
-            break;
-        }
-
-
-        printf("Pong pid %d receive:  %s\n", getpid(), pingMess.m_text);
-        
-        ++count;
-        
-        len = sprintf(pong.m_text, "%d %s %d", getpid(), PONG_MESSAGE, count);
-        
-        /* ditch newline at end, if it exists */
-        if (pong.m_text[len-1] == '\n') 
-        {
-            pong.m_text[len-1] = '\0';
-        }
-
-        if (msgsnd(msqid, &pong, len+1, 0) == -1)/* +1 for '\0' */
-        {
-            perror("msgsnd");
-            return errno;
-        } 
-
-        printf("Pong pid %d Send:  %s\n", getpid(), pong.m_text);
-
-        usleep(info.m_simulation);
-    }
+	if(!MessageLoop(info, msqid, &count))
+	{
+		perror("message loop");
+	    return 1;
+	}
     
-    /*Lock the GETVAL*/
-    if(!PingPongDown(semid, LOCK_GET_SEM, 1, 0))
-    {
-        perror("LOCK_GET_SEM down");
-        return 1;
-    } 
-
-    VARIADIC(info, "Pong pid %d     LOCK_GET_SEM down\n", getpid());
-
-    /*Decrease pong count*/
-    if(!PingPongDown(semid, PONG_COUNT_SEM, 1, 0))
-    {
-        perror("PONG_COUNT down");
-        return 1;
-    }
-
-    VARIADIC(info, "Pong pid %d     pong_count_sem down\n", getpid());
-
-    /*Get pong count value*/
-    if((pongCount = semctl(semid, PONG_COUNT_SEM, GETVAL, 0)) == -1)
-    {
-        perror("semctl PONG_COUNT_SEM getval");
-        return errno;
-    }
-    
-    VARIADIC(info, "Pong pid %d     pong_count get value\n", getpid());
-
-    /*Unlock the GETVAL*/
-    if(!PingPongUp(semid, LOCK_GET_SEM, 1, 0))
-    {
-        perror("LOCK_GET_SEM up");
-        return 1;
-    } 
-
-    VARIADIC(info, "Pong pid %d     LOCK_GET_SEM up\n", getpid());
+    pongCount = PingPongDecrease(semid, info, PONG_COUNT_SEM);
 
     if(pongCount > 0)
     {
         VARIADIC(info, "Pong pid %d     is the #%d pong\n", getpid(), pongCount + 1);
 
-        pong.m_type = EOF_CHANNEL;
-
-        len = sprintf(pong.m_text, "%s", EXIT_MESSAGE);
-
-        if (msgsnd(msqid, &pong, len + 1, 0) == -1)
-        {
-            perror("msgsnd");
-            return errno;
-        }
-
-        printf("Pong pid %d     send message: \"%s\"\n", getpid(), pong.m_text);
+        if(!EndMessage(info, msqid))
+		{
+			perror("EndMessage");
+        	return 1;
+		}
 
     }
     else if(pongCount == 0)
     {
         VARIADIC(info, "Pong pid %d     is the last pong\n", getpid());
         
-        if(info.m_delete)
-        {
-            if (msgctl(msqid, IPC_RMID, NULL) == -1) 
-            {
-                perror("msgctl");
-                return errno;
-            }
+    }
 
-            VARIADIC(info, "Ping pid %d     message queue was delited\n", getpid());
-
-            if(semctl(semid, 0, IPC_RMID) == -1)
-            {
-                perror("semctl");
-                return errno;
-            }
-
-            VARIADIC(info, "Pong pid %d     semaphore delete\n", getpid());
-        }
+    if(info.m_delete)
+    {
+        if(!DeleteFunc(msqid, semid, info))
+		{
+			perror("DeleteFunc");
+			return 1;
+		}
     }
 
     VARIADIC(info, "Pong pid %d     send %d messages, pong is over\n", getpid(), count);
