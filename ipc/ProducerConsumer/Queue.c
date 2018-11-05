@@ -6,7 +6,7 @@
 
 struct Queue
 {
-    int*    m_items;
+    void**    m_items;
     size_t  m_size;
     size_t  m_head;    /* Index of head */
     size_t  m_tail;    /* Index of tail */
@@ -23,7 +23,7 @@ Queue* QueueCreate(size_t _size)
 		return NULL;
 	}
 	
-	queue->m_items = malloc((_size)*sizeof(int));
+	queue->m_items = malloc((_size) * sizeof(void*));
 	if(!queue->m_items)
 	{	
 		free(queue);
@@ -45,7 +45,7 @@ void   QueueDestroy(Queue *_queue)
 		free(_queue);
 	}
 }
-ADTErr QueueInsert(Queue *_queue, int  _item)
+ADTErr QueueInsert(Queue *_queue, void*  _item)
 {
 	if(IS_INVALID(_queue))
 	{
@@ -60,7 +60,8 @@ ADTErr QueueInsert(Queue *_queue, int  _item)
 	++ _queue->m_nItems;
 	return ERR_OK;
 }
-ADTErr QueueRemove(Queue *_queue, int *_item)
+
+ADTErr QueueRemove(Queue *_queue, void** _item)
 {
 	if(IS_INVALID(_queue))
 	{
@@ -70,11 +71,14 @@ ADTErr QueueRemove(Queue *_queue, int *_item)
 	{
 		return ERR_UNDERFLOW;
 	}
+	
 	*_item = _queue->m_items[_queue->m_head];
 	_queue->m_head = (_queue->m_head + 1) % (_queue->m_size);
 	-- _queue->m_nItems;
+	
 	return ERR_OK;	
 }
+
 int    QueueIsEmpty(const Queue *_queue)
 {
 	if(IS_INVALID(_queue))
@@ -83,6 +87,7 @@ int    QueueIsEmpty(const Queue *_queue)
 	}
 	return (_queue->m_nItems) ? 0 : 1;
 }
+/*
 void   QueuePrint(const Queue *_queue)
 {
 	size_t i, j=1;
@@ -93,5 +98,5 @@ void   QueuePrint(const Queue *_queue)
 		++ j;
 	}
 }
-
+*/
   

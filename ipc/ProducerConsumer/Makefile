@@ -10,14 +10,14 @@ CC=gcc
 # The compiler flags will be... ("CFLAGS" is MAKE variable)
 CFLAGS=-ansi -pedantic -Wall -Werror -g
 # The debugger flags will be... ("LDFLAGS" is MAKE variable)
-LDFLAGS=-g
+LDFLAGS=-g -pthread
 
 # Include directory
 
-INCDIR=PingPong.h Queue.h ADTDefs.h
+INCDIR=Queue.h ADTDefs.h
 
 # The tests .c files in this directory are my sources and the functions are going to library
-SOURCES=Queue.c PingPong.c
+SOURCES=Queue.c
 
 # All .o files in this directory are my objects
 OBJECTS=$(SOURCES:.c=.o)
