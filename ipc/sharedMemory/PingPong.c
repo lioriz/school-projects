@@ -94,7 +94,7 @@ ShmCreate
 int ShmCreate(void** _shmaddr, Info _info)
 {
 	key_t key = 0;
-    int create = 0, smhid = 0;
+    int create = 0, shmid = 0;
 	
 	key = KeyCreate(_info);
     create = (_info.m_create) ? IPC_CREAT | IPC_EXCL | 0666 : 0666;
@@ -265,7 +265,5 @@ int PingPongDecrease(const int _semid, const Info _info, Sem _pingPongCount)
     
     VARIADIC(_info, "Ping pid %d     LOCK_GET_SEM up\n", getpid());
  	
- 	printf("\n\n\n%d\n\n\n", count);	
- 	   
     return count;
 }

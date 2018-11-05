@@ -53,9 +53,9 @@ int ShmCreate(void** _shmaddr, Info _info);
 
 key_t KeyCreate(Info _info);
 
-int DeleteFunc(const int _msqid, const int _semid, const Info _info);
+int DeleteFunc(const void* _shmaddr, const int _semid, const Info _info);
 
-int EndMessage(const Info _info, const int _msqid);
+int EndMessage(const Info _info, void* _shmaddr);
 
 int PingPongDecrease(const int _semid, const Info _info, Sem _pingPongCount);
 

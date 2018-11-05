@@ -6,8 +6,8 @@
 #include <stdlib.h>/*atoi*/
 #include <errno.h>/*errno*/
 #include <string.h>/*strlen*/
-#include <sys/types.h>/*msg_func, ftok, semctl, semop, semget*/
-#include <sys/ipc.h>/*msg_func, ftok, semctl, semop, semget*/
+#include <sys/types.h>/*ftok, semctl, semop, semget*/
+#include <sys/ipc.h>/*ftok, semctl, semop, semget*/
 #include <sys/msg.h>/*msg_func*/
 #include <sys/sem.h>/*semctl, semop, semget*/
 #include <unistd.h>/*getopt, getpid*/
@@ -65,52 +65,37 @@ static int Init(const int _argc, char* const* _argv, Info* _info)
 /*******************
 MessageLoop
 ********************/
-int MessageLoop(const Info _info, const int _semid, int* _count, void* _shmaddr)
+static int MessageLoop(const Info _info, const int _msqid, int* _count)
 {
-    int i = 0, send = 0;
+    My_msgbuf ping = {0, {0}}, pongMess = {0, {0}};
+    int len = 0, i = 0;
+
+    ping.m_type = PING_CHANNEL;
 
     for(i = 0 ; i < _info.m_nOfMessage ; ++i)
     {
+        len = snprintf(ping.m_text,sizeof(ping.m_text), "%d %s %d", getpid(), PING_MESSAGE, i);
         
-        if(!PingPongDown(_semid, LOCK_PING_COUNT_SEM, 1, 0))/*Lock*/
-		{
-		    perror("LOCK_PING_COUNT_SEM down");
-		    return 0;
-		}
-		
-		VARIADIC(_info, "Ping pid %d     LOCK_PING_COUNT_SEM down\n", getpid()); 
+        if (ping.m_text[len-1] == '\n') 
+        {
+            ping.m_text[len-1] = '\0';
+        }
 
-		if((send = semctl(_semid, LOCK_PING_COUNT_SEM, GETVAL, 0)) == -1)
-		{
-		    perror("semctl LOCK_PING_COUNT_SEM getval");
-		    return -1;
-		}
-		
-		if(send > 0)
-		{
-			--i;
-		}
-		else if(send == 0)
-		{
-		    snprintf(_shmaddr, SHM_SIZE, "%d %s %d", getpid(), PING_MESSAGE, i);
-			
-	        printf("Ping Send:  %s\n", _shmaddr);
-	        
-	        if(!PingPongUp(_semid, LOCK_PING_COUNT_SEM, 1, 0))/*Unlock*/
-			{
-				perror("LOCK_GET_SEM up");
-				return -1;
-			} 
-			
-			VARIADIC(_info, "Ping pid %d     LOCK_PING_COUNT_SEM up\n", getpid());
-		}
-		
-		if(!PingPongUp(_semid, LOCK_PING_COUNT_SEM, 1, 0))/*Unlock*/
-		{
-		    perror("LOCK_PING_COUNT_SEM up");
-		    return 0;
-		}
+        if (msgsnd(_msqid, &ping, len + 1, 0) == -1)
+        {
+            perror("msgsnd");
+            return 0;
+        } 
 
+        printf("Ping Send:  %s\n", ping.m_text);
+
+        if(msgrcv(_msqid, &pongMess, sizeof(pongMess.m_text), PONG_CHANNEL, MSG_NOERROR) == -1)
+        {
+            perror("msgrcv");
+        }
+     
+        printf("Ping pid %d receive:  %s\n", getpid(), pongMess.m_text);
+        
         usleep(_info.m_simulation);
 
         ++(*_count);
@@ -120,58 +105,12 @@ int MessageLoop(const Info _info, const int _semid, int* _count, void* _shmaddr)
 }
 
 /******************
-PingDecrease
-******************/
-int PingDecrease(const int _semid, const Info _info)  
-{
-    int pingCount = 0;
-    
-    if(!PingPongDown(_semid, LOCK_GET_SEM, 1, 0))/*Lock*/
-    {
-        perror("LOCK_GET_SEM down");
-        return -1;
-    } 
-
-    VARIADIC(_info, "Ping pid %d     LOCK_GET_SEM down\n", getpid());
-
-    if(!PingPongDown(_semid, PING_COUNT_SEM, 1, 0))
-    {
-        perror("PING_COUNT down");
-        return -1;
-    }
-
-    VARIADIC(_info, "Ping pid %d     ping_count_sem down\n", getpid());
-
-    if((pingCount = semctl(_semid, PING_COUNT_SEM, GETVAL, 0)) == -1)
-    {
-        perror("semctl PING_COUNT_SEM getval");
-        return -1;
-    }
-    
-    VARIADIC(_info, "Ping pid %d     ping_count get value\n", getpid());
-
-    if(!PingPongUp(_semid, LOCK_GET_SEM, 1, 0))/*Unlock*/
-    {
-        perror("LOCK_GET_SEM up");
-        return -1;
-    } 
-    
-    VARIADIC(_info, "Ping pid %d     LOCK_GET_SEM up\n", getpid());
-    
-    return pingCount;
-}
-
-
-
-
-/******************
 main
 ******************/
 int main(int argc, char* argv[])
 {
     Info info;
-    int semid = 0, count = 0, pingCount = 0;
-	void* shmaddr = NULL;
+    int msqid = 0, semid = 0, count = 0, pingCount = 0;
 
     if(!Init(argc, argv, &info))
     {
@@ -181,7 +120,7 @@ int main(int argc, char* argv[])
 
     VARIADIC(info, "Ping pid %d     init\n", getpid());
     
-    if(!ShmCreate(&shmaddr, info))
+    if(!MsqCreate(&msqid, info))
     {
         perror("MsqCreate");
         return 1;
@@ -200,10 +139,10 @@ int main(int argc, char* argv[])
     } 
 
     VARIADIC(info, "Ping pid %d     ping_count_sem up\n", getpid());
+    
+    MessageLoop(info, msqid, &count);
 
-    MessageLoop(info, semid, &count, shmaddr);
-
-	pingCount = PingDecrease(semid, info);
+	pingCount = PingPongDecrease(semid, info, PING_COUNT_SEM);
 	
 	if(pingCount < 0)
 	{
@@ -213,7 +152,7 @@ int main(int argc, char* argv[])
     
     if(pingCount == 0)
     {
-		if(!EndMessage(info, shmaddr))
+		if(!EndMessage(info, msqid))
 		{
 			perror("EndMessage");
         	return 1;
@@ -222,7 +161,7 @@ int main(int argc, char* argv[])
 
     if(info.m_delete)
     {
-		if(!DeleteFunc(shmid, shmaddr, info))
+		if(!DeleteFunc(msqid, semid, info))
 		{
 			perror("DeleteFunc");
 		    return 1;

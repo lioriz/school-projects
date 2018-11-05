@@ -22,6 +22,7 @@ Queue* QueueCreate(size_t _size)
 	{	
 		return NULL;
 	}
+	
 	queue->m_items = malloc((_size)*sizeof(int));
 	if(!queue->m_items)
 	{	
@@ -80,7 +81,7 @@ int    QueueIsEmpty(const Queue *_queue)
 	{
 		return ERR_NOT_INITIALIZED;
 	}
-	return (_queue->m_nItems) ? 1 : 0;
+	return (_queue->m_nItems) ? 0 : 1;
 }
 void   QueuePrint(const Queue *_queue)
 {
