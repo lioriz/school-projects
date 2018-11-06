@@ -43,10 +43,33 @@ typedef struct
 {
     pthread_mutex_t* m_mutex;
     sem_t* m_semaphore;
-    Info m_info; 
-    int m_nOfThread;
-    Queue* m_queueu;
-}Data;
+    Queue* m_queue;
+}SharedData;
+
+typedef struct
+{
+    SharedData* m_shared;
+    int m_nOfMessage;
+    int m_simulation; 
+    int m_threadId;
+}DataProducer;
+
+typedef struct
+{
+    SharedData* m_shared;
+    int m_simulation; 
+    int m_threadId;
+}DataConsumer;
+
+
+/*******************
+Delete
+*******************/
+void Delete(void* _item)
+{
+    free(_item);
+}
+
 
 /*******************
 Send
@@ -54,13 +77,12 @@ Send
 void* Send(void* _data)
 {
     int i, len = 0, status = 0; 
-    ADTErr errorStat;
     char message[MAX_MESSAGE_SIZE], *mesSend;
-    Data* data = (Data*)_data;
+    DataProducer* data = (DataProducer*)_data;
     
-    for(i = 0 ; i < data->m_info.m_nOfMessage ; ++i)
+    for(i = 0 ; i < data->m_nOfMessage ; ++i)
     {
-        len = snprintf(message, MAX_MESSAGE_SIZE, "Thread #%d send message #%d", data->m_nOfThread, i);
+        len = snprintf(message, MAX_MESSAGE_SIZE, "Thread #%d send message #%d", data->m_threadId, i);
 
         mesSend = (char*)malloc(len + 1);
 
@@ -72,7 +94,7 @@ void* Send(void* _data)
 
         strcpy(mesSend, message);
 
-        status = sem_wait(&(data->m_semaphore[EMPTY_SEM]));
+        status = sem_wait(&(data->m_shared->m_semaphore[EMPTY_SEM]));
 
         if(status != 0)
         {
@@ -80,7 +102,7 @@ void* Send(void* _data)
             return NULL;
         }
 
-        status = pthread_mutex_lock(data->m_mutex);    
+        status = pthread_mutex_lock(data->m_shared->m_mutex);    
 
         if(status != 0)
         {
@@ -88,19 +110,9 @@ void* Send(void* _data)
             return NULL;
         }
 
-        errorStat = QueueInsert(data->m_queueu, mesSend);
+        QueueInsert(data->m_shared->m_queue, mesSend);
 
-        if(errorStat == ERR_OVERFLOW)
-        {
-            i -= 1;
-        }
-        else if(errorStat != ERR_OK)
-        {
-            perror("QueueInsert");
-            return NULL;
-        }
-
-        status = pthread_mutex_unlock(data->m_mutex);    
+        status = pthread_mutex_unlock(data->m_shared->m_mutex);    
 
         if(status != 0)
         {
@@ -110,7 +122,7 @@ void* Send(void* _data)
 
         printf("\"%s\" \n", message);
 
-        status = sem_post(&(data->m_semaphore[FULL_SEM]));
+        status = sem_post(&(data->m_shared->m_semaphore[FULL_SEM]));
 
         if(status != 0)
         {
@@ -118,8 +130,11 @@ void* Send(void* _data)
             return NULL;
         }
 
-        usleep(data->m_info.m_simulation);
+        usleep(data->m_simulation);
+
     }
+    
+    printf("\nThread #%d is over send #%d messages.\n\n", data->m_threadId, data->m_nOfMessage);
 
     return NULL;
 }
@@ -131,13 +146,12 @@ Receive
 void* Receive(void* _data)
 {
     int status = 0;
-    ADTErr errorStat;
     char *message;
-    Data* data = (Data*)_data;
+    DataConsumer* data = (DataConsumer*)_data;
 
     while(1)
     {
-        status = sem_wait(&(data->m_semaphore[FULL_SEM]));
+        status = sem_wait(&(data->m_shared->m_semaphore[FULL_SEM]));
 
         if(status != 0)
         {
@@ -145,7 +159,7 @@ void* Receive(void* _data)
             return NULL;
         }
 
-        status = pthread_mutex_lock(data->m_mutex);    
+        status = pthread_mutex_lock(data->m_shared->m_mutex);    
 
         if(status != 0)
         {
@@ -153,15 +167,9 @@ void* Receive(void* _data)
             return NULL;
         }
 
-        errorStat = QueueRemove(data->m_queueu, (void**)&message);
+        QueueRemove(data->m_shared->m_queue, (void**)&message);
 
-        if(errorStat != ERR_OK)
-        {
-            perror("QueueRemove");
-            return NULL;
-        }
-
-        status = pthread_mutex_unlock(data->m_mutex);    
+        status = pthread_mutex_unlock(data->m_shared->m_mutex);    
 
         if(status != 0)
         {
@@ -169,7 +177,7 @@ void* Receive(void* _data)
             return NULL;
         }
 
-        status = sem_post(&(data->m_semaphore[EMPTY_SEM]));
+        status = sem_post(&(data->m_shared->m_semaphore[EMPTY_SEM]));
 
         if(status != 0)
         {
@@ -177,14 +185,14 @@ void* Receive(void* _data)
             return NULL;
         }
 
-        printf("Thread #%d receive message: \"%s\" \n", data->m_nOfThread, message);
+        printf("Thread #%d receive message: \"%s\" \n", data->m_threadId, message);
 
         free(message);
 
-        usleep(data->m_info.m_simulation);
+        usleep(data->m_simulation);
     }
 
-    printf("Thread #%d is over\n", data->m_nOfThread);
+    printf("Thread #%d is over\n", data->m_threadId);
     
     return NULL;
 }
@@ -282,11 +290,11 @@ int SemaphoreDestroy(sem_t* _sem)
 /***************
 DataInit
 ****************/
-int DataInit(Data** _dataProducer, Data** _dataConsumer, Info _info, pthread_mutex_t* _mutex, sem_t* _semaphore, Queue* _queueu)
+int DataInit(DataProducer** _dataProducer, DataConsumer** _dataConsumer, Info _info, SharedData* _shared)
 {
     int i;
 
-    *_dataProducer = (Data*)malloc(_info.m_nOfProducers * sizeof(Data));
+    *_dataProducer = (DataProducer*)malloc(_info.m_nOfProducers * sizeof(DataProducer));
     
     if(NULL == *_dataProducer)
     {
@@ -294,7 +302,7 @@ int DataInit(Data** _dataProducer, Data** _dataConsumer, Info _info, pthread_mut
         return 0;
     }
 
-    *_dataConsumer = (Data*)malloc(_info.m_nOfCostumers * sizeof(Data));
+    *_dataConsumer = (DataConsumer*)malloc(_info.m_nOfCostumers * sizeof(DataConsumer));
 
     if(NULL == *_dataConsumer)
     {
@@ -302,33 +310,24 @@ int DataInit(Data** _dataProducer, Data** _dataConsumer, Info _info, pthread_mut
         free(*_dataProducer);
         return 0;
     }
+    
+    srand (time(NULL));
 
     for(i = 0 ; i < _info.m_nOfProducers ; ++i)
     {
-        (*_dataProducer)[i].m_info = _info;
-        (*_dataProducer)[i].m_mutex = _mutex;
-        (*_dataProducer)[i].m_semaphore = _semaphore;
-        (*_dataProducer)[i].m_nOfThread = i;
-        (*_dataProducer)[i].m_queueu = _queueu;
+        (*_dataProducer)[i].m_shared = _shared;
+        (*_dataProducer)[i].m_threadId = i;
 
-        srand (time(NULL));
-
-        (*_dataProducer)[i].m_info.m_nOfMessage = rand() % _info.m_nOfMessage + 1;
-        (*_dataProducer)[i].m_info.m_simulation = rand() % _info.m_simulation + 1;
+        (*_dataProducer)[i].m_nOfMessage = rand() % _info.m_nOfMessage + 1;
+        (*_dataProducer)[i].m_simulation = rand() % _info.m_simulation + 1;
     }
 
     for(i = 0 ; i < _info.m_nOfCostumers ; ++i)
     {
-        (*_dataConsumer)[i].m_info = _info;
-        (*_dataConsumer)[i].m_mutex = _mutex;
-        (*_dataConsumer)[i].m_semaphore = _semaphore;
-        (*_dataConsumer)[i].m_nOfThread = i;
-        (*_dataConsumer)[i].m_queueu = _queueu;
+        (*_dataConsumer)[i].m_shared = _shared;
+        (*_dataConsumer)[i].m_threadId = i;
 
-        srand (time(NULL));
-
-        (*_dataConsumer)[i].m_info.m_nOfMessage = rand() % _info.m_nOfMessage + 1;
-        (*_dataConsumer)[i].m_info.m_simulation = rand() % _info.m_simulation + 1;
+        (*_dataConsumer)[i].m_simulation = rand() % _info.m_simulation + 1;
     }
 
     return 1;
@@ -362,13 +361,13 @@ int ThreadsInit(pthread_t** threadsProducer, pthread_t** threadsConsumer, Info _
 /***************
 ProducerCreate
 ****************/
-int ProducerCreate(pthread_t* _threadsProducer, Data* _dataProducer, Info _info)
+int ProducerCreate(pthread_t* _threads, DataProducer* _data, void* (_Func)(void* _item), int _nOfThreads)
 {
     int i, status = 0;
 
-    for(i = 0 ; i < _info.m_nOfProducers ; ++i)
+    for(i = 0 ; i < _nOfThreads ; ++i)
     {
-        status = pthread_create(&_threadsProducer[i], NULL, Send, (void*)&_dataProducer[i]);
+        status = pthread_create(&_threads[i], NULL, _Func, (void*)&_data[i]);
         if(status != 0)
         {
             perror("pthread_create");
@@ -382,13 +381,13 @@ int ProducerCreate(pthread_t* _threadsProducer, Data* _dataProducer, Info _info)
 /***************
 ConsumerCreate
 ****************/
-int ConsumerCreate(pthread_t* _threadsConsumer, Data* _dataConsumer, Info _info)
+int ConsumerCreate(pthread_t* _threads, DataConsumer* _data, void* (_Func)(void* _item), int _nOfThreads)
 {
     int i, status = 0;
 
-    for(i = 0 ; i < _info.m_nOfProducers ; ++i)
+    for(i = 0 ; i < _nOfThreads ; ++i)
     {
-        status = pthread_create(&_threadsConsumer[i], NULL, Receive, (void*)&_dataConsumer[i]);
+        status = pthread_create(&_threads[i], NULL, _Func, (void*)&_data[i]);
         if(status != 0)
         {
             perror("pthread_create");
@@ -400,57 +399,29 @@ int ConsumerCreate(pthread_t* _threadsConsumer, Data* _dataConsumer, Info _info)
 }
 
 /***************
-ProducerJoinNDestroy
+ThreadJoinNDestroy
 ****************/
-int ProducerJoinNDestroy(pthread_t* _threadsProducer, Data* _dataProducer, Info _info)
+int ThreadJoinNDestroy(pthread_t* _threads, void* _data, int _nOfThreads)
 {
     int i, status = 0;
     
-    for(i = 0 ; i < _info.m_nOfProducers ; ++i)
+    for(i = 0 ; i < _nOfThreads ; ++i)
     {
-        status = pthread_join(_threadsProducer[i], NULL);
+        status = pthread_join(_threads[i], NULL);
 
         if(status != 0)
         {
             perror("pthread_join");
             
-            free(_threadsProducer);
-            free(_dataProducer);
+            free(_threads);
+            free(_data);
             
             return 0;
         }
     }
 
-    free(_threadsProducer);
-    free(_dataProducer);
-
-    return 1;
-}
-
-/***************
-ConsumerJoinNDestroy
-****************/
-int ConsumerJoinNDestroy(pthread_t* _threadsConsumer, Data* _dataConsumer, Info _info)
-{
-    int i, status = 0;
-    
-    for(i = 0 ; i < _info.m_nOfCostumers ; ++i)
-    {
-        status = pthread_join(_threadsConsumer[i], NULL);
-
-        if(status != 0)
-        {
-            perror("pthread_join");
-            
-            free(_threadsConsumer);
-            free(_dataConsumer);
-            
-            return 0;
-        }
-    }
-
-    free(_threadsConsumer);
-    free(_dataConsumer);
+    free(_threads);
+    free(_data);
 
     return 1;
 }
@@ -481,29 +452,23 @@ main
 ****************/
 int main(int argc, char* argv[])
 {
-    
     sem_t sem[SEM_NUM];
     pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER; 
     Info info;
     Queue* queue;
     int status;
-    Data *dataProducer, *dataConsumer;
+    DataProducer *dataProducer;
+    DataConsumer *dataConsumer;
     pthread_t *threadsProducer, *threadsConsumer;
+    SharedData shared;
 
-    status = Init(argc, argv, &info);
-
-    if(!status)
-    {
-        perror("init");
-        pthread_mutex_destroy(&mutex);
-        return errno;
-    }
+    Init(argc, argv, &info);
 
     VARIADIC(info, "Main pid %d     init\n", getpid());
 
     queue = QueueCreate(info.m_sizeOfQueue);
 
-    if(!status)
+    if(!queue)
     {
         perror("QueueCreate");
         pthread_mutex_destroy(&mutex);
@@ -514,23 +479,19 @@ int main(int argc, char* argv[])
 
     status = SemaphoreCreate(sem, info.m_sizeOfQueue);
 
-    if(!status)
-    {
-        perror("SemaphoreCreate");
-        pthread_mutex_destroy(&mutex);
-        QueueDestroy(queue);
-        return errno;
-    }    
-
     VARIADIC(info, "Main pid %d     semaphore create\n", getpid());
 
-    status = DataInit(&dataProducer, &dataConsumer, info, &mutex, sem, queue);
+    shared.m_queue = queue;
+    shared.m_mutex = &mutex;
+    shared.m_semaphore = sem;
+
+    status = DataInit(&dataProducer, &dataConsumer, info, &shared);
 
     if(!status)
     {
         perror("DataInit");
         pthread_mutex_destroy(&mutex);
-        QueueDestroy(queue);
+        QueueDestroy(queue, Delete);
         SemaphoreDestroy(sem);
         return errno;
     }
@@ -543,7 +504,7 @@ int main(int argc, char* argv[])
     {
         perror("ThreadsInit");
         pthread_mutex_destroy(&mutex);
-        QueueDestroy(queue);
+        QueueDestroy(queue, Delete);
         SemaphoreDestroy(sem);
         free(dataProducer); 
         free(dataConsumer);
@@ -552,92 +513,35 @@ int main(int argc, char* argv[])
 
     VARIADIC(info, "Main pid %d     threads init\n", getpid());
 
-    status = ProducerCreate(threadsProducer, dataProducer, info);
-
-    if(!status)
-    {
-        perror("ProducerCreate");
-        pthread_mutex_destroy(&mutex);
-        QueueDestroy(queue);
-        SemaphoreDestroy(sem);
-        free(dataProducer); 
-        free(dataConsumer);
-        free(threadsProducer); 
-        free(threadsConsumer);
-        return errno;
-    }
+    status = ProducerCreate(threadsProducer, dataProducer, Send, info.m_nOfProducers);
 
     VARIADIC(info, "Main pid %d     producers created\n", getpid());
 
-    status = ConsumerCreate(threadsConsumer, dataConsumer, info);
-
-    if(!status)
-    {
-        perror("ConsumerCreate");
-        pthread_mutex_destroy(&mutex);
-        QueueDestroy(queue);
-        SemaphoreDestroy(sem);
-        free(dataProducer); 
-        free(dataConsumer);
-        free(threadsProducer); 
-        free(threadsConsumer);
-        return errno;
-    }
+    status = ConsumerCreate(threadsConsumer, dataConsumer, Receive, info.m_nOfCostumers);
 
     VARIADIC(info, "Main pid %d     consumers created\n", getpid());
 
-    status = ProducerJoinNDestroy(threadsProducer, dataProducer, info);
+    status = ThreadJoinNDestroy(threadsProducer, dataProducer, info.m_nOfProducers);
 
-    if(!status)
-    {
-        perror("ProducerJoinNDestroy");
-        pthread_mutex_destroy(&mutex);
-        QueueDestroy(queue);
-        SemaphoreDestroy(sem);
-        free(dataProducer); 
-        free(dataConsumer);
-        free(threadsProducer); 
-        free(threadsConsumer);
-        return errno;
-    }
 
     VARIADIC(info, "Main pid %d     producers destroyed\n", getpid());
 
     status = ConsumerCancel(threadsConsumer, info);
 
-    if(!status)
-    {
-        perror("ConsumerCancel");
-        pthread_mutex_destroy(&mutex);
-        QueueDestroy(queue);
-        SemaphoreDestroy(sem);
-        free(dataConsumer);
-        free(threadsConsumer);
-        return errno;
-    }
 
     VARIADIC(info, "Main pid %d     consumers canceled\n", getpid());
 
-    status = ConsumerJoinNDestroy(threadsConsumer, dataConsumer, info);
-
-    if(!status)
-    {
-        perror("ConsumerJoinNDestroy");
-        pthread_mutex_destroy(&mutex);
-        QueueDestroy(queue);
-        SemaphoreDestroy(sem);
-        free(dataConsumer);
-        free(threadsConsumer);
-        return errno;
-    }
+    status = ThreadJoinNDestroy(threadsConsumer, dataConsumer, info.m_nOfCostumers);
 
     VARIADIC(info, "Main pid %d     consumers destroyed\n", getpid());
 
-    QueueDestroy(queue);
+    QueueDestroy(queue, Delete);
 
     SemaphoreDestroy(sem);
 
     pthread_mutex_destroy(&mutex);
+
+    VARIADIC(info, "Main pid %d     is over\n", getpid());
 
     return 0;
 }

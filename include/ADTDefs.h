@@ -11,7 +11,7 @@ typedef enum
     ERR_OVERFLOW,
     ERR_WRONG_INDEX,
     ERR_ALREADY_EXISTS,
-    ERR_NOT_FOUND
-    /* Stack  Errors */
+    ERR_NOT_FOUND, 
+    ERR_IPC_FAIL
 } ADTErr;
 

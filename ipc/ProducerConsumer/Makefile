@@ -1,5 +1,5 @@
 # this is my target
-TARGET1=ProducerConsumer
+TARGET=ProducerConsumer
 
 .PHONY: run clean gdb
 
@@ -14,17 +14,22 @@ LDFLAGS=-g -pthread
 
 # Include directory
 
-INCDIR=Queue.h ADTDefs.h
+#INC=Queue.h ADTDefs.h
+INC_DIR=../../include
+
+CFLAGS += -I$(INC_DIR)
 
 # The tests .c files in this directory are my sources and the functions are going to library
-SOURCES=Queue.c
+SOURCES=$(wildcard *.c)
 
 # All .o files in this directory are my objects
 OBJECTS=$(SOURCES:.c=.o)
 
 # The default command, compile all the sources
 
-ProducerConsumer: $(SOURCES) $(INCDIR) 
+$(TARGET): $(OBJECTS)
+	$(CC) $(OBJECTS) $(LDFLAGS) -o $(TARGET) 
+
 
 # Built-in recipe for link("include" is MAKE command), include call "depends"
 
@@ -34,10 +39,10 @@ include depends
 # In the next time, if there where no changes in the h.files thet are needed, the depends file will be exist so the include will go to the file instead of build new one. 
 
 depends:
-	$(CC) -MM $(SOURCES) > depends
+	$(CC) -MM -I$(INC_DIR) $(SOURCES) > depends
 
 clean:
-	-rm $(TARGET1) $(TARGET2) *.o depends
+	-rm $(TARGET) *.o depends
 
 run:  $(TARGET)
 	./$(TARGET)

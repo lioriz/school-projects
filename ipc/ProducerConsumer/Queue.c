@@ -1,6 +1,8 @@
-#include "Queue.h"
 #include <stdio.h>
 #include <stdlib.h>
+
+#include "Queue.h"
+
 #define MAGIC 83464398
 #define IS_INVALID(V) ((V) == NULL || (V)->m_magic != MAGIC)
 
@@ -36,11 +38,12 @@ Queue* QueueCreate(size_t _size)
 	queue->m_magic = MAGIC;
 	return queue;
 }
-void   QueueDestroy(Queue *_queue)
+void   QueueDestroy(Queue *_queue, DeleteFunc _delete)
 {
 	if(!IS_INVALID(_queue))
 	{
 		_queue->m_magic = 0;
+		QueueForEach(_queue, _delete);
 		free(_queue->m_items);
 		free(_queue);
 	}
@@ -87,16 +90,14 @@ int    QueueIsEmpty(const Queue *_queue)
 	}
 	return (_queue->m_nItems) ? 0 : 1;
 }
-/*
-void   QueuePrint(const Queue *_queue)
+
+void   QueueForEach(const Queue *_queue, ActionFunc _action)
 {
-	size_t i, j=1;
-	printf("the size is %lu, the number of items is %lu, the head is in index %lu, the tail is in index %lu.\n", _queue->m_size, _queue->m_nItems, _queue->m_head, _queue->m_tail);
+	size_t i;
 	for(i=_queue->m_head ; i < _queue->m_tail ; ++i)
 	{
-		printf("item %lu, in index %lu is %d.\n", j, i, _queue->m_items[i]);
-		++ j;
+		_action(_queue->m_items[i]);
 	}
 }
-*/
+
   
