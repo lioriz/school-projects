@@ -125,10 +125,13 @@ void   QueueDestroy(Queue *_queue, DeleteFunc _delete)
 	if(!IS_INVALID(_queue))
 	{
 		QueueForEach(_queue, _delete);
+
 		SemaphoreDestroy(_queue->m_semaphore);
 	    pthread_mutex_destroy(&(_queue->m_mutex));
+
 		free(_queue->m_items);
 		_queue->m_magic = 0;
+		
 		free(_queue);
 	}
 }
