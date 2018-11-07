@@ -108,10 +108,16 @@ void* Receive(void* _data)
 {
     char *message;
     DataConsumer* data = (DataConsumer*)_data;
+    ADTErr status;
 
     while(1)
     {
-        QueueRemove(data->m_shared->m_queue, (void**)&message);
+        status = QueueRemove(data->m_shared->m_queue, (void**)&message);
+
+        if(status != ERR_OK)
+        {
+            break;
+        }
 
         printf("Thread #%d receive message: \"%s\" \n", data->m_threadId, message);
 
@@ -120,6 +126,8 @@ void* Receive(void* _data)
         usleep(data->m_simulation);
     }
     
+    printf("Thread #%d receive over \n", data->m_threadId);
+
     return NULL;
 }
 
@@ -345,9 +353,15 @@ int main(int argc, char* argv[])
     pthread_t *threadsProducer, *threadsConsumer;
     SharedData shared;
 
-    Init(argc, argv, &info);
+    status = Init(argc, argv, &info);
 
-    VARIADIC(info, "Main pid %d     init\n", getpid());
+    if(!status)
+    {
+        perror("Init");
+        return errno;
+    }
+
+    VARIADIC(info, "Main     init\n");
 
     queue = QueueCreate(info.m_sizeOfQueue);
 
@@ -357,11 +371,11 @@ int main(int argc, char* argv[])
         return errno;
     }
 
-    VARIADIC(info, "Main pid %d     queue create\n", getpid());
+    VARIADIC(info, "Main     queue create\n");
 
     shared.m_queue = queue;
 
-    DataInit(&dataProducer, &dataConsumer, info, &shared);
+    status = DataInit(&dataProducer, &dataConsumer, info, &shared);
 
     if(!status)
     {
@@ -370,7 +384,7 @@ int main(int argc, char* argv[])
         return errno;
     }
 
-    VARIADIC(info, "Main pid %d     data init\n", getpid());
+    VARIADIC(info, "Main     data init\n");
 
     status = ThreadsInit(&threadsProducer, &threadsConsumer, info);
 
@@ -383,31 +397,33 @@ int main(int argc, char* argv[])
         return errno;
     }
 
-    VARIADIC(info, "Main pid %d     threads init\n", getpid());
+    VARIADIC(info, "Main     threads init\n");
 
-    status = ProducerCreate(threadsProducer, dataProducer, Send, info.m_nOfProducers);
+    ProducerCreate(threadsProducer, dataProducer, Send, info.m_nOfProducers);
 
-    VARIADIC(info, "Main pid %d     producers created\n", getpid());
+    VARIADIC(info, "Main     producers created\n");
 
-    status = ConsumerCreate(threadsConsumer, dataConsumer, Receive, info.m_nOfCostumers);
+    ConsumerCreate(threadsConsumer, dataConsumer, Receive, info.m_nOfCostumers);
 
-    VARIADIC(info, "Main pid %d     consumers created\n", getpid());
+    VARIADIC(info, "Main     consumers created\n");
 
-    status = ThreadJoinNDestroy(threadsProducer, dataProducer, info.m_nOfProducers);
+    ThreadJoinNDestroy(threadsProducer, dataProducer, info.m_nOfProducers);
 
-    VARIADIC(info, "Main pid %d     producers destroyed\n", getpid());
+    VARIADIC(info, "Main     producers destroyed\n");
 
-    status = ConsumerCancel(threadsConsumer, info);
+    ConsumerCancel(threadsConsumer, info);
 
-    VARIADIC(info, "Main pid %d     consumers canceled\n", getpid());
-
-    status = ThreadJoinNDestroy(threadsConsumer, dataConsumer, info.m_nOfCostumers);
-
-    VARIADIC(info, "Main pid %d     consumers destroyed\n", getpid());
+    VARIADIC(info, "Main     consumers canceled\n");
 
     QueueDestroy(queue, Delete);
 
-    VARIADIC(info, "Main pid %d     is over\n", getpid());
+    VARIADIC(info, "Main     Queue Destroy\n");
+
+    ThreadJoinNDestroy(threadsConsumer, dataConsumer, info.m_nOfCostumers);
+   
+    VARIADIC(info, "Main     consumers destroyed\n");
+   
+    VARIADIC(info, "Main     is over\n");
 
     return 0;
 }
