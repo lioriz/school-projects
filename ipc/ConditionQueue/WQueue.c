@@ -108,9 +108,11 @@ void   QueueDestroy(Queue *_queue, DeleteFunc _delete)
 		pthread_cond_wait(&(_queue->m_cond[REMOVE_COND]), &(_queue->m_mutex));
 	}
 
-	while(_delete && !QueueIsEmpty(_queue))
+	while(_delete && _queue->m_nItems)
 	{
-		QueueRemove(_queue, &item);
+		item = _queue->m_items[_queue->m_head];
+		_queue->m_head = (_queue->m_head + 1) % (_queue->m_size);
+		-- _queue->m_nItems;
 		_delete(item);
 	}
 
@@ -237,7 +239,7 @@ int QueueIsEmpty(const Queue *_queue)
 {
 	if(IS_INVALID(_queue))
 	{
-		return ERR_NOT_INITIALIZED;
+		return 1;
 	}
 
 	return (_queue->m_nItems) ? 0 : 1;

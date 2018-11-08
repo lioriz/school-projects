@@ -69,6 +69,7 @@ void* Send(void* _data)
 {
     int i, len = 0; 
     char message[MAX_MESSAGE_SIZE], *mesSend;
+    ADTErr status;
     DataProducer* data = (DataProducer*)_data;
 
     printf("Thread #%2d \"sender\" Create \n", data->m_threadId);
@@ -87,7 +88,13 @@ void* Send(void* _data)
 
         strcpy(mesSend, message);
 
-        QueueInsert(data->m_shared->m_queue, mesSend);
+        status = QueueInsert(data->m_shared->m_queue, mesSend);
+
+        if(status != ERR_OK)
+        {
+            free(mesSend);
+            break;
+        }
 
         printf("%s\n", message);
 
@@ -232,9 +239,9 @@ int DataInit(DataProducer** _dataProducer, DataConsumer** _dataConsumer, Info _i
 }
 
 /***************
-ThreadsInit
+ThreadsCreate
 ****************/
-int ThreadsInit(pthread_t** threadsProducer, pthread_t** threadsConsumer, Info _info)
+int ThreadsCreate(pthread_t** threadsProducer, pthread_t** threadsConsumer, Info _info)
 {
     *threadsProducer = (pthread_t*)malloc(_info.m_nOfProducers * sizeof(pthread_t));
 
@@ -257,9 +264,9 @@ int ThreadsInit(pthread_t** threadsProducer, pthread_t** threadsConsumer, Info _
 }
 
 /***************
-ProducerCreate
+ProducerRun
 ****************/
-int ProducerCreate(pthread_t* _threads, DataProducer* _data, void* (_Func)(void* _item), int _nOfThreads)
+int ProducerRun(pthread_t* _threads, DataProducer* _data, void* (_Func)(void* _item), int _nOfThreads)
 {
     int i, status = 0;
 
@@ -277,9 +284,9 @@ int ProducerCreate(pthread_t* _threads, DataProducer* _data, void* (_Func)(void*
 }
 
 /***************
-ConsumerCreate
+ConsumerRun
 ****************/
-int ConsumerCreate(pthread_t* _threads, DataConsumer* _data, void* (_Func)(void* _item), int _nOfThreads)
+int ConsumerRun(pthread_t* _threads, DataConsumer* _data, void* (_Func)(void* _item), int _nOfThreads)
 {
     int i, status = 0;
 
@@ -391,11 +398,11 @@ int main(int argc, char* argv[])
 
     VARIADIC(info, "Main     data init\n");
 
-    status = ThreadsInit(&threadsProducer, &threadsConsumer, info);
+    status = ThreadsCreate(&threadsProducer, &threadsConsumer, info);
 
     if(!status)
     {
-        perror("ThreadsInit");
+        perror("ThreadsCreate");
         QueueDestroy(queue, Delete);
         free(dataProducer); 
         free(dataConsumer);
@@ -404,21 +411,21 @@ int main(int argc, char* argv[])
 
     VARIADIC(info, "Main     threads init\n");
 
-    ProducerCreate(threadsProducer, dataProducer, Send, info.m_nOfProducers);
+    ProducerRun(threadsProducer, dataProducer, Send, info.m_nOfProducers);
 
-    VARIADIC(info, "Main     producers created\n");
+    VARIADIC(info, "Main     producers run\n");
 
-    ConsumerCreate(threadsConsumer, dataConsumer, Receive, info.m_nOfCostumers);
+    ConsumerRun(threadsConsumer, dataConsumer, Receive, info.m_nOfCostumers);
 
-    VARIADIC(info, "Main     consumers created\n");
-
-    ThreadJoinNDestroy(threadsProducer, dataProducer, info.m_nOfProducers);
-
-    VARIADIC(info, "Main     producers destroyed\n");
+    VARIADIC(info, "Main     consumers run\n");
 
     QueueDestroy(queue, Delete);
 
     VARIADIC(info, "Main     Queue Destroy\n");
+
+    ThreadJoinNDestroy(threadsProducer, dataProducer, info.m_nOfProducers);
+
+    VARIADIC(info, "Main     producers destroyed\n");
 
     ThreadJoinNDestroy(threadsConsumer, dataConsumer, info.m_nOfCostumers);
    
