@@ -71,11 +71,11 @@ void* Send(void* _data)
     char message[MAX_MESSAGE_SIZE], *mesSend;
     DataProducer* data = (DataProducer*)_data;
 
-    printf("Thread #%d Create \n", data->m_threadId);
+    printf("Thread #%2d \"sender\" Create \n", data->m_threadId);
     
     for(i = 0 ; i < data->m_nOfMessage ; ++i)
     {
-        len = snprintf(message, MAX_MESSAGE_SIZE, "Thread #%d send message #%d", data->m_threadId, i);
+        len = snprintf(message, MAX_MESSAGE_SIZE, "Thread #%2d send message #%2d", data->m_threadId, i);
 
         mesSend = (char*)malloc(len + 1);
 
@@ -89,13 +89,13 @@ void* Send(void* _data)
 
         QueueInsert(data->m_shared->m_queue, mesSend);
 
-        printf("\"%s\" \n", message);
+        printf("%s\n", message);
 
         usleep(data->m_simulation);
 
     }
     
-    printf("\nThread #%d is over send #%d messages.\n\n", data->m_threadId, data->m_nOfMessage);
+    printf("\nThread #%d is over send #%2d messages.\n", data->m_threadId, data->m_nOfMessage);
 
     return NULL;
 }
@@ -109,6 +109,9 @@ void* Receive(void* _data)
     char *message;
     DataConsumer* data = (DataConsumer*)_data;
     ADTErr status;
+    int count = 0;
+
+    printf("Thread #%2d \"receiver\" Create \n", data->m_threadId);
 
     while(1)
     {
@@ -123,10 +126,12 @@ void* Receive(void* _data)
 
         free(message);
 
+        ++count;
+
         usleep(data->m_simulation);
     }
     
-    printf("Thread #%d receive over \n", data->m_threadId);
+    printf("\nThread #%d is over receave #%2d messages.\n", data->m_threadId,  count);
 
     return NULL;
 }
@@ -410,10 +415,6 @@ int main(int argc, char* argv[])
     ThreadJoinNDestroy(threadsProducer, dataProducer, info.m_nOfProducers);
 
     VARIADIC(info, "Main     producers destroyed\n");
-
-    ConsumerCancel(threadsConsumer, info);
-
-    VARIADIC(info, "Main     consumers canceled\n");
 
     QueueDestroy(queue, Delete);
 

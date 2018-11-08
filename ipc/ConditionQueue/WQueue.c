@@ -32,8 +32,9 @@ struct Queue
     size_t  m_size;
     size_t  m_head;    /* Index of head */
     size_t  m_tail;    /* Index of tail */
-    size_t  m_nItems;
-    pthread_cond_t	m_cond[COND_NUM];
+	size_t  m_nItems;
+    size_t m_waitCount;
+	pthread_cond_t	m_cond[COND_NUM];
 	pthread_mutex_t m_mutex;
 };
 
@@ -72,6 +73,7 @@ Queue* QueueCreate(size_t _size)
 	queue->m_head = 0;
 	queue->m_tail = 0;
 	queue->m_nItems = 0;
+	queue->m_waitCount = 0;
 	queue->m_magic = MAGIC;
 	return queue;
 }
@@ -82,29 +84,46 @@ QueueDestroy
 void   QueueDestroy(Queue *_queue, DeleteFunc _delete)
 {
 	void* item;
+	int status = 0;
 
-	if(!IS_INVALID(_queue))
+	if(IS_INVALID(_queue))
 	{
-		_queue->m_magic = 0;
-
-		pthread_cond_broadcast(&(_queue->m_cond[REMOVE_COND]));
-		
-		while(_delete && _queue->m_nItems)
-		{
-			QueueRemove(_queue, &item);
-			_delete(item);
-		}
-/*
-		pthread_cond_destroy(&(_queue->m_cond[INSERT_COND]));
-		pthread_cond_destroy(&(_queue->m_cond[REMOVE_COND]));
-
-	    pthread_mutex_destroy(&(_queue->m_mutex));
-		free(_queue->m_items);
-		
-		free(_queue);
-*/
-
+		return;
 	}
+
+	status = pthread_mutex_lock(&(_queue->m_mutex));
+
+	if(status != 0)
+	{
+		perror("pthread_mutex_lock Destroy");
+	}
+
+	_queue->m_magic = 0;
+
+	pthread_cond_broadcast(&(_queue->m_cond[REMOVE_COND]));
+	pthread_cond_broadcast(&(_queue->m_cond[INSERT_COND]));
+	
+	while(_queue->m_waitCount > 0)
+	{
+		pthread_cond_wait(&(_queue->m_cond[REMOVE_COND]), &(_queue->m_mutex));
+	}
+
+	while(_delete && !QueueIsEmpty(_queue))
+	{
+		QueueRemove(_queue, &item);
+		_delete(item);
+	}
+
+	pthread_mutex_unlock(&(_queue->m_mutex));
+
+	pthread_cond_destroy(&(_queue->m_cond[INSERT_COND]));
+	pthread_cond_destroy(&(_queue->m_cond[REMOVE_COND]));
+
+	pthread_mutex_destroy(&(_queue->m_mutex));
+
+	free(_queue->m_items);
+	
+	free(_queue);
 }
 
 /***************
@@ -116,25 +135,35 @@ ADTErr QueueInsert(Queue *_queue, void*  _item)
 	struct timespec nano;
 
 	nano.tv_sec = 0;
-	nano.tv_nsec = SEC * 0.5;
+	nano.tv_nsec = SEC / 2;
 
-	status = pthread_mutex_lock(&(_queue->m_mutex));    
+	if(IS_INVALID(_queue) || _item == NULL)
+	{
+		return ERR_NOT_INITIALIZED;
+	}
+	
+	status = pthread_mutex_lock(&(_queue->m_mutex));
 
 	if(status != 0)
 	{
-		perror("pthread_mutex_lock");
+		perror("pthread_mutex_lock Insert");
 		return ERR_IPC_FAIL;
-	
 	}
 
-	while(_queue->m_nItems == _queue->m_size)
+	++ _queue->m_waitCount;    
+
+	while(!IS_INVALID(_queue) && _queue->m_nItems == _queue->m_size)
 	{
 		pthread_cond_timedwait(&(_queue->m_cond[INSERT_COND]), &(_queue->m_mutex), &nano);
 	}
+
+	-- _queue->m_waitCount;
 	
-	if(IS_INVALID(_queue))
+	if(_queue->m_magic != MAGIC)
 	{
 		pthread_mutex_unlock(&(_queue->m_mutex));
+		pthread_cond_signal(&(_queue->m_cond[REMOVE_COND]));
+		
 		return ERR_NOT_INITIALIZED;
 	}
 
@@ -155,26 +184,37 @@ QueueRemove
 ADTErr QueueRemove(Queue *_queue, void** _item)
 {
 	int status = 0;
-	struct timespec nano = {0, SEC * 0.1};
+	struct timespec nano;
+	
+	nano.tv_sec = 0;
+	nano.tv_nsec = SEC / 2;
+
+	if(IS_INVALID(_queue) || _item == NULL)
+	{
+		return ERR_NOT_INITIALIZED;
+	}	
 	
 	status = pthread_mutex_lock(&(_queue->m_mutex));    
 
 	if(status != 0)
 	{
-		perror("pthread_mutex_lock");
+		perror("pthread_mutex_lock Remove");
 		return ERR_IPC_FAIL;
 	}
 
-	while(_queue->m_nItems == 0 && !IS_INVALID(_queue))
+	++ _queue->m_waitCount;
+
+	while(!IS_INVALID(_queue) && _queue->m_nItems == 0)
 	{
 		pthread_cond_timedwait(&(_queue->m_cond[REMOVE_COND]), &(_queue->m_mutex), &nano);
-
 	}
 
-	if(IS_INVALID(_queue) || _item == NULL)
+	-- _queue->m_waitCount;
+
+	if(_queue->m_magic != MAGIC)
 	{
 		pthread_mutex_unlock(&(_queue->m_mutex));
-		pthread_cond_broadcast(&(_queue->m_cond[REMOVE_COND]));
+		pthread_cond_signal(&(_queue->m_cond[REMOVE_COND]));
 		
 		return ERR_NOT_INITIALIZED;
 	}
