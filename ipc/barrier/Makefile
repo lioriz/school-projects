@@ -1,5 +1,5 @@
 # this is my target
-TARGET=barrier
+TARGET=CounterSummarize
 
 
 .PHONY: run clean gdb
@@ -15,17 +15,21 @@ LDFLAGS=-g -pthread
 
 # Include directory
 
+INC_DIR=../barrier
+
+CFLAGS += -I$(INC_DIR)
 
 
 # The tests .c files in this directory are my sources and the functions are going to library
-SOURCES=*.c
+SOURCES=$(wildcard *.c)
 
 # All .o files in this directory are my objects
 OBJECTS=$(SOURCES:.c=.o)
 
 # The default command, compile all the sources
 
-barrier:  
+$(TARGET): $(OBJECTS)
+	$(CC) $(OBJECTS) $(LDFLAGS) -o $(TARGET) 
 
 
 
