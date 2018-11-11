@@ -5,7 +5,9 @@
 #define MAGIC 0xddeeff7653
 #define IS_VALID(B) ((B) != NULL || (B)->m_magic == MAGIC) 
 
-
+/****************
+Barrier_Init
+*****************/
 int Barrier_Init(Barrier* _brr, const Barrier* _attr, unsigned _count)
 {
     int status = 0;
@@ -50,6 +52,9 @@ int Barrier_Init(Barrier* _brr, const Barrier* _attr, unsigned _count)
     return status;
 }
 
+/****************
+Barrier_Destroy
+*****************/
 int Barrier_Destroy(Barrier* _barr)
 {
     int status = 0;
@@ -73,6 +78,9 @@ int Barrier_Destroy(Barrier* _barr)
     return status;
 }
 
+/****************
+Barrier_Wait
+*****************/
 int Barrier_Wait(Barrier* _barr)
 {
     int status = 0;
