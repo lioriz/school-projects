@@ -20,8 +20,8 @@ CFLAGS+=-I$(INC_DIR)
 
 
 # The tests .c files in this directory are my sources and the functions are going to library
-SOURCES=hashMU.c hash.c
-LIB_SRC=hash.c
+SOURCES=hashMU.c hash.c bucket.c
+LIB_SRC=hash.c bucket.c
 
 # All .o files in this directory are my objects
 OBJECTS=$(SOURCES:.c=.o)
