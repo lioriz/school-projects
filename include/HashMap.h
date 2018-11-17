@@ -2,7 +2,7 @@
 #define __HASHMAP_H__
 
 #include <stddef.h>  /* size_t */
-
+#include "MapAdtErr.h"
 /** 
  *  @file HashMap.h
  *  @brief Generic Hash map of key-value pairs implemented with separate chaining using linked lists.
@@ -19,16 +19,6 @@
 
 
 typedef struct HashMap HashMap;
-
-typedef enum Map_Result {
-	MAP_SUCCESS = 0,
-	MAP_UNINITIALIZED_ERROR, 		/**< Uninitialized map error 	*/
-	MAP_KEY_NULL_ERROR, 			/**< Key was null 				*/
-	MAP_KEY_DUPLICATE_ERROR, 		/**< Duplicate key error 		*/
-	MAP_KEY_NOT_FOUND_ERROR, 		/**< Key not found 				*/
-	MAP_ALLOCATION_ERROR 			/**< Allocation error 	 		*/
-} Map_Result;
-
 
 typedef size_t (*HashFunction)(const void* _key);
 typedef int (*EqualityFunction)(const void* _firstKey, const void* _secondKey);
@@ -79,6 +69,23 @@ Map_Result HashMap_Rehash(HashMap *_map, size_t newCapacity);
  * @warning key must be unique and destinct
  */
 Map_Result HashMap_Insert(HashMap* _map, const void* _key, const void* _value);
+
+
+/** TODO update
+ * @brief Insert a key-value pair into the hash map.
+ * @param[in] _map - Hash map adt to insert to, must be initialized
+ * @param[in] _key - key to serve as index 
+ * @param[in] _value - The value to associate with the key 
+ * @return Success indicator
+ * @retval  MAP_SUCCESS	on success
+ * @retval  MAP_KEY_DUPLICATE_ERROR	if key alread present in the map
+ * @retval  MAP_KEY_NULL_ERROR
+ * @retval  MAP_ALLOCATION_ERROR on failer to allocate key-value pair
+ * @retval  MAP_UNINITIALIZED_ERROR
+ * 
+ * @warning key must be unique and destinct
+ */
+Map_Result HashMap_UpSert(HashMap* _map, const void* _key, const void* _value, void* (*_UpDateFunc)(void* _OldValue, void* _NewValue));
 
 
 /** 

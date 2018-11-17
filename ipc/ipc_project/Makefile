@@ -11,17 +11,17 @@ CC=gcc
 # The compiler flags will be... ("CFLAGS" is MAKE variable)
 CFLAGS=-ansi -pedantic -Wall -Werror -g
 # The debugger flags will be... ("LDFLAGS" is MAKE variable)
-LDFLAGS=-g
+LDFLAGS=-g -pthread
 
 # Include directory
-INC_DIR=../../include
+INC_DIR=./include
 LIB_PATH=../../LIB
 CFLAGS+=-I$(INC_DIR) 
 
 
 # The tests .c files in this directory are my sources and the functions are going to library
-SOURCES=hashMU.c hash.c bucket.c
-LIB_SRC=hash.c bucket.c
+SOURCES=hashMU.c hash.c bucket.c mutex.c
+LIB_SRC=hash.c bucket.c mutex.c
 
 # All .o files in this directory are my objects
 OBJECTS=$(SOURCES:.c=.o)

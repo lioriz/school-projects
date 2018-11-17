@@ -1,9 +1,11 @@
 
-# include <stdio.h>
-# include <stdlib.h>
+#include <stdio.h>
+#include <stdlib.h>
 
-# include "HashMap.h"
+#include "HashMap.h"
 #include "bucket.h"
+#include "mutex.h"
+
 
 #define MAGIC 0xdeadbeaf
 #define UNMAGIC 0xfeadbeaf
@@ -15,11 +17,12 @@ struct HashMap
 {
     size_t          m_magic;    
     Bucket**        m_buckets;      /**< Array of buckets*/
-    size_t          m_size;         /**< Array size*/
+    Mutex*			m_mutex;		/**< Mutex for the buckets*/	
+	size_t          m_capacity;     /**< Array size*/
     size_t          m_nOfBuckets;   /**< Num of non empty baskets*/
     size_t          m_nOfItems;     /**< Num of items in the set*/  
-	HashFunction    m_hashFunc;     /**< The hash fanction*/
-    EqualityFunction m_keysEqualFunc;/**< The key compare fanction*/
+	HashFunction    m_hashFunc;     /**< The hash function*/
+    EqualityFunction m_keysEqualFunc;/**< The key compare function*/
 };
 
 /*********************
@@ -65,7 +68,7 @@ void HashInit(HashMap* _hash, size_t _capacity, HashFunction _hashFunc, Equality
     	_hash->m_buckets[i] = NULL;
     }
     
-    _hash->m_size = _capacity;
+    _hash->m_capacity = _capacity;
     _hash->m_nOfBuckets = 0;
     _hash->m_nOfItems = 0;
     _hash->m_hashFunc = _hashFunc;
@@ -75,16 +78,16 @@ void HashInit(HashMap* _hash, size_t _capacity, HashFunction _hashFunc, Equality
 /*********************
 HashAllocation
 **********************/
-HashMap* HashAllocation(size_t _capacity, HashFunction _hashFunc, EqualityFunction _keysEqualFunc)
+HashMap* HashAllocation(size_t* _capacity, HashFunction _hashFunc, EqualityFunction _keysEqualFunc)
 {
     HashMap* hash;
 
-	if(_capacity == 0 || _hashFunc == NULL || _keysEqualFunc == NULL)
+	if(*_capacity == 0 || _hashFunc == NULL || _keysEqualFunc == NULL)
     {
         return NULL;
     }
 	
-	PrimeCapacity(&_capacity);	
+	PrimeCapacity(_capacity);	
 	
     hash = (HashMap*)malloc(sizeof(HashMap));
     if(hash == NULL)
@@ -92,77 +95,34 @@ HashMap* HashAllocation(size_t _capacity, HashFunction _hashFunc, EqualityFuncti
     	return NULL;
     }
     
-    hash->m_buckets = (Bucket**)malloc(_capacity * sizeof(Bucket*));
+    hash->m_buckets = (Bucket**)malloc(*_capacity * sizeof(Bucket*));
     if(hash->m_buckets == NULL)
     {
     	free(hash);
     	return NULL;
     }
-    
+
+	hash->m_mutex = Mutex_Create(*_capacity);
+    if(hash->m_mutex == NULL)
+    {
+    	free(hash->m_buckets);
+		free(hash);
+    	return NULL;
+    }
+
     return hash;
 }
    
 /*********************
 KeyIndex
 **********************/
-size_t KeyIndex(HashMap* _map, void* _key)
+size_t KeyIndex(const HashMap* _map, const void* _key)
 {
-	return _map->m_hashFunc(_key) % _map->m_size;
-}
-
-/*********************
-MovePairs
-**********************/
-Map_Result MovePairs(HashMap* _map, HashMap* _newHash)
-{
-	size_t hashIndex = 0, bucketSize = 0;
-	Pair* pair;
-	
-	for(hashIndex = 0 ; hashIndex < _map->m_size ; ++hashIndex)
-	{
-		if(_map->m_buckets[hashIndex])
-		{
-			for(bucketSize = Bucket_Size(_map->m_buckets[hashIndex]) ; bucketSize > 0 ; --bucketSize)
-			{
-				if(Bucket_Pop(_map->m_buckets[hashIndex], (void**)&pair) != BUCKET_SUCCESS || PairInsert(_newHash, pair)!= MAP_SUCCESS)
-				{
-					return MAP_ALLOCATION_ERROR;
-				}
-			}
-			
-			Bucket_Destroy(&(_map->m_buckets[hashIndex]), NULL);	
-		}
-	}
-
-	free(_map->m_buckets);
-
-	return MAP_SUCCESS;
-}
-   
-
-/*********************
-keyFind
-**********************/
-Map_Result keyFind(size_t* index, BucketItr* itr, HashMap* _map, const void* _searchKey)
-{
-	*index = KeyIndex(_map, (void*)_searchKey);
-
-	if(_map->m_buckets[*index] == NULL)
-	{
-		return MAP_KEY_NOT_FOUND_ERROR;
-	}
-	
-	*itr = PairItrFind(_map->m_buckets[*index], _map->m_keysEqualFunc, (void*)_searchKey);
-
-	if(!*itr)
-	{
-		return MAP_KEY_NOT_FOUND_ERROR;
-	}
-
-	return MAP_SUCCESS;
+	return _map->m_hashFunc(_key) % _map->m_capacity;
 }
 
 /****************************************************************************************/
+
 /*********************
 HashMap_Create
 **********************/
@@ -170,7 +130,7 @@ HashMap* HashMap_Create(size_t _capacity, HashFunction _hashFunc, EqualityFuncti
 {
     HashMap* hash;
 	
-	hash = HashAllocation(_capacity, _hashFunc, _keysEqualFunc);
+	hash = HashAllocation(&_capacity, _hashFunc, _keysEqualFunc);
 	
 	if(hash == NULL)
 	{
@@ -193,7 +153,7 @@ void HashMap_Destroy(HashMap** _map, keyDestroy _key, valDestroy _value)
 	{
 		(*_map)->m_magic = UNMAGIC;
 
-		for(i = 0 ; i < (*_map)->m_size ; ++i)
+		for(i = 0 ; i < (*_map)->m_capacity ; ++i)
 		{
 			if((*_map)->m_buckets[i])
 			{
@@ -206,47 +166,13 @@ void HashMap_Destroy(HashMap** _map, keyDestroy _key, valDestroy _value)
 		*_map = NULL;
 	}
 }
-
-/*********************
-HashMap_Rehash
-**********************/
-Map_Result HashMap_Rehash(HashMap *_map, size_t newCapacity)
-{
-	HashMap* newHash;
-	Map_Result status;
-
-	if(IS_INVALID(_map) || newCapacity == 0)
-	{
-		return MAP_UNINITIALIZED_ERROR;
-	}
-	
-	newHash = HashAllocation(newCapacity, _map->m_hashFunc, _map->m_keysEqualFunc);
-	HashInit(newHash, newCapacity, _map->m_hashFunc, _map->m_keysEqualFunc);
-	
-	if(newHash == NULL)
-	{
-		return MAP_ALLOCATION_ERROR;
-	}
-	
-	status = MovePairs(_map, newHash);
-	
-	if(status == MAP_SUCCESS)
-	{
-		*_map = *newHash;
-		free(newHash);
-	}
-
-	return status;
-}
-
 /*********************
 HashMap_Insert
 **********************/
 Map_Result HashMap_Insert(HashMap* _map, const void* _key, const void* _value)
 {
-	Pair* pair;
 	Map_Result status;
-	int index;
+	int index = 0, mutexStatus = 0;
 
 	if(IS_INVALID(_map))
 	{
@@ -259,9 +185,55 @@ Map_Result HashMap_Insert(HashMap* _map, const void* _key, const void* _value)
 	}
 
 	index = KeyIndex(_map, _key);
-/**/
-	status = KeyValInsert(&(_map->m_buckets[index]), &(_map->m_nOfBuckets), &(_map->m_nOfItems), _map->m_keysEqualFunc, _key, _value);
-/**/
+	
+	mutexStatus = Mutex_Lock(_map->m_mutex, index);
+	if(mutexStatus != 0)
+	{
+		return MAP_MUTEX_ERROR;
+	}
+
+	status = Bucket_Insert(&(_map->m_buckets[index]), &(_map->m_nOfBuckets), &(_map->m_nOfItems), _map->m_keysEqualFunc, _key, _value);
+
+	Mutex_Unlock(_map->m_mutex, index);
+
+	return status;
+}
+
+/*********************
+HashMap_UpSert
+**********************/
+Map_Result HashMap_UpSert(HashMap* _map, const void* _key, const void* _value, void* (*_UpDateFunc)(void* _OldValue, void* _NewValue))
+{
+	Map_Result status;
+	int index, mutexStatus;
+
+	if(IS_INVALID(_map) || NULL == _UpDateFunc)
+	{
+		return MAP_UNINITIALIZED_ERROR;
+	}
+	
+	if(_key == NULL)
+	{
+		return MAP_KEY_NULL_ERROR;
+	}
+
+	index = KeyIndex(_map, _key);
+
+	mutexStatus = Mutex_Lock(_map->m_mutex, index);
+	if(mutexStatus != 0)
+	{
+		return MAP_MUTEX_ERROR;
+	}
+
+	status = Bucket_Insert(&(_map->m_buckets[index]), &(_map->m_nOfBuckets), &(_map->m_nOfItems), _map->m_keysEqualFunc, _key, _value);
+	
+	if(status == MAP_KEY_DUPLICATE_ERROR)
+	{
+		status = Bucket_Update(_map->m_buckets[index], _key, _value, _map->m_keysEqualFunc, _UpDateFunc);
+	}
+
+	Mutex_Unlock(_map->m_mutex, index);
+
 	return status;
 }
 
@@ -270,9 +242,9 @@ HashMap_Remove
 **********************/
 Map_Result HashMap_Remove(HashMap* _map, const void* _searchKey, void** _pValue)
 {
-	BucketItr itr = NULL;
 	size_t index = 0;
 	Map_Result status = 0;
+	int mutexStatus;
 
 	if(IS_INVALID(_map) || _pValue == NULL)
 	{
@@ -285,9 +257,17 @@ Map_Result HashMap_Remove(HashMap* _map, const void* _searchKey, void** _pValue)
 	}
 	
 	index = KeyIndex(_map, _searchKey);
-/**/
-	RemovePair(_map->m_buckets[index], _map->numberOfBuckets, _map->m_nOfItems, _map->m_keysEqualFunc, _searchKey, _pValue);
-/**/
+
+	mutexStatus = Mutex_Lock(_map->m_mutex, index);
+	if(mutexStatus != 0)
+	{
+		return MAP_MUTEX_ERROR;
+	}
+
+	status = Bucket_Remove(_map->m_buckets[index], &(_map->m_nOfBuckets), &(_map->m_nOfItems), _map->m_keysEqualFunc, _searchKey, _pValue);
+
+	Mutex_Unlock(_map->m_mutex, index);
+
 	return status;
 }
 
@@ -296,10 +276,9 @@ HashMap_Find
 **********************/
 Map_Result HashMap_Find(const HashMap* _map, const void* _key, void** _pValue)
 {
-	BucketItr itr;
-	Pair* pair;
 	size_t index;
 	Map_Result status;
+	int mutexStatus;
 
 	if(IS_INVALID(_map) || _pValue == NULL)
 	{
@@ -310,15 +289,19 @@ Map_Result HashMap_Find(const HashMap* _map, const void* _key, void** _pValue)
 	{
 		return MAP_KEY_NULL_ERROR;
 	}
-Bucket_Result BucketFind()
-	status = keyFind(&index, &itr, (HashMap*)_map, _key);
 
-	if(status == MAP_SUCCESS)
+	index = KeyIndex(_map, _key);
+
+	mutexStatus = Mutex_Lock(_map->m_mutex, index);
+	if(mutexStatus != 0)
 	{
-		pair = BucketItr_Get(itr);
-		*_pValue = pair->m_item;
+		return MAP_MUTEX_ERROR;
 	}
-	
+
+	status = Bucket_Find(_map->m_buckets[index], _pValue, _map->m_keysEqualFunc, _key);
+
+	Mutex_Unlock(_map->m_mutex, index);
+
 	return status;
 }
 
@@ -341,31 +324,28 @@ HashMap_ForEach
 size_t HashMap_ForEach(const HashMap* _map, KeyValueActionFunction _action, void* _context)
 {
 	size_t hashIndex, count = 0; 
-	BucketItr begin, end;
-	Pair* pair;
+	int mutexStatus;
 
 	if(IS_INVALID(_map) || _action == NULL)
 	{
 		return count;
 	}
 	
-	for(hashIndex = 0 ; hashIndex < _map->m_size ; ++hashIndex)
+	for(hashIndex = 0 ; hashIndex < _map->m_capacity ; ++hashIndex)
 	{
-		if(_map->m_buckets[hashIndex])
+		
+		mutexStatus = Mutex_Lock(_map->m_mutex, hashIndex);
+		if(mutexStatus != 0)
 		{
-			begin = BucketItr_Begin((_map)->m_buckets[hashIndex]);
-			end = BucketItr_End((_map)->m_buckets[hashIndex]);
-
-			for(; !BucketItr_Equals(begin , end) ; begin = BucketItr_Next(begin))
-			{
-				++count;
-				pair = (Pair*)BucketItr_Get(begin);
-				if(!_action((const void*)(pair->m_key), pair->m_item, _context))
-				{
-					return count;
-				}
-			}
+			return MAP_MUTEX_ERROR;
 		}
+
+		if(_map->m_buckets[hashIndex])
+		{	
+			count = Bucket_forEach(_map->m_buckets[hashIndex], _action, _context);
+		}
+
+		Mutex_Unlock(_map->m_mutex, hashIndex);
 	}
 	
 	return count;

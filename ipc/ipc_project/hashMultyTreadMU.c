@@ -1,9 +1,39 @@
 #include <stdio.h>
+#include <unistd.h>
+#include<pthread.h>
+
 
 #include "HashMap.h"
 #include "mu_test.h"
 
 # define NUM_OF_TEST 1000
+
+
+
+void* func(void* _map)
+{
+    HashMap* map = (HashMap*)_map;
+
+    
+}
+
+
+
+
+
+int main()
+{
+    pthread_t thread[50];
+
+    
+
+
+    return 0;
+}
+
+
+
+
 
 size_t HashFunc1(const void* _key)
 {
@@ -20,6 +50,15 @@ int EqualityFunc1(const void* _firstKey, const void* _secondKey)
 int	KeyValueActionFunc1(const void* _key, void* _value, void* _context)
 {
 	return 0;
+}
+
+void* UpDateFunc(void* _oldValue, void* _newValue)
+{
+	int *old = (int*)_oldValue, *new = (int*)_newValue; 
+
+	*old += *new;
+
+	return old; 
 }
 
 void KeyValInit(int* key, int* value, size_t size)
@@ -40,7 +79,9 @@ UNIT(error_tests)
 	
 	HashMap* map;
 	Map_Result status;
-	int key, value, *ptrVal;
+	int key = 9, value, *ptrVal;
+
+	sleep(3);
 
 	map = HashMap_Create(0, HashFunc1, EqualityFunc1);
 	ASSERT_THAT(map == NULL);
@@ -53,14 +94,6 @@ UNIT(error_tests)
 	
 
 	map = HashMap_Create(7, HashFunc1, EqualityFunc1);
-
-
-
-	status = HashMap_Rehash(NULL, 8);
-	ASSERT_THAT(status == MAP_UNINITIALIZED_ERROR);
-
-	status = HashMap_Rehash(map, 0);
-	ASSERT_THAT(status == MAP_UNINITIALIZED_ERROR);
 
 	status = HashMap_Insert(map, NULL, &value);
 	ASSERT_THAT(status == MAP_KEY_NULL_ERROR);
@@ -75,7 +108,7 @@ UNIT(error_tests)
 	ASSERT_THAT(status == MAP_UNINITIALIZED_ERROR);
 
 	status = HashMap_Remove(map, &key, (void**)&ptrVal);
-	ASSERT_THAT(status == MAP_KEY_NOT_FOUND_ERROR);
+	ASSERT_THAT(status == MAP_UNINITIALIZED_ERROR);
 
 	HashMap_Destroy(&map, NULL, NULL);
 
@@ -86,8 +119,10 @@ UNIT(error_tests)
 	status = HashMap_Insert(map, &key, &value);
 	ASSERT_THAT(status == MAP_UNINITIALIZED_ERROR);
 
+/*
 	status = HashMap_Rehash(map, 5);
 	ASSERT_THAT(status == MAP_UNINITIALIZED_ERROR);
+*/
 
 END_UNIT
 
@@ -95,7 +130,9 @@ UNIT(normal_tests)
 	
 	HashMap* map;
 	Map_Result status;
-	int key = 7, value = 8, *ptrVal;
+	int key = 7, key2 = 8, value = 8, value2 = 1,*ptrVal;
+
+	sleep(1);
 
 	map = HashMap_Create(7, HashFunc1, EqualityFunc1);
 	ASSERT_THAT(map != NULL);
@@ -103,16 +140,25 @@ UNIT(normal_tests)
 	status = HashMap_Insert(map, &key, &value);
 	ASSERT_THAT(status == MAP_SUCCESS);
 
-	status = HashMap_Remove(map, &key, (void**)&ptrVal);
+	status = HashMap_Insert(map, &key, &value);
+	ASSERT_THAT(status == MAP_KEY_DUPLICATE_ERROR);
+
+	status = HashMap_UpSert(map, &key, &value2, UpDateFunc);
 	ASSERT_THAT(status == MAP_SUCCESS);
 
-	key = 9;
+	status = HashMap_Remove(map, &key, (void**)&ptrVal);
+	ASSERT_THAT(status == MAP_SUCCESS);
+	ASSERT_THAT(*ptrVal == 9);
+
+	status = HashMap_UpSert(map, &key2, &value2, UpDateFunc);
+	ASSERT_THAT(status == MAP_SUCCESS);
+
+	status = HashMap_Remove(map, &key2, (void**)&ptrVal);
+	ASSERT_THAT(status == MAP_SUCCESS);
+	ASSERT_THAT(*ptrVal == 1);
 
 	status = HashMap_Remove(map, &key, (void**)&ptrVal);
 	ASSERT_THAT(status == MAP_KEY_NOT_FOUND_ERROR);
-
-	status = HashMap_Rehash(map, 8);
-	ASSERT_THAT(status == MAP_SUCCESS);
 
 
 	HashMap_Destroy(&map, NULL, NULL);
@@ -120,11 +166,13 @@ UNIT(normal_tests)
 END_UNIT
 
 UNIT(multiple_insert_rehash)
-	
+
 	HashMap* map;
 	Map_Result status;
 	int i, key[NUM_OF_TEST], value[NUM_OF_TEST];
 
+	sleep(1);
+	
 	map = HashMap_Create(7, HashFunc1, EqualityFunc1);
 
 	KeyValInit(key, value, NUM_OF_TEST);
@@ -135,11 +183,6 @@ UNIT(multiple_insert_rehash)
 		ASSERT_THAT(status == MAP_SUCCESS);
 	}
 
-	for(i = 0 ; i < NUM_OF_TEST ; ++i)
-	{
-		status = HashMap_Rehash(map, 8 + i);
-		ASSERT_THAT(status == MAP_SUCCESS);
-	}
 
 	HashMap_Destroy(&map, NULL, NULL);
 
@@ -150,6 +193,8 @@ UNIT(multiple_remove_check_value)
 	HashMap* map;
 	Map_Result status;
 	int i, key[NUM_OF_TEST], value[NUM_OF_TEST], *ptrVal;
+
+	sleep(1);
 
 	map = HashMap_Create(7, HashFunc1, EqualityFunc1);
 
@@ -172,8 +217,6 @@ UNIT(multiple_remove_check_value)
 		status = HashMap_Insert(map, &key[i], &value[i]);
 	}
 		
-	status = HashMap_Rehash(map, 20);
-
 	for(i = 0 ; i < NUM_OF_TEST ; ++i)
 	{
 		status = HashMap_Remove(map, &key[i], (void**)&ptrVal);
@@ -190,6 +233,8 @@ UNIT(size_find_check)
 	HashMap* map;
 	Map_Result status;
 	int i, key[NUM_OF_TEST], value[NUM_OF_TEST], *ptrVal;
+
+	sleep(1);
 
 	map = HashMap_Create(7, HashFunc1, EqualityFunc1);
 
@@ -219,9 +264,6 @@ UNIT(size_find_check)
 		HashMap_Insert(map, &key[i], &value[i]);
 		ASSERT_THAT(HashMap_Size(map) == NUM_OF_TEST - 7 + i + 1);
 	}
-
-	HashMap_Rehash(map, 8 + i);
-	ASSERT_THAT(HashMap_Size(map) == NUM_OF_TEST);
 
 	for(i = 0 ; i < NUM_OF_TEST ; ++i)
 	{
