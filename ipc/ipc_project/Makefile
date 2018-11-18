@@ -1,5 +1,5 @@
 # this is my target
-TARGET=hashMU.out
+TARGET=hashMultyThreadMU.out
 LIBS=ADS
 
 .PHONY: run clean gdb mklibs
@@ -20,7 +20,7 @@ CFLAGS+=-I$(INC_DIR)
 
 
 # The tests .c files in this directory are my sources and the functions are going to library
-SOURCES=hashMU.c hash.c bucket.c mutex.c
+SOURCES=hashMultyThreadMU.c hash.c bucket.c mutex.c
 LIB_SRC=hash.c bucket.c mutex.c
 
 # All .o files in this directory are my objects
@@ -29,7 +29,7 @@ LIB_OBJ=$(LIB_SRC:.c=.o)
 
 # The default command, compile all the sources
 $(TARGET): $(OBJECTS) libs
-	$(CC) $(OBJECTS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -lADS   
+	$(CC) $(OBJECTS) $(LDFLAGS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -lADS   
 
 #let's link library files into a static library
 

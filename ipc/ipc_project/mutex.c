@@ -23,7 +23,7 @@ Mutex_Create
 Mutex* Mutex_Create(size_t _capacity)
 {
     Mutex* mutex = NULL;
-    int i = 0, j = 0, status = 0;
+    int i = 0, status = 0, mutexAllocation;
 
     if(0 == _capacity)
     {
@@ -37,7 +37,9 @@ Mutex* Mutex_Create(size_t _capacity)
         return NULL;
     }
 
-    mutex->m_mutex = (pthread_mutex_t*)malloc(NUM_OF_MUTEX * sizeof(pthread_mutex_t));
+    mutexAllocation = (_capacity < NUM_OF_MUTEX) ? _capacity : NUM_OF_MUTEX;
+
+    mutex->m_mutex = (pthread_mutex_t*)malloc(mutexAllocation * sizeof(pthread_mutex_t));
     
     if(NULL == mutex->m_mutex)
     {
@@ -45,32 +47,31 @@ Mutex* Mutex_Create(size_t _capacity)
         return NULL;
     }
 
-    for(i = 0 ; i < NUM_OF_MUTEX ; ++i)
+    for(i = 0 ; i < mutexAllocation ; ++i)
     {
         status = pthread_mutex_init(&(mutex->m_mutex[i]), NULL);
 
-        if(status != 0)
+        if(status)
         {
-            for(j = i ; j >= 0 ; --j)
-            {
-                pthread_mutex_destroy(&(mutex->m_mutex[j]));
-            }
-
-            free(mutex->m_mutex);
-            free(mutex);
-            return NULL;
+            break;
         }
     }
 
-    if(_capacity < NUM_OF_MUTEX)
+    if(0 == i)
+    {
+        free(mutex->m_mutex);
+        free(mutex);
+    }
+
+    if(_capacity == i)
     {
         mutex->m_membersForMutex =  1;    
     }
     else
     {
-        mutex->m_membersForMutex = _capacity / NUM_OF_MUTEX;
+        mutex->m_membersForMutex = _capacity / i;
 
-        if(_capacity % NUM_OF_MUTEX)
+        if(_capacity % i)
         {
             ++mutex->m_membersForMutex;
         }

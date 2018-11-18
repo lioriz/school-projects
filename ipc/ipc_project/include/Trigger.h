@@ -1,0 +1,49 @@
+#ifndef __TEIGGER_H__
+#define __TEIGGER_H__
+/** 
+ * @brief Create reader proccess for every file. 
+ * @author Lior Izrael (lioriz888@gmail.com)
+ * @see 
+ * @bugs
+ */ 
+
+typedef struct Trigger Trigger;
+
+/**  
+ * @brief Create the trigger, and open the config file.   
+ * @param[in]       _config - The config file to be open.
+ * @param[in]       _message - Pionter to message.  
+ * @return          Trigger* - on success.
+ * @retval          NULL on allocation failior or file nor exist. 
+ *
+ */
+Trigger* Trigger_Create(const char* _config, Message* _message);
+
+/**  
+ * @brief Destroy the trigger, and close the config file.   
+ * @param[in]       _trigger - pointer to trigger. 
+ * @return          void.
+ *
+ */
+Trigger* Trigger_Destroy(Trigger* _trigger);
+
+/**  
+ * @brief Run the trigger in the shared folder and start to read the file.   
+ * @param[in]       _trigger - pointer to trigger. 
+ * @return          0 - on success.
+ * @retval          -1 - on failior. 
+ *
+ */
+int Trigger_Run(Trigger* _trigger);
+
+/**  
+ * @brief Pause the trigger from reading the file.   
+ * @param[in]       _trigger - pointer to trigger. 
+ * @return          0 - on success.
+ * @retval          -1 - on failior. 
+ *
+ */
+int Trigger_Pause(Trigger* _trigger);
+
+
+#endif /*__TEIGGER_H__*/
