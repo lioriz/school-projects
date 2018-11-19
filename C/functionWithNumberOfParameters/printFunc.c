@@ -9,13 +9,13 @@ void enterTxt(char* copy, int* i_copy, char* txt_out, int* i_txt_out)/*TODO add 
 	char* token;
 	int step;
 	if(*(copy + *i_copy) != '%')
-			{
-				token = strtok(copy + *i_copy, "%");
-				step = sprintf(txt_out + *i_txt_out, "%s", token);
-				*i_copy += step;
-				*i_txt_out += step;
-			}
-			*i_copy += 2;
+	{
+		token = strtok(copy + *i_copy, "%");
+		step = sprintf(txt_out + *i_txt_out, "%s", token);
+		*i_copy += step;
+		*i_txt_out += step;
+	}
+	*i_copy += 2;
 }
 
 void vargPrint(const char* txt, ...)
@@ -80,8 +80,23 @@ void vargPrint(const char* txt, ...)
 int main()
 {
 	char str[] = "%s my name is %s%s, my age is %d, %%%%, my hight is %f, %% I leave in tel aviv.";
+
 	vargPrint(str, "Hi" ,"Lior"," Izrael", 30, 1.82);
+
 	return 0;	
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 

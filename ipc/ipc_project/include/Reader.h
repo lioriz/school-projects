@@ -7,7 +7,16 @@
  * @bugs
  */ 
 
-typedef Reader Reader;
+#include "Message.h"
+
+typedef struct Reader Reader;
+
+typedef enum
+{
+    SEM_READER_COUNT,
+    SEM_READER_LOCK,
+    SEM_NUM
+}SemType;
 
 /**  
  * @brief Create the reader and open the file.   
@@ -17,7 +26,7 @@ typedef Reader Reader;
  * @retval          NULL - on failior. 
  *
  */
-Reader* Reader_Create(char* _fileName, Message* _message);
+Reader* Reader_Create(char* _fileName, Message* _message, long _chanel, int* _readerSem);
 
 /**  
  * @brief Destroy the reader and close the file.   
@@ -27,25 +36,15 @@ Reader* Reader_Create(char* _fileName, Message* _message);
  */
 void Reader_Destroy(Reader* _reader);
 
-
 /**  
  * @brief Create the reader and open the file.   
- * @param[in]       _reader - pointer to reader. 
+ * @param[in]       _reader - pointer to reader.
  * @param[in/out]   _line - output string.
  * @return          number of charecters in line.
  * @retval          -1 - on failior. 
  *
  */
 int Reader_Read(Reader* _reader, char* _line);
-
-/**  
- * @brief Pause the reader.   
- * @param[in]       _reader - pointer to reader. 
- * @return          0 - on success.
- * @retval          -1 - on failior. 
- *
- */
-int Reader_Pause(Reader* _reader);
 
 
 #endif /*__READER_H__*/

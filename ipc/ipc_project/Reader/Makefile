@@ -1,6 +1,5 @@
 # this is my target
-TARGET=hashMultyThreadMU.out
-LIBS=ADS
+TARGET=ReaderMain.out
 
 .PHONY: run clean gdb mklibs
 
@@ -14,14 +13,14 @@ CFLAGS=-ansi -pedantic -Wall -Werror -g
 LDFLAGS=-g -pthread
 
 # Include directory
-INC_DIR=./include
-LIB_PATH=../../LIB
+INC_DIR=../include
+LIB_PATH=../../../LIB
 CFLAGS+=-I$(INC_DIR) 
 
 
 # The tests .c files in this directory are my sources and the functions are going to library
-SOURCES=hashMultyThreadMU.c hash.c bucket.c mutex.c
-LIB_SRC=hash.c bucket.c mutex.c
+SOURCES=ReaderMain.c CDR.c Reader.c Trigger.c Parser.c Message.c
+LIB_SRC=CDR.c Reader.c Trigger.c Parser.c Message.c
 
 # All .o files in this directory are my objects
 OBJECTS=$(SOURCES:.c=.o)
@@ -29,17 +28,17 @@ LIB_OBJ=$(LIB_SRC:.c=.o)
 
 # The default command, compile all the sources
 $(TARGET): $(OBJECTS) libs
-	$(CC) $(OBJECTS) $(LDFLAGS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -lADS   
+	$(CC) $(OBJECTS) $(LDFLAGS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -lIPC   
 
 #let's link library files into a static library
 
-libs: mklibs libADS.a 
+libs: mklibs libIPC.a 
 
 mklibs:
 	mkdir -p $(LIB_PATH)
 
-libADS.a: $(LIB_OBJ) 
-	ar rcs $(LIB_PATH)/libADS.a $(LIB_OBJ)
+libIPC.a: $(LIB_OBJ) 
+	ar rcs $(LIB_PATH)/libIPC.a $(LIB_OBJ)
     
 
 # Built-in recipe for link("include" is MAKE command), include call "depends"

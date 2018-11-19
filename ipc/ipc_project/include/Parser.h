@@ -16,7 +16,7 @@
  * @retval          NULL - on failior. 
  *
  */
-CDR* Parser_BreakLine(char* _cdrLine);
+void* Parser_BreakLine(const char* _cdrLine);
 
 
 #endif /*__PARSER_H__*/

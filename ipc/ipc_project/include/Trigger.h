@@ -5,7 +5,9 @@
  * @author Lior Izrael (lioriz888@gmail.com)
  * @see 
  * @bugs
- */ 
+ */
+
+#include "Message.h"
 
 typedef struct Trigger Trigger;
 
@@ -13,11 +15,12 @@ typedef struct Trigger Trigger;
  * @brief Create the trigger, and open the config file.   
  * @param[in]       _config - The config file to be open.
  * @param[in]       _message - Pionter to message.  
+ * @param[in]       _chanel - massage chanel.
  * @return          Trigger* - on success.
  * @retval          NULL on allocation failior or file nor exist. 
  *
  */
-Trigger* Trigger_Create(const char* _config, Message* _message);
+Trigger* Trigger_Create(const char* _config, Message* _message, long _chanel);
 
 /**  
  * @brief Destroy the trigger, and close the config file.   
@@ -25,7 +28,7 @@ Trigger* Trigger_Create(const char* _config, Message* _message);
  * @return          void.
  *
  */
-Trigger* Trigger_Destroy(Trigger* _trigger);
+void Trigger_Destroy(Trigger* _trigger);
 
 /**  
  * @brief Run the trigger in the shared folder and start to read the file.   
