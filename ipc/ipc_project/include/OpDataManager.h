@@ -32,23 +32,23 @@ void OpDM_Destroy(OpDM* _OpDM, void(_cdrDestroyFunc)(void* _cdr));
 /**  
  * @brief Insert/Update cdr in subscriber data manager.   
  * @param[in]       _OpDM - pointer to subscriber data manager.
- * @param[in]       _opDS - operator DS to be insert/update.
+ * @param[in]       _cdr - cdr to be insert/update.
  * @return          0 - on success.
  * @retval          -1 - on failior. 
  *
  */
-int OpDM_Upsert(OpDM* _OpDM, void* _opDS);
+int OpDM_Upsert(OpDM* _OpDM, void* _cdr);
 
 /**  
  * @brief Get cdr by key.   
  * @param[in]       _OpDM - pointer to subscriber data manager.
  * @param[in]       _searchKey - ket value.
- * @param[in/out]   _opDS - out operator DS.
+ * @param[in/out]   _cdr - out operator DS.
  * @return          0 - on success.
  * @retval          -1 - on failior. 
  *
  */
-int OpDM_GetCDR(OpDM* _OpDM, void* _searchKey, void** _opDS);
+int OpDM_GetCDR(OpDM* _OpDM, void* _searchKey, void** _cdr);
 
 /**  
  * @brief Extract cdr by key.   

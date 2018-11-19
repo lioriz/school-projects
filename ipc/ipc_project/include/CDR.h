@@ -1,6 +1,7 @@
 #ifndef __CDR_H__
 #define __CDR_H__
 
+<<<<<<< HEAD
 /** 
  * @brief Cdr structure. 
  * @author Lior Izrael (lioriz888@gmail.com)
@@ -47,5 +48,29 @@ int CdrOperatorName_Get(CDR* _CDR, char* _operatorName);
 int CdrCallType_Get(CDR* _CDR, char* _callType);
 int CdrCallDate_Get(CDR* _CDR, char* _callDate);
 int CdrCallTime_Get(CDR* _CDR, char* _callTime);
+=======
+typedef enum 
+{
+    MOC,
+    MTC,
+    SMS-MO,
+    SMS-MT,
+    GPRS
+}CallType;
+
+typedef struct CDR
+{
+    char        m_operator[64];
+    char        m_partyOperator[64];
+    char        m_callDate[11];
+    char        m_callTime[11];
+    CallType    m_callType;
+    int         m_msisdn;
+    int         m_partyMsisdn;
+    int         m_duration;
+    int         m_download;
+    int         m_upload;
+}CDR;
+>>>>>>> 5bcd381ae292aeac009878d3ff5cb0e1e5ed4900
 
 #endif /*__CDR_H__*/
