@@ -77,7 +77,7 @@ int main(int argc, char* argv[])
         printf("Ping pid %d     init\n", getpid());
     }
 
-    if ((key = ftok(info.m_fileName, 'A')) == -1) 
+    if ((key = ftok(info.m_fileName, 0)) == -1) 
     {
         perror("ftok");
         return errno;

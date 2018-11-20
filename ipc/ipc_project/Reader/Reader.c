@@ -2,7 +2,6 @@
 #include <stdlib.h>/*malloc, free*/
 #include <sys/ipc.h>/*semaphore*/
 #include <sys/sem.h>/*semaphore*/
-#include <pthread.h>/*threads*/
 
 #include "Reader.h"
 #include "log.h"
@@ -40,7 +39,7 @@ struct Reader
     Open the cdr file.
     Create status file with the information about cdr readded file 
 */
-Reader* Reader_Create(const char* _fileName, long _place, unsigned long _messageChanel, unsigned long _endChanel, const char* _ipcFileName, const char* _ipcProjId)
+Reader* Reader_Create(const char* _fileName, long _place, unsigned long _messageChanel, unsigned long _endChanel, const char* _ipcFileName, char _ipcProjId)
 {
     Reader* reader;
 
@@ -78,20 +77,20 @@ Reader* Reader_Create(const char* _fileName, long _place, unsigned long _message
     reader->m_statusFile = NULL;
 /**/
 
-    reader->m_message = Message_Create(_fileName, _projId);
+    reader->m_message = Message_Create(_ipcFileName, _ipcProjId);
     
     if(NULL == reader->m_message)
     {
         ZLOG("Reader", LOG_ERROR, "Proccess %ld, Create message fail.", getpid());
+        /*fclose(reader->m_cdr);
         free(reader);
-        return NULL;
+        return NULL;*/
     }
 
     ZLOG("Reader", LOG_TRACE, "Proccess %ld, Create message.", getpid());
 
     reader->m_messageChanel = _messageChanel;
     reader->m_endChanel     = _endChanel;
-    reader->m_semId         = (int*)_semaphore;
     reader->m_magic         = MAGIC;
 
     ZLOG("Reader", LOG_TRACE, "Proccess %ld, End.", getpid());
@@ -198,8 +197,8 @@ int Reader_Read(Reader* _reader)
         ZLOG("Reader", LOG_TRACE, "Proccess %ld, Parser.", getpid());
     
         if(cdr)
-        {
-            Message_Send(_reader->m_message, _reader->m_messageChanel, cdr);
+        {               
+            Message_Send(_reader->m_message, _reader->m_messageChanel, cdr, 0);
 
             ++nLines;
 
