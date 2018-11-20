@@ -1,15 +1,18 @@
 #include <stdio.h>/*FILE*/
 #include <stdlib.h>/*malloc, free*/
-#include <sys/types.h>/*forc*/
-#include <unistd.h>/*forc*/
-#include <semaphore.h>/*semaphore*/
-#include <pthread.h>/*mutex, threads*/
+#include <sys/ipc.h>/*semaphore*/
+#include <sys/sem.h>/*semaphore*/
+#include <pthread.h>/*threads*/
 
 #include "Reader.h"
+#include "log.h"
 #include "Parser.h"
 
 #define FILEMASK "*.status"
 #define DIRECTORY "../Insight/mnt/read"
+#define MAGIC 0xffddeeaa763
+
+#define IS_INVALID(R) (((R) == NULL) || (R)->m_magic != MAGIC)
 
 /*
     For start i will not use config file.
@@ -20,9 +23,10 @@ struct Reader
 {
     size_t          m_magic;
     Message*        m_message;
-    long            m_messageChanel;
+    unsigned long   m_messageChanel;
+    unsigned long   m_endChanel;
     FILE*           m_cdr;
-    FILE*           m_status;
+    FILE*           m_statusFile;
     int*            m_semId;
 };
 
@@ -36,19 +40,186 @@ struct Reader
     Open the cdr file.
     Create status file with the information about cdr readded file 
 */
-Reader* Reader_Create(char* _fileName, Message* _message, long _chanel, int* _readerSem);
+Reader* Reader_Create(const char* _fileName, long _place, unsigned long _messageChanel, unsigned long _endChanel, const char* _ipcFileName, const char* _ipcProjId)
+{
+    Reader* reader;
+
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, Start.", getpid());
+
+    if(_fileName == NULL)
+    {
+        ZLOG("Reader", LOG_ERROR, "Proccess %ld, Uninitialized arguments.", getpid());
+        return NULL;
+    }
+    
+    reader = (Reader*)malloc(sizeof(Reader));
+
+    if(NULL == reader)
+    {
+        ZLOG("Reader", LOG_ERROR, "Proccess %ld, Reader allocation fail.", getpid());
+        return NULL;
+    }
+
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, Reader allocation.", getpid());
+
+    reader->m_cdr = fopen(_fileName, "r");
+
+    if(NULL == reader->m_cdr)
+    {
+        ZLOG("Reader", LOG_ERROR, "Proccess %ld, Open CDR file fail.", getpid());
+        free(reader);
+        return NULL;
+    }
+
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, Open CDR file.", getpid());
+
+    fseek(reader->m_cdr, _place, SEEK_SET);
+ /**/   
+    reader->m_statusFile = NULL;
+/**/
+
+    reader->m_message = Message_Create(_fileName, _projId);
+    
+    if(NULL == reader->m_message)
+    {
+        ZLOG("Reader", LOG_ERROR, "Proccess %ld, Create message fail.", getpid());
+        free(reader);
+        return NULL;
+    }
+
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, Create message.", getpid());
+
+    reader->m_messageChanel = _messageChanel;
+    reader->m_endChanel     = _endChanel;
+    reader->m_semId         = (int*)_semaphore;
+    reader->m_magic         = MAGIC;
+
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, End.", getpid());
+
+    return reader;
+/*TODO
+    Open status file in the read directory with the right path, update the status to un read.
+    Change the cdr file path to read directory.
+    Use? strtok, sprintf func to create the new and rename func to change path.
+
+
+    Semaphore up for reader count.  
+*/  
+}
 
 /*
     Close the status and cdr file.
     Destroy the reader.
 */
-void Reader_Destroy(Reader* _reader);
+void Reader_Destroy(Reader* _reader)
+{
+    int stat = 0;
+
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, Start.", getpid());
+
+    if(IS_INVALID(_reader))
+    {
+        ZLOG("Reader", LOG_ERROR, "Proccess %ld, Invalid reader.", getpid());
+
+        return;
+    }
+
+    if(_reader->m_cdr)
+    {
+        stat = fclose(_reader->m_cdr);
+
+        if(stat != 0)
+        {
+            ZLOG("Reader", LOG_ERROR, "Proccess %ld, CDR file close fail.", getpid());
+            perror("fclose");
+        }
+
+        ZLOG("Reader", LOG_TRACE, "Proccess %ld, CDR file close.", getpid());
+    }
+
+    if(_reader->m_statusFile)
+    {
+        stat = fclose(_reader->m_statusFile);
+
+        if(stat != 0)
+        {
+            ZLOG("Reader", LOG_ERROR, "Proccess %ld, Status file close fail.", getpid());
+            perror("fclose");
+        }
+
+        ZLOG("Reader", LOG_TRACE, "Proccess %ld, Status file close.", getpid());
+    }
+
+    _reader->m_magic = 0;
+
+    free(_reader);
+
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, End.", getpid());
+}
 
 
 /*
-    Read line from the file.
+    Read line from the file, pars it and send it to aggregator.
     Update the status file.
-    Close the cdr file on cdr EOF.
     Close and delete the status file on cdr EOF.
 */
-int Reader_Read(Reader* _reader, char* _line);
+int Reader_Read(Reader* _reader)
+{
+/*    long place = 0;*/
+    int nLines = 0;
+    char line[256], *stat;
+    void* cdr;
+
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, Start.", getpid());
+
+    if(IS_INVALID(_reader))
+    {
+        ZLOG("Reader", LOG_ERROR, "Proccess %ld, Invalid reader.", getpid());
+
+        return -1;
+    }
+
+    while(!feof(_reader->m_cdr))
+    {
+        stat = fgets(line, 256, _reader->m_cdr);
+
+        if(NULL == stat)
+        {
+            ZLOG("Reader", LOG_TRACE, "Proccess %ld, EOF.", getpid());
+            break;
+        }
+
+        ZLOG("Reader", LOG_TRACE, "Proccess %ld, Read Line: %s.", getpid(), line);
+/*
+        place = ftell(_reader->m_cdr);
+*/
+        cdr = Parser_BreakLine(line);
+
+        ZLOG("Reader", LOG_TRACE, "Proccess %ld, Parser.", getpid());
+    
+        if(cdr)
+        {
+            Message_Send(_reader->m_message, _reader->m_messageChanel, cdr);
+
+            ++nLines;
+
+            ZLOG("Reader", LOG_TRACE, "Proccess %ld, CDR message send.", getpid());
+        }
+        else
+        {
+            ZLOG("Reader", LOG_ERROR, "Proccess %ld, Invalid cdr line: %s.", getpid(), line);
+        }
+    }
+
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, End, send %d lines.", getpid(), nLines);
+
+    return nLines;
+
+/*TODO
+    Update the status file.
+    Wait for stop message.
+    Semaphore down.
+    If not the last reader send stop message.
+    Close and delete the status file on cdr eof. 
+*/  
+}

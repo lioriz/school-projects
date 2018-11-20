@@ -4,7 +4,7 @@ libs:
 	make -C vector $@
 	make -C heap $@
 	make -C executor $@
-	gcc -shared loger/log.c loger/config.c loger/logFile.c loger/timeString.c \
+	gcc -shared loger/log.c loger/config.c loger/logFile.c loger/loggerTimeString.c \
 	vector/Vector.c \
 	heap/Heap.c \
 	double_link/list.c double_link/list_func.c \

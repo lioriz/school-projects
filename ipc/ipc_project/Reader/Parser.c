@@ -1,5 +1,10 @@
-#include <string.h>
+#include <string.h>/*strcpy*/
+#include <sys/types.h>/*getpid*/
+#include <unistd.h>/*getpid*/
+#include <stdlib.h>/*free*/
+
 #include "Parser.h"
+#include "log.h"
 #include "CDR.h"
 
 #define NUM_OF_PARAMS 13
@@ -11,9 +16,9 @@
 
 typedef int(*CdrFunc)(CDR*, char*);
 
-void* Parser_BreakLine(const char* _cdrLine)
+CDR* Parser_BreakLine(const char* _cdrLine)
 {
-    int i = 0;
+    int i = 0, status = 0;
     CDR* cdr;
     char lineCopy[256], *buff;
     CdrFunc cdrFuncArr[NUM_OF_PARAMS] = {
@@ -32,21 +37,31 @@ void* Parser_BreakLine(const char* _cdrLine)
                                 CdrPartyMCCMNC_Set,
                             };
     
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, Parser start.", getpid());
+    
     cdr = CDR_Create();
     if(!cdr)
     {
-        return cdr;
+        ZLOG("Reader", LOG_ERROR, "Proccess %ld, CDR create fail.", getpid());
+        return NULL;
     }
+
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, CDR create.", getpid());
 
     strcpy(lineCopy, _cdrLine);
     buff = strtok(lineCopy, "|");
 
     for(i = 0; i < NUM_OF_PARAMS ; ++i)
     {
-        if(NULL != buff)
+        if(buff)
         {
-            cdrFuncArr[i](cdr, buff);
-            
+            status = cdrFuncArr[i](cdr, buff);
+
+            if(status != 0)
+            {
+                break;
+            }
+
             buff = strtok(NULL, "|");
         }
         else
@@ -55,5 +70,12 @@ void* Parser_BreakLine(const char* _cdrLine)
         }
     }
 
-    return (i == NUM_OF_PARAMS) ? cdr : NULL; 
+    if(i != NUM_OF_PARAMS)
+    {
+        free(cdr);
+        ZLOG("Reader", LOG_ERROR, "Proccess %ld, Parser invalid line.", getpid());
+        return NULL;
+    } 
+
+    return cdr;
 }

@@ -20,13 +20,17 @@ typedef enum
 
 /**  
  * @brief Create the reader and open the file.   
- * @param[in]       _fileName - file name to be open. 
- * @param[in]       _message - Pionter to message.
- * @return          Reader* - on success.
- * @retval          NULL - on failior. 
+ * @param[in]       _fileName       -   file name to be open.
+ * @param[in]       _place          -   place in the file. 
+ * @param[in]       _messageChanel  -   message chanel.
+ * @param[in]       _endChanel      -   end message chanel.
+ * @param[in]       _ipcFileName    -   file name for the ipc key.
+ * @param[in]       _ipcProjId      -   project ID for the ipc key.
+ * @return          Reader*         -   on success.
+ * @retval          NULL            -   on failior. 
  *
  */
-Reader* Reader_Create(char* _fileName, Message* _message, long _chanel, int* _readerSem);
+Reader* Reader_Create(const char* _fileName, long _place, unsigned long _messageChanel, unsigned long _endChanel, const char* _ipcFileName, const char* _ipcProjId);
 
 /**  
  * @brief Destroy the reader and close the file.   
@@ -37,14 +41,13 @@ Reader* Reader_Create(char* _fileName, Message* _message, long _chanel, int* _re
 void Reader_Destroy(Reader* _reader);
 
 /**  
- * @brief Create the reader and open the file.   
+ * @brief Read the lines from the file, pars them and send the cdr struct.   
  * @param[in]       _reader - pointer to reader.
- * @param[in/out]   _line - output string.
- * @return          number of charecters in line.
- * @retval          -1 - on failior. 
+ * @return          nunber of line that send.
+ * @retval          -1  - on failior. 
  *
  */
-int Reader_Read(Reader* _reader, char* _line);
+int Reader_Read(Reader* _reader);
 
 
 #endif /*__READER_H__*/

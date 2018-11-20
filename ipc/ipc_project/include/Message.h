@@ -11,6 +11,15 @@
 
 typedef struct Message Message;
 
-Message* Message_Create(pid_t _proccessId);
+Message* Message_Create(char* _fileName, char* _projId);
+
+Message* Message_Destroy(char* _fileName, char* _projId);
+
+int Message_Send(Message* _message, unsigned long _chanel, void* _contex);
+
+int Message_Receive(Message* _message, unsigned long _chanel, void** _contex);
+
+int Message_GetChanel(Message* _message, unsigned long* _chanel);
+
 
 #endif /*__MESSAGE_H__*/

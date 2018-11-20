@@ -8,13 +8,13 @@
 #include <time.h>
 #include <stdio.h>
 
-#include "timeString.h"
+#include "loggerTimeString.h"
 
 #define MAXWORD 100
 #define COUNT_START 1900
 #define MONTH_START 1
 #define NANO_SEC(NANO) (NANO) / 1000000 
-#define TIME_ZONE 3
+#define TIME_ZONE 2
 
 char* GetTime(char* _time)
 {
@@ -27,7 +27,7 @@ char* GetTime(char* _time)
 
 	clock_gettime(CLOCK_REALTIME, &nanoSec);
 	
-	sprintf(_time, "%d-%d-%d %d:%d:%d.%ld ", theTime->tm_year + COUNT_START, theTime->tm_mon + MONTH_START, theTime->tm_mday, theTime->tm_hour + TIME_ZONE, theTime->tm_min, theTime->tm_sec, NANO_SEC(nanoSec.tv_nsec));
+	sprintf(_time, "%02d-%02d-%02d %02d:%02d:%02d.%02ld ", theTime->tm_year + COUNT_START, theTime->tm_mon + MONTH_START, theTime->tm_mday, theTime->tm_hour + TIME_ZONE, theTime->tm_min, theTime->tm_sec, NANO_SEC(nanoSec.tv_nsec));
 
 	return _time;
 }

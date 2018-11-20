@@ -19,7 +19,7 @@ CFLAGS+=-I$(INC_DIR)
 
 
 # The tests .c files in this directory are my sources and the functions are going to library
-SOURCES=ReaderMain.c CDR.c Reader.c Trigger.c Parser.c Message.c
+SOURCES=ReaderMain.c 
 LIB_SRC=CDR.c Reader.c Trigger.c Parser.c Message.c
 
 # All .o files in this directory are my objects
@@ -28,7 +28,7 @@ LIB_OBJ=$(LIB_SRC:.c=.o)
 
 # The default command, compile all the sources
 $(TARGET): $(OBJECTS) libs
-	$(CC) $(OBJECTS) $(LDFLAGS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -lIPC   
+	$(CC) $(OBJECTS) $(LDFLAGS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -lIPC -lADS -lADS_LOG   
 
 #let's link library files into a static library
 
