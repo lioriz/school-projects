@@ -14,7 +14,7 @@
 
 #define FILE_NAME       "../Insight/mnt/cdr/cdr.cdr"
 #define CONFIG_FILE     "../log/config.txt"
-#define IPC_FILE_NAME    "ReadMain.c"
+#define IPC_FILE_NAME    "ReaderMain.c"
 #define IPC_PROJECT_ID  'A'
 
 
@@ -39,7 +39,7 @@ static int ReaderInfoInit(const int _argc, char* const* _argv, ReaderInfo* _info
     _info->m_place              = 0;
     _info->m_ipcFileName        = IPC_FILE_NAME;
     _info->m_ipcProjId          = IPC_PROJECT_ID;
-    _info->m_messageChanel      = 0;
+    _info->m_messageChanel      = 1;
     _info->m_endChanel          = 1;
 
     while((opt = getopt(_argc, _argv, "f:l:p:n:i:c:e:")) != -1)

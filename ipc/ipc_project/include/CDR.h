@@ -2,10 +2,8 @@
 #define __CDR_H__
 
 /** 
- * @brief Cdr structure. 
+ * @brief Cdr functions, create cdr, Gey/Set the members. 
  * @author Lior Izrael (lioriz888@gmail.com)
- * @warning Do not touch the structure. 
- * @TODO Hide the structure and build GetSet functions.
  */ 
 
 
@@ -14,6 +12,8 @@ typedef struct CDR CDR;
 CDR* CDR_Create(void);
 
 void CDR_Destroy(CDR* _CDR);
+
+size_t CDR_Size(void);
 
 /*
     The functions get and set the members of cdr struct.

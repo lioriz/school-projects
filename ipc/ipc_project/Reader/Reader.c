@@ -1,5 +1,6 @@
 #include <stdio.h>/*FILE*/
 #include <stdlib.h>/*malloc, free*/
+#include <string.h>/*memcpy*/
 #include <sys/ipc.h>/*semaphore*/
 #include <sys/sem.h>/*semaphore*/
 
@@ -167,7 +168,9 @@ int Reader_Read(Reader* _reader)
 /*    long place = 0;*/
     int nLines = 0;
     char line[256], *stat;
+    size_t size;
     void* cdr;
+    Msgbuf send;
 
     ZLOG("Reader", LOG_TRACE, "Proccess %ld, Start.", getpid());
 
@@ -177,6 +180,11 @@ int Reader_Read(Reader* _reader)
 
         return -1;
     }
+
+    size = CDR_Size();
+
+    send.m_chanel = _reader->m_messageChanel;
+    send.m_size = size;
 
     while(!feof(_reader->m_cdr))
     {
@@ -195,10 +203,12 @@ int Reader_Read(Reader* _reader)
         cdr = Parser_BreakLine(line);
 
         ZLOG("Reader", LOG_TRACE, "Proccess %ld, Parser.", getpid());
-    
+
         if(cdr)
         {               
-            Message_Send(_reader->m_message, _reader->m_messageChanel, cdr, 0);
+            memcpy(send.m_contex, cdr, size);
+            
+            Message_Send(_reader->m_message, &send, 0);
 
             ++nLines;
 

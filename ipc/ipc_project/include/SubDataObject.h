@@ -1,20 +1,20 @@
-#ifndef __SUBDATASTRACTURE_H__
-#define __SUBDATASTRACTURE_H__
+#ifndef __SUBDATAOBJECT_H__
+#define __SUBDATAOBJECT_H__
 /** 
- * @brief Subscriber data structure . 
+ * @brief Subscriber data object. 
  * @author Lior Izrael (lioriz888@gmail.com)
  * @see 
  * @bugs
  */ 
 
-typedef struct SubDS SubDS;
+typedef struct SubDO SubDO;
 
 typedef enum 
 {
     MOC,
     MTC,
-    SMS-MO,
-    SMS-MT,
+    SMS_MO,
+    SMS_MT,
     GPRS
 }CallType;
 
@@ -30,7 +30,7 @@ typedef enum
  * @retval          NULL - on failior. 
  *
  */
-SubDS* SubDS_Create(CallType _type, int _duration, int _download, int _upload, int _partyMSISDN, char* _prtyOperator);
+SubDO* SubDO_Create(CallType _type, int _duration, int _download, int _upload, int _partyMSISDN, char* _prtyOperator);
 
 /**  
  * @brief Destroy the subscriber data manager.   
@@ -38,7 +38,7 @@ SubDS* SubDS_Create(CallType _type, int _duration, int _download, int _upload, i
  * @return          void.
  *
  */
-void SubDS_Destroy(SubDS* _subDS);
+void SubDO_Destroy(SubDO* _subDO);
 
 /**  
  * @brief Update the old cdr values with the new cdr.   
@@ -48,8 +48,8 @@ void SubDS_Destroy(SubDS* _subDS);
  * @retval          NULL - on failior. 
  *
  */
-void* SubDS_Update(void* _oldCDR, void* _newCDR);
+void* SubDO_Update(void* _oldCDR, void* _newCDR);
 
 
 
-#endif /*__SUBDATASTRACTURE_H__*/
+#endif /*__SUBDATAOBJECT_H__*/

@@ -49,6 +49,10 @@ void CDR_Destroy(CDR* _CDR)
     free(_CDR);
 }
 
+size_t CDR_Size(void)
+{
+    return sizeof(CDR);
+}
 
 int CdrIMSI_Set(CDR* _CDR, char* _imsi)
 {

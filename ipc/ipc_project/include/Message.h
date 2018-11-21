@@ -11,68 +11,63 @@
 
 typedef struct Message Message;
 
-/**  TODO  
- * @brief Create the reader and open the file.   
- * @param[in]       _fileName       -   file name to be open.
- * @param[in]       _place          -   place in the file. 
- * @param[in]       _messageChanel  -   message chanel.
- * @param[in]       _endChanel      -   end message chanel.
- * @param[in]       _ipcFileName    -   file name for the ipc key.
- * @param[in]       _ipcProjId      -   project ID for the ipc key.
- * @return          Reader*         -   on success.
+/*
+    Max message size 1024 byte.
+*/
+typedef struct 
+{
+    long    m_chanel;           /*message chanel*/
+    char    m_contex[1024];     /*message contex, max size of 1024 byte*/
+    size_t  m_size;             /*actual message size*/
+} Msgbuf;
+
+
+/**  
+ * @brief Create the Message.   
+ * @param[in]       _fileName       -   file name for the ipc key.
+ * @param[in]       _projId         -   project ID for the ipc key. 
+ * @return          Message*        -   on success.
  * @retval          NULL            -   on failior. 
  *
  */
 Message* Message_Create(const char* _fileName, char _projId);
 
-/**  TODO  
- * @brief Create the reader and open the file.   
- * @param[in]       _fileName       -   file name to be open.
- * @param[in]       _place          -   place in the file. 
- * @param[in]       _messageChanel  -   message chanel.
- * @param[in]       _endChanel      -   end message chanel.
- * @param[in]       _ipcFileName    -   file name for the ipc key.
- * @param[in]       _ipcProjId      -   project ID for the ipc key.
- * @return          Reader*         -   on success.
- * @retval          NULL            -   on failior. 
+/**  
+ * @brief Destroy the Message.   
+ * @param[in]       _message        -   pointer to message.
+ * @return          void.
  *
  */
-Message* Message_Destroy(Message* _message);
+void Message_Destroy(Message* _message);
 
 /**  
  * @brief Send message.   
  * @param[in]       _message        -   pointer to message.
- * @param[in]       _chanel         -   chanel to send the message in. 
- * @param[in]       _contex         -   contex to send.
+ * @param[in]       _send           -   message to send.
  * @param[in]       _flag           -   send flag, 0 for wait, IPC_NOWAIT for no wait.
  * @return          0               -   on success.
  * @retval          -1              -   on failior. 
  *
  */
-int Message_Send(Message* _message, unsigned long _chanel, void* _contex, int _flag);
+int Message_Send(Message* _message, Msgbuf* _send, int _flag);
 
 /**  
  * @brief Receive message.   
  * @param[in]       _message        -   pointer to message.
  * @param[in]       _chanel         -   chanel to receive the message in. 
- * @param[in]       _contex         -   contex to receive.
+ * @param[in]       _receive        -   message to receive.
  * @param[in]       _flag           -   send flag, 0 for wait, IPC_NOWAIT for no wait.
  * @return          0               -   on success.
  * @retval          -1              -   on failior. 
  *
  */         
-int Message_Receive(Message* _message, unsigned long _chanel, void** _contex, int _flag);
+int Message_Receive(Message* _message, unsigned long _chanel, Msgbuf* _receive, int _flag);
 
-/**  TODO
- * @brief Create the reader and open the file.   
- * @param[in]       _fileName       -   file name to be open.
- * @param[in]       _place          -   place in the file. 
- * @param[in]       _messageChanel  -   message chanel.
- * @param[in]       _endChanel      -   end message chanel.
- * @param[in]       _ipcFileName    -   file name for the ipc key.
- * @param[in]       _ipcProjId      -   project ID for the ipc key.
- * @return          Reader*         -   on success.
- * @retval          NULL            -   on failior. 
+/**  
+ * @brief Give unique chanel to send and receive message in.   
+ * @param[in]       _message        -   pointer to message.
+ * @return          chanel number   -   on success.
+ * @retval          0              -   on failior. 
  *
  */
 unsigned long  Message_GetChanel(Message* _message);

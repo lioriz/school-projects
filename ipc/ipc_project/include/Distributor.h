@@ -1,13 +1,19 @@
-#ifndef __DISPATCHER_H__
-#define __DISPATCHER_H__
+#ifndef __DISTRIBUTOR_H__
+#define __DISTRIBUTOR_H__
 /** 
  * @brief Receive the cdr massage and distribute it to the data managers. 
  * @author Lior Izrael (lioriz888@gmail.com)
  * @see 
  * @bugs
- */ 
+ */        
+           
+#include "SubDataManager.h"
+#include "OpDataManager.h"
+#include "Message.h"
 
-typedef struct Despatcher Despatcher;
+
+
+typedef struct Distributor Distributor;
 
 /**  
  * @brief Create the despatcher.   
@@ -16,7 +22,7 @@ typedef struct Despatcher Despatcher;
  * @retval          NULL - on failior. 
  *
  */
-Despatcher* Despatcher_Create(Message* _message);
+Distributor* Distributor_Create(Message* _message, long _chanel, SubDM* _subDM, OpDM* _opDM);
 
 /**  
  * @brief Destroy the despatcher.   
@@ -24,17 +30,16 @@ Despatcher* Despatcher_Create(Message* _message);
  * @return          void.
  *
  */
-void Despatcher_Destroy(Despatcher* _despatcher);
+void Distributor_Destroy(Distributor* _distributor);
 
 /**  
- * @brief Distribute the element to the data managers.   
+ * @brief Wait cdr message and distribute the element to the data managers.   
  * @param[in]       _despatcher - pointer to despatcher.
- * @param[in]       _cdr - element to be distribute.
  * @return          0 - on success.
  * @retval          -1 - on failior.
  *
  */
-int Dispatcher_Distribute(Despatcher* _despatcher, void* _cdr)
+int Distributor_Distribute(Distributor* _distributor, void* _cdr);
 
 
-#endif /*__DISPATCHER_H__*/
+#endif /*__DISTRIBUTOR_H__*/

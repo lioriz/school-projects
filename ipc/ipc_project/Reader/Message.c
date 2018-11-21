@@ -15,13 +15,7 @@ struct Message
     int             m_msqid;
     unsigned long   m_chanels;
 };
-
-typedef struct 
-{
-    long    m_type;
-    void*   m_contex;
-} Msgbuf;
-
+ 
 /*************
 Message_Create
 **************/
@@ -50,9 +44,15 @@ Message* Message_Create(const char* _fileName, char _projId)
 
     key = ftok(_fileName, _projId);
 
+    if(key == -1)
+    {
+        ZLOG("Message", LOG_ERROR, "Proccess %ld, Invalid key.", getpid());
+    }
+    
+
     message->m_msqid = msgget(key, 0666 | IPC_CREAT);
 
-    if(-1 == message->m_msqid)
+    if(message->m_msqid < 1)
     {
         ZLOG("Message", LOG_ERROR, "Proccess %ld, Message open fail.", getpid());
         free(message);
@@ -74,14 +74,14 @@ Message* Message_Create(const char* _fileName, char _projId)
 /*************
 Message_Destroy
 **************/
-Message* Message_Destroy(Message* _message)
+void Message_Destroy(Message* _message)
 {
     ZLOG("Message", LOG_TRACE, "Proccess %ld, Start.", getpid());
 
     if(IS_INVALID(_message))
     {
         ZLOG("Message", LOG_TRACE, "Proccess %ld, Invalid message.", getpid());
-        return NULL;
+        return;
     }
 
     msgctl(_message->m_msqid, IPC_RMID, NULL);
@@ -97,9 +97,8 @@ Message* Message_Destroy(Message* _message)
 /*************
 Message_Send
 **************/
-int Message_Send(Message* _message, unsigned long _chanel, void* _contex, int _flag)
+int Message_Send(Message* _message, Msgbuf* _send, int _flag)
 {
-    Msgbuf send;
     int stat = 0;
 
     ZLOG("Message", LOG_TRACE, "Proccess %ld, Start.", getpid());
@@ -110,13 +109,11 @@ int Message_Send(Message* _message, unsigned long _chanel, void* _contex, int _f
         return -1;
     }
 
-    send.m_type = _chanel;
-    send.m_contex = _contex;
-
-    stat = msgsnd(_message->m_msqid, &send, sizeof(Msgbuf), _flag);
+    stat = msgsnd(_message->m_msqid, _send, sizeof(Msgbuf), _flag);
+    
     if(0 == stat)
     {
-        ZLOG("Message", LOG_ERROR, "Proccess %ld, Send message.", getpid());
+        ZLOG("Message", LOG_TRACE, "Proccess %ld, Send message.", getpid());
     }
     else
     {
@@ -131,9 +128,8 @@ int Message_Send(Message* _message, unsigned long _chanel, void* _contex, int _f
 /*************
 Message_Receive
 **************/
-int Message_Receive(Message* _message, unsigned long _chanel, void** _contex, int _flag)
+int Message_Receive(Message* _message, unsigned long _chanel, Msgbuf* _receive, int _flag)
 {
-    Msgbuf receive;
     size_t stat = 0;
 
     ZLOG("Message", LOG_TRACE, "Proccess %ld, Start.", getpid());
@@ -144,7 +140,7 @@ int Message_Receive(Message* _message, unsigned long _chanel, void** _contex, in
         return -1;
     }
 
-    stat = msgrcv(_message->m_msqid, &receive, sizeof(Msgbuf), _chanel, _flag);
+    stat = msgrcv(_message->m_msqid, _receive, sizeof(Msgbuf), _chanel, _flag);
     if(stat > 0)
     {
         ZLOG("Message", LOG_ERROR, "Proccess %ld, Receive message.", getpid());
@@ -152,13 +148,12 @@ int Message_Receive(Message* _message, unsigned long _chanel, void** _contex, in
     else
     {
         ZLOG("Message", LOG_ERROR, "Proccess %ld, Receive message fail.", getpid());
+        return -1;
     }
     
-    *_contex = receive.m_contex;
-
     ZLOG("Message", LOG_TRACE, "Proccess %ld, End.", getpid());
 
-    return (stat == -1) ? stat : 0;
+    return 0;
 }
 
 /*************
@@ -171,10 +166,17 @@ unsigned long Message_GetChanel(Message* _message)
     if(IS_INVALID(_message))
     {
         ZLOG("Message", LOG_ERROR, "Proccess %ld, Invalid message.", getpid());
-        return -1;
+        return 0;
+    }
+
+    ++_message->m_chanels;
+
+    if(0 == _message->m_chanels)
+    {
+        ++_message->m_chanels;
     }
 
     ZLOG("Message", LOG_TRACE, "Proccess %ld, End.", getpid());
 
-    return _message->m_chanels ++;
+    return _message->m_chanels;
 }
