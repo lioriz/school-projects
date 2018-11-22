@@ -1,12 +1,14 @@
 all:
 	make -C Reader
 	make -C Agregator
-	make -C Insight 
+	make -C Insight
+	make -C concurrent_hash 
 
 libs:
 	make -C Reader $@
 	make -C Agregator $@
 	make -C Insight $@
+	make -C concurrent_hash $@
 
 #	gcc -shared loger/log.c loger/config.c loger/logFile.c loger/loggerTimeString.c \
 #	vector/Vector.c \
@@ -20,6 +22,7 @@ clean:
 	make -C Reader $@
 	make -C Agregator $@
 	make -C Insight $@
+	make -C concurrent_hash $@
 
 runIns:
 	make -C Insight run

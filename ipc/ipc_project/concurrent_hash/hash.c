@@ -342,7 +342,7 @@ size_t HashMap_ForEach(const HashMap* _map, KeyValueActionFunction _action, void
 
 		if(_map->m_buckets[hashIndex])
 		{	
-			count = Bucket_forEach(_map->m_buckets[hashIndex], _action, _context);
+			count += Bucket_forEach(_map->m_buckets[hashIndex], _action, _context);
 		}
 
 		Mutex_Unlock(_map->m_mutex, hashIndex);
@@ -352,5 +352,41 @@ size_t HashMap_ForEach(const HashMap* _map, KeyValueActionFunction _action, void
 }
 
 
+/*********************
+HashMap_RemoveForEach
+**********************/
+size_t HashMap_RemoveForEach(HashMap* _map, KeyValueActionFunction _action, void (*_keyDestroy)(void* _key), void (*_valDestroy)(void* _value), void* _context)
+{
+	size_t hashIndex, count = 0; 
+	int mutexStatus;
+
+	if(IS_INVALID(_map) || _action == NULL)
+	{
+		return count;
+	}
+	
+	for(hashIndex = 0 ; hashIndex < _map->m_capacity ; ++hashIndex)
+	{
+		
+		mutexStatus = Mutex_Lock(_map->m_mutex, hashIndex);
+		if(mutexStatus != 0)
+		{
+			return MAP_MUTEX_ERROR;
+		}
+
+		if(_map->m_buckets[hashIndex])
+		{	
+			count += Bucket_forEach(_map->m_buckets[hashIndex], _action, _context);
+			Bucket_Destroy(&(_map->m_buckets[hashIndex]), _keyDestroy, _valDestroy);
+		}
+
+		Mutex_Unlock(_map->m_mutex, hashIndex);
+	}
+
+	_map->m_nOfBuckets = 0;
+	_map->m_nOfItems = 0;
+
+	return count;
+}
 
 

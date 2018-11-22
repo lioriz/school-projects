@@ -138,6 +138,7 @@ size_t HashMap_Size(const HashMap* _map);
  */
 size_t HashMap_ForEach(const HashMap* _map, KeyValueActionFunction _action, void* _context);
 
+size_t HashMap_RemoveForEach(HashMap* _map, KeyValueActionFunction _action, voidz (*_keyDestroy)(void* _key), void (*_valDestroy)(void* _value), void* _context);
 
 #ifndef NDEBUG
 

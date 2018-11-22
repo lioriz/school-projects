@@ -3,6 +3,7 @@
 #include <string.h>/*strcmp*/
 
 #include "SubDataObject.h"
+#include "log.h"
 
 #define MAGIC 0xdeadeaf15
 
@@ -51,7 +52,7 @@ SubDO* SubDO_Create(CallType _type, int _duration, int _download, int _upload, c
 
     ZLOG("Aggregator", LOG_TRACE, "Proccess %ld SubDataObject allocation.", getpid());
 
-    outsideMobileOperator = strcmp(_mccMnc, _partyMccMnc)
+    outsideMobileOperator = strcmp(_mccMnc, _partyMccMnc);
 
     switch(_type)
     {

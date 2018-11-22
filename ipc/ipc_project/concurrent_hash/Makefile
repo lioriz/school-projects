@@ -20,7 +20,7 @@ CFLAGS+=-I$(INC_DIR)
 
 
 # The tests .c files in this directory are my sources and the functions are going to library
-SOURCES=hashMultyThreadMU.c hash.c bucket.c mutex.c
+SOURCES=hashMultyThreadMU.c 
 LIB_SRC=hash.c bucket.c mutex.c
 
 # All .o files in this directory are my objects
@@ -29,17 +29,17 @@ LIB_OBJ=$(LIB_SRC:.c=.o)
 
 # The default command, compile all the sources
 $(TARGET): $(OBJECTS) libs
-	$(CC) $(OBJECTS) $(LDFLAGS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -lADS   
+	$(CC) $(OBJECTS) $(LDFLAGS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -lIPC -lADS   
 
 #let's link library files into a static library
 
-libs: mklibs libADS.a 
+libs: mklibs libIPC.a 
 
 mklibs:
 	mkdir -p $(LIB_PATH)
 
-libADS.a: $(LIB_OBJ) 
-	ar rcs $(LIB_PATH)/libADS.a $(LIB_OBJ)
+libIPC.a: $(LIB_OBJ) 
+	ar rcs $(LIB_PATH)/libIPC.a $(LIB_OBJ)
     
 
 # Built-in recipe for link("include" is MAKE command), include call "depends"
