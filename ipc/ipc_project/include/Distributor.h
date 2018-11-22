@@ -22,7 +22,7 @@ typedef struct Distributor Distributor;
  * @retval          NULL - on failior. 
  *
  */
-Distributor* Distributor_Create(Message* _message, long _chanel, SubDM* _subDM, OpDM* _opDM);
+Distributor* Distributor_Create(int _messageId, long _chanel, SubDM* _subDM, OpDM* _opDM);
 
 /**  
  * @brief Destroy the despatcher.   
@@ -39,7 +39,7 @@ void Distributor_Destroy(Distributor* _distributor);
  * @retval          -1 - on failior.
  *
  */
-int Distributor_Distribute(Distributor* _distributor, void* _cdr);
+int Distributor_Distribute(Distributor* _distributor);
 
 
 #endif /*__DISTRIBUTOR_H__*/

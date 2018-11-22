@@ -24,13 +24,13 @@ typedef enum
  * @param[in]       _place          -   place in the file. 
  * @param[in]       _messageChanel  -   message chanel.
  * @param[in]       _endChanel      -   end message chanel.
- * @param[in]       _ipcFileName    -   file name for the ipc key.
- * @param[in]       _ipcProjId      -   project ID for the ipc key.
+ * @param[in]       _messageId      -   message ID.
+ * @param[in]       _semaphoreId    -   semaphores ID.
  * @return          Reader*         -   on success.
  * @retval          NULL            -   on failior. 
  *
  */
-Reader* Reader_Create(const char* _fileName, long _place, unsigned long _messageChanel, unsigned long _endChanel, const char* _ipcFileName, char _ipcProjId);
+Reader* Reader_Create(const char* _fileName, long _place, long _messageChanel, long _endChanel, int _messageId, int* _semaphoreId);
 
 /**  
  * @brief Destroy the reader and close the file.   

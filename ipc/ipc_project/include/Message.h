@@ -42,18 +42,18 @@ void Message_Destroy(Message* _message);
 
 /**  
  * @brief Send message.   
- * @param[in]       _message        -   pointer to message.
+ * @param[in]       _msqid          -   message ID.
  * @param[in]       _send           -   message to send.
  * @param[in]       _flag           -   send flag, 0 for wait, IPC_NOWAIT for no wait.
  * @return          0               -   on success.
  * @retval          -1              -   on failior. 
  *
  */
-int Message_Send(Message* _message, Msgbuf* _send, int _flag);
+int Message_Send(int _msqid, Msgbuf* _send, int _flag);
 
 /**  
  * @brief Receive message.   
- * @param[in]       _message        -   pointer to message.
+ * @param[in]       _msqid          -   message ID.
  * @param[in]       _chanel         -   chanel to receive the message in. 
  * @param[in]       _receive        -   message to receive.
  * @param[in]       _flag           -   send flag, 0 for wait, IPC_NOWAIT for no wait.
@@ -61,7 +61,7 @@ int Message_Send(Message* _message, Msgbuf* _send, int _flag);
  * @retval          -1              -   on failior. 
  *
  */         
-int Message_Receive(Message* _message, unsigned long _chanel, Msgbuf* _receive, int _flag);
+int Message_Receive(int _msqid, unsigned long _chanel, Msgbuf* _receive, int _flag);
 
 /**  
  * @brief Give unique chanel to send and receive message in.   
@@ -70,7 +70,17 @@ int Message_Receive(Message* _message, unsigned long _chanel, Msgbuf* _receive, 
  * @retval          0              -   on failior. 
  *
  */
-unsigned long  Message_GetChanel(Message* _message);
+long  Message_GetChanel(Message* _message);
+
+
+/**  
+ * @brief Give message id.   
+ * @param[in]       _message        -   pointer to message.
+ * @return          message id      -   on success.
+ * @retval          0               -   on failior. 
+ *
+ */
+int Message_GetID(Message* _message);
 
 
 #endif /*__MESSAGE_H__*/

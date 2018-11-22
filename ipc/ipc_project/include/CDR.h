@@ -7,7 +7,16 @@
  */ 
 
 
+/**  
+ * @brief Break the line in to cdr struct.   
+ * @param[in]       _cdrLine - cdr line. 
+ * @return          Pointer to cdr - on success.
+ * @retval          NULL - on failior. 
+ *
+ */
 typedef struct CDR CDR;
+
+CDR* Parser_BreakLine(CDR* _cdr, const char* _cdrLine);
 
 CDR* CDR_Create(void);
 

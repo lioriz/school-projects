@@ -20,7 +20,7 @@ CFLAGS+=-I$(INC_DIR)
 
 # The tests .c files in this directory are my sources and the functions are going to library
 SOURCES=ReaderMain.c 
-LIB_SRC=CDR.c Reader.c Trigger.c Parser.c Message.c
+LIB_SRC=CDR.c Reader.c Trigger.c Message.c
 
 # All .o files in this directory are my objects
 OBJECTS=$(SOURCES:.c=.o)

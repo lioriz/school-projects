@@ -7,9 +7,8 @@
 #include <unistd.h>/*getpid, getopt*/
 
 #include "log.h"
-#include "Trigger.h"
+#include "Message.h"
 #include "Reader.h"
-#include "Parser.h"
 #include "CDR.h"
 
 #define FILE_NAME       "../Insight/mnt/cdr/cdr.cdr"
@@ -22,8 +21,7 @@ typedef struct
 {
     char*           m_fileName;
     char*           m_logConfig;
-    char*           m_ipcFileName;
-    char            m_ipcProjId;
+    int             m_msqid;
     long            m_place;
     unsigned long   m_messageChanel;
     unsigned long   m_endChanel;
@@ -37,12 +35,11 @@ static int ReaderInfoInit(const int _argc, char* const* _argv, ReaderInfo* _info
     _info->m_fileName           = FILE_NAME;
     _info->m_logConfig          = CONFIG_FILE;
     _info->m_place              = 0;
-    _info->m_ipcFileName        = IPC_FILE_NAME;
-    _info->m_ipcProjId          = IPC_PROJECT_ID;
+    _info->m_msqid              = 0;
     _info->m_messageChanel      = 1;
-    _info->m_endChanel          = 1;
+    _info->m_endChanel          = 2;
 
-    while((opt = getopt(_argc, _argv, "f:l:p:n:i:c:e:")) != -1)
+    while((opt = getopt(_argc, _argv, "f:l:p:i:c:e:")) != -1)
     {
         switch(opt)
         {
@@ -55,11 +52,8 @@ static int ReaderInfoInit(const int _argc, char* const* _argv, ReaderInfo* _info
             case 'p':
                 _info->m_place = atol(optarg);
                 break;
-            case 'n':
-                _info->m_ipcFileName = optarg;
-                break;
             case 'i':
-                _info->m_ipcProjId = optarg[0];
+                _info->m_msqid = atoi(optarg);
                 break;
             case 'c':
                 _info->m_messageChanel = atol(optarg);
@@ -79,8 +73,16 @@ int main(int argc, char* argv[])
     Log_Stat stat;
     Reader* reader;
     ReaderInfo info;
+    Message* message;
 
     ReaderInfoInit(argc, argv, &info);
+
+    if(0 == info.m_msqid)
+    {
+        message = Message_Create(IPC_FILE_NAME, IPC_PROJECT_ID);
+
+        info.m_msqid = Message_GetID(message);
+    }
 
     stat = LogInit(info.m_logConfig);
 
@@ -89,7 +91,7 @@ int main(int argc, char* argv[])
         ZLOG("Reader", LOG_TRACE, "Proccess %ld.", getpid());
     }
 
-    reader = Reader_Create(info.m_fileName, info.m_place, info.m_messageChanel, info.m_endChanel, info.m_ipcFileName, info.m_ipcProjId);
+    reader = Reader_Create(info.m_fileName, info.m_place, info.m_messageChanel, info.m_endChanel, info.m_msqid, NULL);
 
     Reader_Read(reader);
 

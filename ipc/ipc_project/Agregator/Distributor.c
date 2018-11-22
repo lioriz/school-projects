@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <string.h>
 
 #include "Distributor.h"
 #include "log.h"
@@ -9,16 +10,16 @@
 struct Distributor
 {
     size_t      m_magic;
-    Message*    m_message;
     long        m_chanel;
     SubDM*      m_subDM;
     OpDM*       m_opDM;
+    int         m_messageId;
 };
 
 /************
 Distributor_Create
 ************/
-Distributor* Distributor_Create(Message* _message, long _chanel, SubDM* _subDM, OpDM* _opDM)
+Distributor* Distributor_Create(int _messageId, long _chanel, SubDM* _subDM, OpDM* _opDM)
 {
     Distributor* dist;
 
@@ -34,11 +35,11 @@ Distributor* Distributor_Create(Message* _message, long _chanel, SubDM* _subDM, 
 
     ZLOG("Agregator", LOG_TRACE, "Proccess %ld, Distributor allocation.", getpid());
 
-    dist->m_message = _message;
-    dist->m_chanel  = _chanel;
-    dist->m_subDM   = _subDM;
-    dist->m_opDM    = _opDM;
-    dist->m_magic   = MAGIC;
+    dist->m_messageId   = _messageId;
+    dist->m_chanel      = _chanel;
+    dist->m_subDM       = _subDM;
+    dist->m_opDM        = _opDM;
+    dist->m_magic       = MAGIC;
 
     ZLOG("Agregator", LOG_TRACE, "Proccess %ld, End.", getpid());
     
@@ -71,7 +72,8 @@ Distributor_Distribute
 int Distributor_Distribute(Distributor* _distributor)
 {
     int status;
-    Msgbuf 
+    Msgbuf receive;
+    void* data;
 
     ZLOG("Agregator", LOG_TRACE, "Proccess %ld, Start.", getpid());
 
@@ -83,7 +85,25 @@ int Distributor_Distribute(Distributor* _distributor)
 
     while(1)
     {
-        status = Message_Receive(_distributor->m_message, _distributor->m_chanel,) 
+        status = Message_Receive(_distributor->m_messageId, _distributor->m_chanel, &receive, 0);
+
+        if(0 == status)
+        {
+            ZLOG("Agregator", LOG_TRACE, "Proccess %ld, Receive message.", getpid());
+            
+            data = malloc(receive.m_size);
+
+            memcpy(data, receive.m_contex, receive.m_size);
+
+            SubDM_Upsert(_distributor->m_subDM, data);
+            /*OpDM_Upsert(_distributor->m_subDM, data);*/
+
+            ZLOG("Agregator", LOG_TRACE, "Proccess %ld, Data upsert.", getpid());
+        } 
+        else
+        {
+            ZLOG("Agregator", LOG_ERROR, "Proccess %ld, Receive message fail.", getpid());
+        }
     }
 
 /*TODO

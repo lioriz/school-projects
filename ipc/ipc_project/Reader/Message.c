@@ -13,7 +13,7 @@ struct Message
 {
     size_t          m_magic;
     int             m_msqid;
-    unsigned long   m_chanels;
+    long            m_chanels;
 };
  
 /*************
@@ -97,19 +97,19 @@ void Message_Destroy(Message* _message)
 /*************
 Message_Send
 **************/
-int Message_Send(Message* _message, Msgbuf* _send, int _flag)
+int Message_Send(int _msqid, Msgbuf* _send, int _flag)
 {
     int stat = 0;
 
     ZLOG("Message", LOG_TRACE, "Proccess %ld, Start.", getpid());
 
-    if(IS_INVALID(_message))
+    if(_msqid < 1)
     {
         ZLOG("Message", LOG_ERROR, "Proccess %ld, Invalid message.", getpid());
         return -1;
     }
 
-    stat = msgsnd(_message->m_msqid, _send, sizeof(Msgbuf), _flag);
+    stat = msgsnd(_msqid, _send, sizeof(Msgbuf), _flag);
     
     if(0 == stat)
     {
@@ -128,19 +128,19 @@ int Message_Send(Message* _message, Msgbuf* _send, int _flag)
 /*************
 Message_Receive
 **************/
-int Message_Receive(Message* _message, unsigned long _chanel, Msgbuf* _receive, int _flag)
+int Message_Receive(int _msqid, unsigned long _chanel, Msgbuf* _receive, int _flag)
 {
     size_t stat = 0;
 
     ZLOG("Message", LOG_TRACE, "Proccess %ld, Start.", getpid());
 
-    if(IS_INVALID(_message))
+    if(_msqid < 1)
     {
         ZLOG("Message", LOG_ERROR, "Proccess %ld, Invalid message.", getpid());
         return -1;
     }
 
-    stat = msgrcv(_message->m_msqid, _receive, sizeof(Msgbuf), _chanel, _flag);
+    stat = msgrcv(_msqid, _receive, sizeof(Msgbuf), _chanel, _flag);
     if(stat > 0)
     {
         ZLOG("Message", LOG_ERROR, "Proccess %ld, Receive message.", getpid());
@@ -159,7 +159,7 @@ int Message_Receive(Message* _message, unsigned long _chanel, Msgbuf* _receive, 
 /*************
 Message_GetChanel
 **************/
-unsigned long Message_GetChanel(Message* _message)
+long Message_GetChanel(Message* _message)
 {
     ZLOG("Message", LOG_TRACE, "Proccess %ld, Start.", getpid());
 
@@ -171,12 +171,28 @@ unsigned long Message_GetChanel(Message* _message)
 
     ++_message->m_chanels;
 
-    if(0 == _message->m_chanels)
+    if(_message->m_chanels <= 0)
     {
-        ++_message->m_chanels;
+        _message->m_chanels = 1;
     }
 
     ZLOG("Message", LOG_TRACE, "Proccess %ld, End.", getpid());
 
     return _message->m_chanels;
+}
+
+/*************
+Message_GetID
+**************/
+int Message_GetID(Message* _message)
+{
+    ZLOG("Message", LOG_TRACE, "Proccess %ld, Start.", getpid());
+
+    if(IS_INVALID(_message))
+    {
+        ZLOG("Message", LOG_ERROR, "Proccess %ld, Invalid message.", getpid());
+        return 0;
+    }
+
+    return _message->m_msqid;
 }
