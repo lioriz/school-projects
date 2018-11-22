@@ -10,7 +10,8 @@
 
 #define FILEMASK "*.status"
 #define DIRECTORY "../Insight/mnt/read"
-#define MAGIC 0xffddeeaa763
+#define MAGIC 0xffddeeaa
+#define MAX_LINE 256
 
 #define IS_INVALID(R) (((R) == NULL) || (R)->m_magic != MAGIC)
 
@@ -200,7 +201,7 @@ int Reader_Read(Reader* _reader)
 
     while(!feof(_reader->m_cdr))
     {
-        stat = fgets(line, 256, _reader->m_cdr);
+        stat = fgets(line, MAX_LINE, _reader->m_cdr);
 
         if(NULL == stat)
         {
@@ -218,7 +219,7 @@ int Reader_Read(Reader* _reader)
 
         if(cdr)
         {               
-            memcpy(send.m_contex, cdr, size);
+            memcpy(send.m_context, cdr, size);
             
             Message_Send(_reader->m_messageId, &send, 0);
 

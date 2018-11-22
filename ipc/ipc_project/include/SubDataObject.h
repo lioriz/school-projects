@@ -11,7 +11,7 @@ typedef struct SubDO SubDO;
 
 typedef enum 
 {
-    MOC,
+    MOC = 0,
     MTC,
     SMS_MO,
     SMS_MT,

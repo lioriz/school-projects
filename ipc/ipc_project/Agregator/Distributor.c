@@ -3,6 +3,7 @@
 
 #include "Distributor.h"
 #include "log.h"
+
 #define MAGIC 0xffddeeca763
 
 #define IS_INVALID(D) (((D) == NULL) || (D)->m_magic != MAGIC)
@@ -93,7 +94,9 @@ int Distributor_Distribute(Distributor* _distributor)
             
             data = malloc(receive.m_size);
 
-            memcpy(data, receive.m_contex, receive.m_size);
+            perror("Distributor");
+
+            memcpy(data, receive.m_context, receive.m_size);
 
             SubDM_Upsert(_distributor->m_subDM, data);
             /*OpDM_Upsert(_distributor->m_subDM, data);*/

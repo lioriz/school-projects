@@ -82,7 +82,11 @@ int main(int argc, char* argv[])
 
     if(LOG_SUCCESS == stat)
     {
-        ZLOG("Reader", LOG_TRACE, "Proccess %ld.", getpid());
+        ZLOG("Aggrigator", LOG_TRACE, "Proccess %ld.", getpid());
+    }
+    else
+    {
+        perror("Logger did not open.");
     }
 
     dist = Distributor_Create(info.m_msqid, info.m_messageChanel, NULL, NULL);

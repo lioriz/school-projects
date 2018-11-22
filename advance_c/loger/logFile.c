@@ -28,5 +28,10 @@ File_write
 *****************/
 int File_write(char* _line)
 {
-    return fprintf(g_logger.m_logFile, "%s", _line);
+	int size; 
+    
+    size = fprintf(g_logger.m_logFile, "%s", _line);
+	
+	fflush(g_logger.m_logFile);
+	return size;
 }

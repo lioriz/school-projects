@@ -109,7 +109,7 @@ int Message_Send(int _msqid, Msgbuf* _send, int _flag)
         return -1;
     }
 
-    stat = msgsnd(_msqid, _send, sizeof(Msgbuf), _flag);
+    stat = msgsnd(_msqid, _send, sizeof(long) + _send->m_size, _flag);
     
     if(0 == stat)
     {
@@ -143,7 +143,7 @@ int Message_Receive(int _msqid, unsigned long _chanel, Msgbuf* _receive, int _fl
     stat = msgrcv(_msqid, _receive, sizeof(Msgbuf), _chanel, _flag);
     if(stat > 0)
     {
-        ZLOG("Message", LOG_ERROR, "Proccess %ld, Receive message.", getpid());
+        ZLOG("Message", LOG_TRACE, "Proccess %ld, Receive message.", getpid());
     }
     else
     {

@@ -3,7 +3,6 @@
 
 #include "mutex.h"
 
-#define NUM_OF_MUTEX 30
 #define MAGIC 0xdddaaabb
 
 #define IS_INVALID(M) ((M) == NULL || (M)->m_magic != MAGIC)
@@ -13,6 +12,7 @@ struct Mutex
 {
     pthread_mutex_t*    m_mutex;            /*array of mutex*/
     size_t              m_magic;             /*magic number*/
+    int                 m_nMutex;
     int                 m_membersForMutex;  /*number of members for mutex*/
 };
 
@@ -23,7 +23,7 @@ Mutex_Create
 Mutex* Mutex_Create(size_t _capacity)
 {
     Mutex* mutex = NULL;
-    int i = 0, status = 0, mutexAllocation;
+    int i = 0, status = 0;
 
     if(0 == _capacity)
     {
@@ -37,9 +37,7 @@ Mutex* Mutex_Create(size_t _capacity)
         return NULL;
     }
 
-    mutexAllocation = (_capacity < NUM_OF_MUTEX) ? _capacity : NUM_OF_MUTEX;
-
-    mutex->m_mutex = (pthread_mutex_t*)malloc(mutexAllocation * sizeof(pthread_mutex_t));
+    mutex->m_mutex = (pthread_mutex_t*)malloc(_capacity * sizeof(pthread_mutex_t));
     
     if(NULL == mutex->m_mutex)
     {
@@ -47,7 +45,7 @@ Mutex* Mutex_Create(size_t _capacity)
         return NULL;
     }
 
-    for(i = 0 ; i < mutexAllocation ; ++i)
+    for(i = 0 ; i < _capacity ; ++i)
     {
         status = pthread_mutex_init(&(mutex->m_mutex[i]), NULL);
 
@@ -61,11 +59,12 @@ Mutex* Mutex_Create(size_t _capacity)
     {
         free(mutex->m_mutex);
         free(mutex);
+        return NULL;
     }
 
     if(_capacity == i)
     {
-        mutex->m_membersForMutex =  1;    
+        mutex->m_membersForMutex =  1;
     }
     else
     {
@@ -77,6 +76,7 @@ Mutex* Mutex_Create(size_t _capacity)
         }
     }
     
+    mutex->m_nMutex = i;
     mutex->m_magic = MAGIC;
 
     return mutex;
@@ -94,7 +94,7 @@ void Mutex_Destroy(Mutex* _mutex)
         return;
     }
 
-    for(i = 0 ; i < NUM_OF_MUTEX ; ++i)
+    for(i = 0 ; i < _mutex->m_nMutex ; ++i)
     {   
         pthread_mutex_destroy(&(_mutex->m_mutex[i]));
     }

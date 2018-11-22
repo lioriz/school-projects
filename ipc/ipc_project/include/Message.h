@@ -17,8 +17,8 @@ typedef struct Message Message;
 typedef struct 
 {
     long    m_chanel;           /*message chanel*/
-    char    m_contex[1024];     /*message contex, max size of 1024 byte*/
-    size_t  m_size;             /*actual message size*/
+    long    m_size;             /*actual message size*/
+    char    m_context[1024];     /*message contex, max size of 1024 byte*/
 } Msgbuf;
 
 
