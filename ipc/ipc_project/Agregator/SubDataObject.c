@@ -12,27 +12,28 @@
 
 struct SubDO
 {
-    size_t      m_magic;
-    size_t      m_durInCallInOp;        /*Incoming voice call duration to a subscriber within the mobile operator*/
-    size_t      m_durOutCallInOp;       /*Outcoming voice call duration to a subscriber within the mobile operator*/
-    size_t      m_durInCallOutOp;       /*Incoming voice call duration to a subscriber outside the mobile operator*/
-    size_t      m_durOutCallOutOp;      /*Outcoming voice call duration to a subscriber outside the mobile operator*/
-    size_t      m_nInSmsInOp;           /*SMS message sent within the mobile operator*/
-    size_t      m_nOurSmsInOp;          /*SMS message received within the mobile operator*/
-    size_t      m_nInSmsOutOp;          /*SMS message sent outside the mobile operator*/
-    size_t      m_nOutSmsOutOp;         /*SMS message received outside the mobile operator*/
-    size_t      m_download;             /*MB downloaded*/
-    size_t      m_upload;               /*MB uploaded*/
+    size_t          m_magic;
+    unsigned long   m_durInCallInOp;        /*Incoming voice call duration to a subscriber within the mobile operator*/
+    unsigned long   m_durOutCallInOp;       /*Outcoming voice call duration to a subscriber within the mobile operator*/
+    unsigned long   m_durInCallOutOp;       /*Incoming voice call duration to a subscriber outside the mobile operator*/
+    unsigned long   m_durOutCallOutOp;      /*Outcoming voice call duration to a subscriber outside the mobile operator*/
+    unsigned long   m_nInSmsInOp;           /*SMS message sent within the mobile operator*/
+    unsigned long   m_nOurSmsInOp;          /*SMS message received within the mobile operator*/
+    unsigned long   m_nInSmsOutOp;          /*SMS message sent outside the mobile operator*/
+    unsigned long   m_nOutSmsOutOp;         /*SMS message received outside the mobile operator*/
+    unsigned long   m_download;             /*MB downloaded*/
+    unsigned long   m_upload;               /*MB uploaded*/
 };
 
 
 /***************
 SubDO_Create
 ***************/ 
-SubDO* SubDO_Create(CallType _type, int _duration, int _download, int _upload, const char* _mccMnc, const char* _partyMccMnc)
+SubDO* SubDO_Create(CallType _type, unsigned long _duration, unsigned long _download, unsigned long _upload, const char* _msisdn, const char* _mccMnc, const char* _partyMccMnc, void** _key)
 {
     SubDO* so;
-    int outsideMobileOperator;
+    char* key;
+    int outsideMobileOperator, len;
 
     ZLOG("Aggrigator", LOG_TRACE, "Proccess %ld Start.", getpid());
 
@@ -50,7 +51,26 @@ SubDO* SubDO_Create(CallType _type, int _duration, int _download, int _upload, c
         return NULL;
     }
 
-    ZLOG("Aggregator", LOG_TRACE, "Proccess %ld SubDataObject allocation.", getpid());
+    len = strlen(_msisdn);
+
+    if(len < 1 || len > 16)
+    {
+        ZLOG("Aggregator", LOG_ERROR, "Proccess %ld Invalid MSISDN.", getpid());
+        free(so);
+        return NULL;
+    }
+
+    key = (char*)malloc(sizeof(char) * len);
+    if(key == NULL)
+    {
+        ZLOG("Aggregator", LOG_ERROR, "Proccess %ld Key allocation fail.", getpid());
+        free(so);
+        return NULL;
+    }
+
+    strcpy(key, _msisdn);
+
+    ZLOG("Aggregator", LOG_TRACE, "Proccess %ld SubDataObject, key allocation.", getpid());
 
     outsideMobileOperator = strcmp(_mccMnc, _partyMccMnc);
 
@@ -112,10 +132,15 @@ SubDO* SubDO_Create(CallType _type, int _duration, int _download, int _upload, c
 
         default:
             ZLOG("Aggregator", LOG_ERROR, "Proccess %ld Unknown call type.", getpid());
+            free(so);
+            free(key);
             return NULL;
     };
 
+    *_key = key;
     so->m_magic = MAGIC;
+
+    ZLOG("Aggrigator", LOG_TRACE, "Proccess %ld End.", getpid());
 
     return so;
 }
@@ -124,17 +149,36 @@ SubDO* SubDO_Create(CallType _type, int _duration, int _download, int _upload, c
 /***************
 SubDO_Destroy
 ***************/ 
-void SubDO_Destroy(SubDO* _subDO)
+void SubDO_Destroy(void* _subDO)
 {
-    if(_subDO)
+    SubDO* subDO = (SubDO*)_subDO;
+    
+    ZLOG("Aggrigator", LOG_TRACE, "Proccess %ld Start.", getpid());
+
+    if(subDO)
     {
         return;
     }
 
-    _subDO->m_magic = 0;
+    subDO->m_magic = 0;
 
-    free(_subDO);
+    free(subDO);
+    ZLOG("Aggrigator", LOG_TRACE, "Proccess %ld End.", getpid());
+
 }
+
+/*******************
+SubDO_KeyDestroy
+*******************/
+void SubDO_KeyDestroy(void* _key)
+{
+    ZLOG("Agregator", LOG_TRACE, "Proccess %ld, Start.", getpid());
+    
+    free(_key);
+
+    ZLOG("Agregator", LOG_TRACE, "Proccess %ld, End.", getpid());
+}
+
 
 
 /***************

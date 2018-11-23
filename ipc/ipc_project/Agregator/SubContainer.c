@@ -183,7 +183,7 @@ size_t SubContainer_ExtractAll(SubContainer* _subC, const void* _key, ActionFunc
         return 0;
     }
 
-    nObject = HashMap_RempveForEach(_subC->m_hash, _action, _keyDestroy, _objectDestroy, _context);
+    nObject = HashMap_RemoveForEach(_subC->m_hash, _action, _keyDestroy, _objectDestroy, _context);
 
     if(0 == nObject)
     {

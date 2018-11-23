@@ -19,36 +19,45 @@ typedef enum
 }CallType;
 
 /**  
- * @brief Create the subscriber data manager.   
+ * @brief Create the subscriber data object.   
  * @param[in]       _type           - call type.
  * @param[in]       _duration       - call duration [sec](zero in GPRS).
  * @param[in]       _download       - MB downloaded (zero in voice call).
  * @param[in]       _upload         - MB downloaded (zero in voice call).
  * @param[in]       _mccMnc         - operator MCC/MNC.
  * @param[in]       _partyMccMnc    - operator MCC/MNC.   
+ * @param[in/out]   _key            - pointer to key.
  * @return          SubDO*          - on success.
  * @retval          NULL            - on failior. 
  *
  */
-SubDO* SubDO_Create(CallType _type, int _duration, int _download, int _upload, const char* _mccMnc, const char* _partyMccMnc);
+SubDO* SubDO_Create(CallType _type, unsigned long _duration, unsigned long _download, unsigned long _upload, const char* _msisdn, const char* _mccMnc, const char* _partyMccMnc, void** _key);
 
 /**  
- * @brief Destroy the subscriber data manager.   
- * @param[in]       _subDS          - pointer SubDS.
+ * @brief Destroy the subscriber data object.   
+ * @param[in]       _subDO          - pointer to subDO.
  * @return          void.
  *
  */
-void SubDO_Destroy(SubDO* _subDO);
+void SubDO_Destroy(void* _subDO);
 
 /**  
- * @brief Update the old cdr values with the new cdr.   
- * @param[in]       _oldCDR                     - pointer to old cdr.
- * @param[in]       _newCDR                     - pointer to new cdr.
- * @return          Pointer to updated old cdr  - on success.
- * @retval          NULL                        - on failior. 
+ * @brief Destroy the subscriber data key.   
+ * @param[in]       _key            - pointer to key.
+ * @return          void.
  *
  */
-void* SubDO_Update(void* _oldCDR, void* _newCDR);
+void SubDO_KeyDestroy(void* _key);
+
+/**  
+ * @brief Update the old data object values with the new object.   
+ * @param[in]       _oldSubDO                     - pointer to old object.
+ * @param[in]       _newSubDO                     - pointer to new object.
+ * @return          Pointer to updated old object - on success.
+ * @retval          NULL                          - on failior. 
+ *
+ */
+void* SubDO_Update(void* _oldSubDO, void* _newSubDO);
 
 
 

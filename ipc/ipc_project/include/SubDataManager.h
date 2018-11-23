@@ -12,8 +12,8 @@ typedef struct SubDM SubDM;
 /**  
  * @brief Create the subscriber data manager.   
  * @param[in]       void.   
- * @return          SubDM* - on success.
- * @retval          NULL - on failior. 
+ * @return          SubDM*      - on success.
+ * @retval          NULL        - on failior. 
  *
  */
 SubDM* SubDM_Create(void);
@@ -21,44 +21,52 @@ SubDM* SubDM_Create(void);
 
 /**  
  * @brief Create the subscriber data manager.   
- * @param[in]       _subDM - pointer to subscriber data manager.   
- * @param[in]       _cdrDestroyFunc - call back destroy function.
+ * @param[in]       _subDM      - pointer to subscriber data manager.   
  * @return          void. 
  *
  */
-void SubDM_Destroy(SubDM* _subDM, void(_cdrDestroyFunc)(void* _cdr));
+void SubDM_Destroy(SubDM* _subDM);
 
 /**  
  * @brief Insert/Update cdr in subscriber data manager.   
- * @param[in]       _subDM - pointer to subscriber data manager.
- * @param[in]       _cdr - cdr to be insert/update.
- * @return          0 - on success.
- * @retval          -1 - on failior. 
+ * @param[in]       _subDM      - pointer to subscriber data manager.
+ * @param[in]       _cdr        - cdr to be insert/update.
+ * @return          0           - on success.
+ * @retval          -1          - on failior. 
  *
  */
 int SubDM_Upsert(SubDM* _subDM, void* _cdr);
 
 /**  
- * @brief Get cdr by key.   
+ * @brief Get subscriber report by key.   
+ * @param[in]       _subDM      - pointer to subscriber data manager.
+ * @param[in]       _searchKey  - key value.
+ * @param[in]       _fileName   - Name of file to create.
+ * @return          0           - on success.
+ * @retval          -1          - on failior. 
+ *
+ */
+int SubDM_GetSubscriber(SubDM* _subDM, void* _searchKey, char* _fileName);
+
+/**  
+ * @brief Get all subscriber report.   
  * @param[in]       _subDM - pointer to subscriber data manager.
- * @param[in]       _searchKey - ket value.
  * @param[in/out]   _cdr - out subscriber DS.
  * @return          0 - on success.
  * @retval          -1 - on failior. 
  *
  */
-int SubDM_GetCDR(SubDM* _subDM, void* _searchKey, void** _cdr);
+int SubDM_GetAllSubscribers(SubDM* _subDM, char* fileName);
 
 /**  
- * @brief Extract cdr by key.   
- * @param[in]       _subDM - pointer to subscriber data manager.
- * @param[in]       _searchKey - ket value.
- * @param[in/out]   _cdr - out cdr.
+ * @brief Get all subscriber report and clean the data container.   
+* @param[in]       _subDM - pointer to subscriber data manager.
+ * @param[in/out]   _cdr - out subscriber DS.
  * @return          0 - on success.
  * @retval          -1 - on failior. 
  *
  */
-int SubDM_ExtractCDR(SubDM* _subDM, void* _searchKey, void** _cdr);
+int SubDM_ExtractAllSubscribers(SubDM* _subDM, char* fileName);
 
 
 #endif /*__SUBDATAMANAGER_H__*/
