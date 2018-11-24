@@ -20,7 +20,7 @@ typedef struct Trigger Trigger;
  * @retval          NULL on allocation failior or file nor exist. 
  *
  */
-Trigger* Trigger_Create(const char* _config, Message* _message, long _chanel);
+Trigger* Trigger_Create(const char* _config, long _messageChanel, long _endChanel, int _messageId, int _semaphoreId);
 
 /**  
  * @brief Destroy the trigger, and close the config file.   

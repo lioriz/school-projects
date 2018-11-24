@@ -30,7 +30,7 @@ typedef struct
  * @retval          NULL            -   on failior. 
  *
  */
-Message* Message_Create(const char* _fileName, char _projId);
+Message* Message_Create(const char* _fileName, int _projId);
 
 /**  
  * @brief Destroy the Message.   
@@ -66,7 +66,7 @@ int Message_Receive(int _msqid, unsigned long _chanel, Msgbuf* _receive, int _fl
 /**  
  * @brief Give unique chanel to send and receive message in.   
  * @param[in]       _message        -   pointer to message.
- * @return          chanel number   -   on success.
+ * @return          chanel number   -   on success(start from one).
  * @retval          0              -   on failior. 
  *
  */

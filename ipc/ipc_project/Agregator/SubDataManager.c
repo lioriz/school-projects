@@ -5,6 +5,7 @@
 
 #include "SubDataManager.h"
 #include "log.h"
+#include "loggerTimeString.h"
 #include "SubContainer.h"
 #include "SubDataObject.h"
 #include "CDR.h"
@@ -13,6 +14,12 @@
 #define CAPCITY 1024
 
 #define IS_INVALID(M) (((M) == NULL) || (M)->m_magic != MAGIC)
+
+struct SubDM
+{
+    size_t          m_magic;
+    SubContainer*   m_subC;
+};
 
 
 static int s_callTypeTble[5];
@@ -33,19 +40,41 @@ int MsisdnEqual(const void* _firstKey, const void* _secondKey)
     return !strcmp(firstKey, secondKey);
 }
 
-int	ObjactToFile(const void* _key, void* _value, void* _context)
+int ReportSubscriberLine(FILE* _report, SubDO* _subDO, char* _msisdn)
 {
+
+    return fprintf(_report, "%s, %ld, %ld, %ld, %ld, %ld, %ld, %ld, %ld, %ld, %ld\n", _msisdn,
+                                    SubDO_GetDurInCallInOp  (_subDO),        
+                                    SubDO_GetDurOutCallInOp (_subDO),       
+                                    SubDO_GetDurInCallOutOp (_subDO),       
+                                    SubDO_GetDurOutCallOutOp(_subDO),      
+                                    SubDO_GetNInSmsInOp     (_subDO),           
+                                    SubDO_GetNOurSmsInOp    (_subDO),          
+                                    SubDO_GetNInSmsOutOp    (_subDO),          
+                                    SubDO_GetNOutSmsOutOp   (_subDO),         
+                                    SubDO_GetDownload       (_subDO),             
+                                    SubDO_GetUpload         (_subDO));
+}
+
+int ReportHeader(FILE* _report) 
+{
+    char line[128];
+
+    return fprintf(_report, "%s\n\n", GetTime(line));
+}
+
+
+int	ObjactToFile(const void* _key, void* _subDO, void* _report)
+{
+    FILE* report = (FILE*)_report;
+    SubDO* subDO = (SubDO*)_subDO;
+    char* msisdn = (char*)_key;
     
+    ReportSubscriberLine(report, subDO, msisdn);
     
     return 1;
 }
 
-
-struct SubDM
-{
-    size_t          m_magic;
-    SubContainer*   m_subC;
-};
 
 void CallTypeTbleInit()
 {
@@ -200,7 +229,7 @@ int SubDM_Upsert(SubDM* _subDM, void* _cdr)
     ZLOG("Agregator", LOG_TRACE, "Proccess %ld, SubDO create.", getpid());    
 
     stat = SubContainer_Upsert(_subDM->m_subC, key, subDobject, SubDO_Update);
-    if(0 == stat)
+    if(-1 == stat)
     {
         ZLOG("Agregator", LOG_ERROR, "Proccess %ld, Upsert fail.", getpid());  
         SubDO_Destroy(subDobject);  
@@ -219,11 +248,64 @@ int SubDM_Upsert(SubDM* _subDM, void* _cdr)
 /***************
 SubDM_GetCDR
 ****************/
-int SubDM_GetSubscriber(const SubDM* _subDM, const void* _searchKey, const char* _fileName);
+int SubDM_GetSubscriber(const SubDM* _subDM, const void* _searchKey, const char* _fileName)
 {
     FILE* report;
     SubDO* subDO;
+    char* msisdn = (char*)_searchKey;
     int stat;
+
+    ZLOG("Agregator", LOG_TRACE, "Proccess %ld, Start.", getpid());
+
+    if(IS_INVALID(_subDM) || _fileName == NULL)
+    {
+        ZLOG("Agregator", LOG_ERROR, "Proccess %ld, Invalid argument.", getpid());
+        return -1;
+    }
+    
+    report = fopen(_fileName, "w");
+
+    if(NULL == report)
+    {
+        ZLOG("Agregator", LOG_ERROR, "Proccess %ld, File open fail.", getpid());
+        return -1;
+    }
+
+    ZLOG("Agregator", LOG_TRACE, "Proccess %ld, File open.", getpid());
+    
+    ReportHeader(report);
+
+    stat = SubContainer_Get(_subDM->m_subC, _searchKey, (void**)&subDO);
+    if(-1 == stat)
+    {
+        ZLOG("Agregator", LOG_ERROR, "Proccess %ld, Invalid key.", getpid());
+        fclose(report);
+        return -1;
+    }
+
+    stat = ReportSubscriberLine(report, subDO, msisdn);
+    if(-1 == stat)
+    {
+        ZLOG("Agregator", LOG_ERROR, "Proccess %ld, Line fail.", getpid());
+        fclose(report);
+        return -1;
+    }
+
+    fclose(report);
+    
+    ZLOG("Agregator", LOG_TRACE, "Proccess %ld, End.", getpid());
+    
+    return 0;
+}
+
+
+/********************
+SubDM_GetAllSubscribers
+*********************/
+int SubDM_GetAllSubscribers(SubDM* _subDM, char* _fileName)
+{
+    FILE* report;
+    size_t nSubscribers;
 
     ZLOG("Agregator", LOG_TRACE, "Proccess %ld, Start.", getpid());
 
@@ -245,13 +327,20 @@ int SubDM_GetSubscriber(const SubDM* _subDM, const void* _searchKey, const char*
     
     ReportHeader(report);
 
-    stat = SubContainer_Get(SubContainer* _subC, const void* _key, const void** _object);
+    nSubscribers = SubContainer_GetAll(_subDM->m_subC, ObjactToFile, report);
+    if(-1 == nSubscribers)
+    {
+        ZLOG("Agregator", LOG_ERROR, "Proccess %ld, Get all fail.", getpid());
+        fclose(report);
+        return -1;
+    }
 
-
-
+    ZLOG("Agregator", LOG_TRACE, "Proccess %ld, Get all.", getpid());
+        
+    fclose(report);
     
     ZLOG("Agregator", LOG_TRACE, "Proccess %ld, End.", getpid());
-    
+
     return 0;
 }
 
@@ -259,5 +348,45 @@ int SubDM_GetSubscriber(const SubDM* _subDM, const void* _searchKey, const char*
 /***************
 SubDM_ExtractCDR
 ****************/
-int SubDM_ExtractCDR(SubDM* _subDM, void* _searchKey, void** _cdr);
+int SubDM_ExtractAllSubscribers(SubDM* _subDM, char* _fileName)
+{
+    FILE* report;
+    size_t nSubscribers;
+
+    ZLOG("Agregator", LOG_TRACE, "Proccess %ld, Start.", getpid());
+
+    if(IS_INVALID(_subDM) || _fileName == NULL)
+    {
+        ZLOG("Agregator", LOG_ERROR, "Proccess %ld, Invalid argument.", getpid());
+        return -1;
+    }
+
+    report = fopen(_fileName, "w");
+
+    if(NULL == report)
+    {
+        ZLOG("Agregator", LOG_ERROR, "Proccess %ld, File open fail.", getpid());
+        return -1;
+    }
+
+    ZLOG("Agregator", LOG_TRACE, "Proccess %ld, File open.", getpid());
+    
+    ReportHeader(report);
+
+    nSubscribers = SubContainer_ExtractAll(_subDM->m_subC, ObjactToFile, SubDO_KeyDestroy, SubDO_Destroy, report);
+    if(-1 == nSubscribers)
+    {
+        ZLOG("Agregator", LOG_ERROR, "Proccess %ld, Extract all fail.", getpid());
+        fclose(report);
+        return -1;
+    }
+
+    ZLOG("Agregator", LOG_TRACE, "Proccess %ld, Extract all.", getpid());
+        
+    fclose(report);
+    
+    ZLOG("Agregator", LOG_TRACE, "Proccess %ld, End.", getpid());
+
+    return 0;
+}
 

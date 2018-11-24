@@ -204,3 +204,65 @@ void* SubDO_Update(void* _oldSubDO, void* _newSubDO)
     return oldSo;
 }
 
+/***************
+SubDO_Get
+***************/ 
+
+/*Get Incoming voice call duration to a subscriber within the mobile operator*/
+unsigned long SubDO_GetDurInCallInOp(SubDO* _subDO)
+{
+    return _subDO->m_durInCallInOp;
+}        
+/*Get Outcoming voice call duration to a subscriber within the mobile operator*/
+unsigned long SubDO_GetDurOutCallInOp(SubDO* _subDO)
+{
+    return _subDO->m_durOutCallInOp;
+}        
+
+/*Get Incoming voice call duration to a subscriber outside the mobile operator*/
+unsigned long SubDO_GetDurInCallOutOp(SubDO* _subDO)
+{
+    return _subDO->m_durInCallOutOp;
+}        
+
+/*Get Outcoming voice call duration to a subscriber outside the mobile operator*/
+unsigned long SubDO_GetDurOutCallOutOp(SubDO* _subDO)
+{
+    return _subDO->m_durOutCallOutOp;
+}        
+
+/*Get SMS message sent within the mobile operator*/
+unsigned long SubDO_GetNInSmsInOp(SubDO* _subDO)
+{
+    return _subDO->m_nInSmsInOp;
+}        
+
+/*Get SMS message received within the mobile operator*/
+unsigned long SubDO_GetNOurSmsInOp(SubDO* _subDO)
+{
+    return _subDO->m_nOurSmsInOp;
+}        
+
+/*Get SMS message sent outside the mobile operator*/
+unsigned long SubDO_GetNInSmsOutOp(SubDO* _subDO)
+{
+    return _subDO->m_nInSmsOutOp;
+}        
+
+/*Get SMS message received outside the mobile operator*/
+unsigned long SubDO_GetNOutSmsOutOp(SubDO* _subDO)
+{
+    return _subDO->m_nOutSmsOutOp;
+}        
+
+/*Get MB downloaded*/
+unsigned long SubDO_GetDownload(SubDO* _subDO)
+{
+    return _subDO->m_download;
+}        
+
+/*Get MB uploaded*/
+unsigned long SubDO_GetUpload(SubDO* _subDO)
+{
+    return _subDO->m_upload;
+}        

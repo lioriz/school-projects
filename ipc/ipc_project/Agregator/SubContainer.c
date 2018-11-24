@@ -111,7 +111,7 @@ int SubContainer_Upsert(SubContainer* _subC, const void* _key, const void* _obje
 /*******************
 SubContainer_Get
 *******************/
-int SubContainer_Get(SubContainer* _subC, const void* _key, const void** _object)
+int SubContainer_Get(SubContainer* _subC, const void* _key, void** _object)
 {
     Map_Result stat; 
     
@@ -140,7 +140,7 @@ int SubContainer_Get(SubContainer* _subC, const void* _key, const void** _object
 /*******************
 SubContainer_GetAll
 *******************/
-size_t SubContainer_GetAll(SubContainer* _subC, const void* _key, ActionFunc _action, void* _context)
+size_t SubContainer_GetAll(SubContainer* _subC, ActionFunc _action, void* _context)
 {
     size_t nObject;
 
@@ -171,7 +171,7 @@ size_t SubContainer_GetAll(SubContainer* _subC, const void* _key, ActionFunc _ac
 /*******************
 SubContainer_ExtractAll
 *******************/
-size_t SubContainer_ExtractAll(SubContainer* _subC, const void* _key, ActionFunc _action, void (*_keyDestroy)(void* _key), void (*_objectDestroy)(void* _object), void* _context)
+size_t SubContainer_ExtractAll(SubContainer* _subC, ActionFunc _action, void (*_keyDestroy)(void* _key), void (*_objectDestroy)(void* _object), void* _context)
 {
     size_t nObject;
 

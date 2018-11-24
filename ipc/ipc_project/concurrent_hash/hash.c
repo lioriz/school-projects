@@ -30,13 +30,14 @@ IsPrime
 **********************/
 int IsPrime(int _num)
 {
-	int i;
+	int i = 0;
 	/*for 0, 1 return o*/
 	if (_num <= 1) return 0;
 	/*for 2, 3 return 1*/
    	if (_num <= 3) return 1;
 	/*check if the number is deviding with the odd numbers smaller then his half size*/
-	for(i = _num / 2 ; i > 1 ; i -= 2)
+	i = ((_num / 2) % 2) ? _num / 2 : _num / 2 - 1;
+	for( ; i > 1 ; i -= 2)
 	{
 		if((_num % i) == 0)
 		{

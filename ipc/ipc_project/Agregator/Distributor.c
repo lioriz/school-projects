@@ -5,6 +5,7 @@
 #include "log.h"
 
 #define MAGIC 0xffddeeca763
+#define NUM_OF_ITERATION 1000
 
 #define IS_INVALID(D) (((D) == NULL) || (D)->m_magic != MAGIC)
 
@@ -72,7 +73,7 @@ Distributor_Distribute
 ************/
 int Distributor_Distribute(Distributor* _distributor)
 {
-    int status;
+    int status, i = 0;
     Msgbuf receive;
     void* data;
 
@@ -84,7 +85,7 @@ int Distributor_Distribute(Distributor* _distributor)
         return -1;
     }
 
-    while(1)
+    while(i < 3)
     {
         status = Message_Receive(_distributor->m_messageId, _distributor->m_chanel, &receive, 0);
 
@@ -107,7 +108,11 @@ int Distributor_Distribute(Distributor* _distributor)
         {
             ZLOG("Agregator", LOG_ERROR, "Proccess %ld, Receive message fail.", getpid());
         }
+         printf("%d\n", i);
+        ++i;
     }
+
+    return 0;
 
 /*TODO
     Add stop condition 

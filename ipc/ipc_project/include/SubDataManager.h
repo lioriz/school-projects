@@ -46,7 +46,7 @@ int SubDM_Upsert(SubDM* _subDM, void* _cdr);
  * @retval          -1          - on failior. 
  *
  */
-int SubDM_GetSubscriber(SubDM* _subDM, void* _searchKey, char* _fileName);
+int SubDM_GetSubscriber(const SubDM* _subDM, const void* _searchKey, const char* _fileName);
 
 /**  
  * @brief Get all subscriber report.   
@@ -56,7 +56,7 @@ int SubDM_GetSubscriber(SubDM* _subDM, void* _searchKey, char* _fileName);
  * @retval          -1 - on failior. 
  *
  */
-int SubDM_GetAllSubscribers(SubDM* _subDM, char* fileName);
+int SubDM_GetAllSubscribers(SubDM* _subDM, char* _fileName);
 
 /**  
  * @brief Get all subscriber report and clean the data container.   
@@ -66,7 +66,7 @@ int SubDM_GetAllSubscribers(SubDM* _subDM, char* fileName);
  * @retval          -1 - on failior. 
  *
  */
-int SubDM_ExtractAllSubscribers(SubDM* _subDM, char* fileName);
+int SubDM_ExtractAllSubscribers(SubDM* _subDM, char* _fileName);
 
 
 #endif /*__SUBDATAMANAGER_H__*/

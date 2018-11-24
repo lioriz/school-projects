@@ -57,24 +57,22 @@ int SubContainer_Upsert(SubContainer* _subC, const void* _key, const void* _obje
  * @retval          -1          - on failior. 
  *
  */
-int SubContainer_Get(SubContainer* _subC, const void* _key, const void** _object);
+int SubContainer_Get(SubContainer* _subC, const void* _key, void** _object);
 
 /**  
  * @brief GET subscriber DS from the subscriber container.   
  * @param[in]       _subC           - pointer to cointainer.
- * @param[in]       _key            - key to data.
  * @param[in]       _action         - action function to assert on the the removed data.
  * @param[in]       _context        - context for the action function.
  * @return          0               - on success.
  * @retval          -1              - on failior. 
  *
  */
-size_t SubContainer_GetAll(SubContainer* _subC, const void* _key, ActionFunc _action, void* _context);
+size_t SubContainer_GetAll(SubContainer* _subC, ActionFunc _action, void* _context);
 
 /**  
  * @brief Extract all subscriber object from the subscriber container.   
  * @param[in]       _subC           - pointer to cointainer.
- * @param[in]       _key            - key to data.
  * @param[in]       _action         - action function to assert on the the removed data.
  * @param[in]       _keyDestroy     - key destroy function.
  * @param[in]       _objectDestroy  - object destroy function.
@@ -83,6 +81,6 @@ size_t SubContainer_GetAll(SubContainer* _subC, const void* _key, ActionFunc _ac
  * @retval          -1 - on failior. 
  *
  */
-size_t SubContainer_ExtractAll(SubContainer* _subC, const void* _key, ActionFunc _action, void (*_keyDestroy)(void* _key), void (*_objectDestroy)(void* _object), void* _context);
+size_t SubContainer_ExtractAll(SubContainer* _subC, ActionFunc _action, void (*_keyDestroy)(void* _key), void (*_objectDestroy)(void* _object), void* _context);
 
 #endif /*__SUBCONTAINER_H__*/

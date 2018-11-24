@@ -30,7 +30,7 @@ typedef enum
  * @retval          NULL            -   on failior. 
  *
  */
-Reader* Reader_Create(const char* _fileName, long _place, long _messageChanel, long _endChanel, int _messageId, int* _semaphoreId);
+Reader* Reader_Create(const char* _fileName, long _place, long _messageChanel, long _endChanel, int _messageId, int _semaphoreId);
 
 /**  
  * @brief Destroy the reader and close the file.   
