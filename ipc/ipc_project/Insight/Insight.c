@@ -1,40 +1,121 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
+#include <stdlib.h>/*sprintf*/
+#include <string.h>/*strtok*/
+#include <stdlib.h>/*malloc*/
+#include <unistd.h>/*getpid*/
+#include <sys/types.h>/*ftok*/
+#include <sys/ipc.h>/*ftok*/
+#include <pthread.h>/*thread*/
 
+       
 #include "Insight.h"
 #include "log.h"
 #include "UI.h"
 #include "Trigger.h"
-#include "Distributer.h"
-#include "SubDM.h"
-#include "UI.h"
+#include "Distributor.h"
+#include "SubDataManager.h"
+#include "QueryManager.h"
+#include "ThreadVector.h"
 
 #define MAGIC 0xffdde67eaa
 
 #define FILE_NAME   "InsightMain.c"
+#define TRIGGER_PROJECT_ID 1
 #define CONFIG_FILE "./TriggerConfigFile.txt"
+#define NUM_OF_THREAD 128
 
 #define IS_INVALID(I) (((I) == NULL) || (I)->m_magic != MAGIC)
 
-long g_UIChanelSend;
-long g_UIChanelReceive;
+static long s_UIChanelSend;
+static long s_UIChanelReceive;
 
 struct Insight
 {
     size_t          m_magic;
-    Message*        m_message;
+    Message*        m_messageUI;
+    Message*        m_messageTrigger;
     Trigger*        m_trigger;
     SubDM*          m_subDM;
     Distributor*    m_dist;
-    QueryM*         m_queryM;
+    ThreadV*        m_threadV;
 }; 
 
+
+
+typedef struct
+{
+    int         m_msqid;
+    SubDM*      m_subDM;
+    long        m_queryChanel;
+    long        m_UIChanel;
+    pthread_t*  m_thread;
+    ThreadV*    m_threadV;
+} Context;
+
+
+void* TriggerThread(void* _trigger)
+{
+    Trigger* trigger = (Trigger*)_trigger;
+
+    Trigger_Run(trigger);
+
+    return NULL;
+}
+
+/****************
+QueryThread
+*****************/
+void* QueryThread(void* _context)
+{
+    Context* context = (Context*)_context; 
+    QueryM* queryM;
+    
+    queryM = QueryM_Create(context->m_msqid, context->m_subDM);
+
+    QueryM_Run(queryM, context->m_queryChanel, context->m_UIChanel);
+    
+    ThreadV_Stop(context->m_threadV, context->m_thread);
+
+    QueryM_Destroy(queryM);
+
+    free(context);
+
+    return NULL;
+}
+
+/****************
+QueryRunFunc
+*****************/
+int QueryRunFunc(int _msqid, SubDM* _subDM, long _queryChanel, long _UIChanel, ThreadV* _threadV)
+{
+    Context* context;
+
+    context = (Context*)malloc(sizeof(Context));
+
+    context->m_msqid = _msqid;
+    context->m_subDM = _subDM;
+    context->m_queryChanel = _queryChanel;
+    context->m_UIChanel = _UIChanel;
+    context->m_threadV = _threadV;
+    
+    context->m_thread = ThreadV_Start(_threadV);
+
+    pthread_create(context->m_thread, NULL, QueryThread, NULL);
+
+    return 0;
+}
+
+/****************
+FreeInsight
+*****************/
 void FreeInsight(Insight* _insight)
 {
-    if(_insight->m_message)
+    if(_insight->m_messageUI)
     {
-        Message_Destroy(_insight->m_message);
+        Message_Destroy(_insight->m_messageUI);
+    }
+    if(_insight->m_messageTrigger)
+    {
+        Message_Destroy(_insight->m_messageTrigger);
     }
     if(_insight->m_trigger)
     {
@@ -48,9 +129,9 @@ void FreeInsight(Insight* _insight)
     {
         Distributor_Destroy(_insight->m_dist);
     }
-    if(_insight->m_queryM)
+    if(_insight->m_threadV)
     {
-        QueryM_Destroy(_insight->m_queryM);
+        ThreadV_Destroy(_insight->m_threadV);
     }
 
     _insight->m_magic = 0;
@@ -66,10 +147,16 @@ Insight_Create
 Insight* Insight_Create(int _projectId)
 {
     Insight* insight;
-    long readerDistChanel, readerTriggerEndChanel, insightUiChanel;
+    long readerDistChanel, readerTriggerEndChanel;
     int msgId;
 
     ZLOG("Insight", LOG_TRACE, "Proccess %ld, Start.", getpid());
+
+    if(TRIGGER_PROJECT_ID == _projectId)
+    {
+        ZLOG("Insight", LOG_ERROR, "Proccess %ld, Invalid project id.", getpid());
+        return NULL;
+    }
 
     insight = (Insight*)calloc(sizeof(Insight), 1);
 
@@ -79,21 +166,29 @@ Insight* Insight_Create(int _projectId)
         return NULL;
     }
 
-    insight->m_message = Message_Create(FILE_NAME, _projectId);
-    if(NULL == insight->m_message)
+    insight->m_messageUI = Message_Create(FILE_NAME, _projectId);
+    if(NULL == insight->m_messageUI)
     {
         ZLOG("Insight", LOG_ERROR, "Proccess %ld, Message_Create fail.", getpid());
         free(insight);
         return NULL;
     }
 
-    g_UIChanelReceive = Message_GetChanel(insight->m_message);
-    g_UIChanelSend = Message_GetChanel(insight->m_message);
+    insight->m_messageTrigger = Message_Create(FILE_NAME, TRIGGER_PROJECT_ID);
+    if(NULL == insight->m_messageTrigger)
+    {
+        ZLOG("Insight", LOG_ERROR, "Proccess %ld, Message_Create fail.", getpid());
+        FreeInsight(insight);
+        return NULL;
+    }
+
+    s_UIChanelReceive = Message_GetChanel(insight->m_messageUI);
+    s_UIChanelSend = Message_GetChanel(insight->m_messageUI);
    
-    readerDistChanel = Message_GetChanel(insight->m_message);
-    readerTriggerEndChanel = Message_GetChanel(insight->m_message);
+    readerDistChanel = Message_GetChanel(insight->m_messageTrigger);
+    readerTriggerEndChanel = Message_GetChanel(insight->m_messageTrigger);
    
-    msgId = Message_GetID(insight->m_message);
+    msgId = Message_GetID(insight->m_messageTrigger);
 
     insight->m_trigger = Trigger_Create(CONFIG_FILE, readerDistChanel, readerTriggerEndChanel, msgId, 0);
     if(NULL == insight->m_trigger)
@@ -119,11 +214,10 @@ Insight* Insight_Create(int _projectId)
         return NULL;
     }
 
-    insight->m_queryM = QueryM_Create(msgId, insight->m_subDM);    
-    if(NULL == insight->m_queryM)
+    insight->m_threadV = ThreadV_Create(NUM_OF_THREAD);
+    if (NULL == insight->m_threadV)
     {
-        ZLOG("Insight", LOG_ERROR, "Proccess %ld, QueryM_Create fail.", getpid());
-        FreeInsight(insight);
+        ZLOG("Insight", LOG_ERROR, "Proccess %ld, ThreadV_Create fail.", getpid());
         return NULL;
     }
 
@@ -143,6 +237,7 @@ void Insight_Destroy(Insight* _insight)
 
     if(IS_INVALID(_insight))
     {
+        ZLOG("Insight", LOG_ERROR, "Proccess %ld, Uninitialized arguments.", getpid());
         return;
     }
 
@@ -152,31 +247,129 @@ void Insight_Destroy(Insight* _insight)
 }
 
 
+
 /****************
 Insight_Run
 *****************/
-int Insight_Run(Insight* _insight, int _projectId)
+int Insight_Run(Insight* _insight)
 {
     Msgbuf msg;
-    int msgid;
+    int msgid, stat;
+    long chanelQuery, chanelUI;
+    pthread_t thread;
 
-    msgid = Message_GetID(_insight->m_message);
-    while(1)
+    ZLOG("Insight", LOG_TRACE, "Proccess %ld, Start.", getpid());
+
+    if(IS_INVALID(_insight))
     {
-        Message_Receive(msgid, g_UIChanelReceive, &msg, 0);
-
-        msg.m_chanel = g_UIChanelSend;
-        msg.m_size = sprintf(msg.m_context, "%ld", Message_GetChanel(_insight->m_message));
-
-        Message_Send(msgid, &msg, 0);
+        ZLOG("Insight", LOG_ERROR, "Proccess %ld, Uninitialized arguments.", getpid());
+        return -1;
     }
 
+    msgid = Message_GetID(_insight->m_messageUI);
+
+    pthread_create(&thread, NULL, TriggerThread, _insight->m_trigger);
+    
+    while(1)
+    {
+        stat = Message_Receive(msgid, s_UIChanelReceive, &msg, 0);
+        if(-1 == stat)
+        {
+            ZLOG("Insight", LOG_ERROR, "Proccess %ld, Massage receive fail.", getpid());
+            continue;
+        }
+        else
+        {
+            ZLOG("Insight", LOG_TRACE, "Proccess %ld, Massage receive.", getpid());
+        }
+
+        msg.m_chanel = s_UIChanelSend;
+
+        chanelQuery = Message_GetChanel(_insight->m_messageUI);
+        chanelUI = Message_GetChanel(_insight->m_messageUI);
+
+        msg.m_size = sprintf(msg.m_context, "%ld,%ld", chanelQuery, chanelUI);
+
+        stat = Message_Send(msgid, &msg, 0);
+        if(-1 == stat)
+        {
+            ZLOG("Insight", LOG_ERROR, "Proccess %ld, Massage send fail.", getpid());
+            continue;
+        }
+        else
+        {
+            ZLOG("Insight", LOG_TRACE, "Proccess %ld, Massage send.", getpid());
+        }
+
+        QueryRunFunc(msgid, _insight->m_subDM, chanelQuery, chanelUI, _insight->m_threadV);
+    }
+
+    ZLOG("Insight", LOG_TRACE, "Proccess %ld, End.", getpid());
+
+    return 0;
 }
 
 
-
-
 /****************
-insight_Conect
+insight_Connect
 *****************/
-int Insight_Conect(int _projectId);
+int Insight_Connect(int _msgid)
+{
+    Msgbuf msg;
+    long chanelQuery, chanelUI;
+    UI* ui;
+    int stat;
+    char* buff;
+
+    ZLOG("Insight", LOG_TRACE, "Proccess %ld, Start.", getpid());
+
+    if(_msgid < 1)
+    {
+        ZLOG("Insight", LOG_ERROR, "Proccess %ld, Uninitialized arguments.", getpid());
+        return -1;
+    }
+
+    msg.m_chanel = s_UIChanelReceive;
+    msg.m_size = 1;
+
+    stat = Message_Send(_msgid, &msg, 0);
+    if(-1 == stat)
+    {
+        ZLOG("Insight", LOG_ERROR, "Proccess %ld, Massage send fail.", getpid());
+        return -1;
+    }
+
+    ZLOG("Insight", LOG_TRACE, "Proccess %ld, Massage send.", getpid());
+
+    Message_Receive(_msgid, s_UIChanelSend, &msg, 0);
+    if(-1 == stat)
+    {
+        ZLOG("Insight", LOG_ERROR, "Proccess %ld, Massage receive fail.", getpid());
+        return -1;
+    }
+
+    ZLOG("Insight", LOG_TRACE, "Proccess %ld, Massage receive.", getpid());
+
+    buff = strtok (msg.m_context, ",");
+    chanelQuery = atol(buff);
+
+    buff = strtok (NULL, ",");
+    chanelUI = atol(buff);
+    
+    ui = UI_Create(_msgid, chanelQuery, chanelUI);
+    if(NULL == ui)
+    {
+        ZLOG("Insight", LOG_ERROR, "Proccess %ld, UI create fail.", getpid());
+        return -1;
+    }
+
+    ZLOG("Insight", LOG_TRACE, "Proccess %ld, UI create.", getpid());
+
+    UI_Run(ui);
+     
+    UI_Destroy(ui);
+
+    ZLOG("Insight", LOG_TRACE, "Proccess %ld, End.", getpid());
+    
+    return 0;
+}

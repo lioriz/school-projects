@@ -19,7 +19,7 @@ CFLAGS+=-I$(INC_DIR)
 
 
 # The tests .c files in this directory are my sources and the functions are going to library
-SOURCES=InsightTestMain.c 
+SOURCES=InsightTestMain.c Insight.c
 #LIB_SRC=
 
 # All .o files in this directory are my objects

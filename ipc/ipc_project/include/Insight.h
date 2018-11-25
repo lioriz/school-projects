@@ -7,9 +7,7 @@
  * @bugs
  */ 
 
-extern long g_UIChanelSend;
-extern long g_UIChanelReceive;
-
+typedef struct Insight Insight;
 
 /**  
  * @brief Create the insight.   
@@ -18,7 +16,7 @@ extern long g_UIChanelReceive;
  * @retval          NULL            -   on failior. 
  *
  */
-Insight* Insight_Create(void);
+Insight* Insight_Create(int _projectId);
 
 /**  
  * @brief Destroy the insight.   
@@ -36,9 +34,8 @@ void Insight_Destroy(Insight* _insight);
  * @retval          -1              -   on failior. 
  *
  */
-int Insight_Run(Insight* _insight, int _projectId);
+int Insight_Run(Insight* _insight);
 
-/*TODO*/
 /**  
  * @brief Conect to exist insight.   
  * @param[in]       _projectId      -   project id to open and conect to the system. 
@@ -46,7 +43,7 @@ int Insight_Run(Insight* _insight, int _projectId);
  * @retval          -1              -   on failior. 
  *
  */
-int Insight_Conect(int _projectId);
+int Insight_Connect(int _msgid);
 
 
 

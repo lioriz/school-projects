@@ -51,15 +51,24 @@ GetSubThread
 void* GetSubThread(void* _context)
 {
     Context* context = (Context*)_context;
-    
+    int stat;
+
     ZLOG("UI", LOG_TRACE, "Proccess %ld, Start.", getpid());
 
     context->m_msgOut.m_size = sprintf(context->m_msgOut.m_context, "Query \"Get Subscriber\" start");
     Message_Send(context->m_queryM->m_msqid, &(context->m_msgOut), 0);
 
-    SubDM_GetSubscriber(context->m_queryM->m_subDM, context->m_searchKey, context->m_fileName);
+    stat = SubDM_GetSubscriber(context->m_queryM->m_subDM, context->m_searchKey, context->m_fileName);
 
-    context->m_msgOut.m_size = sprintf(context->m_msgOut.m_context, "Query \"Get Subscriber\" done");
+    if(0 == stat)
+    {
+        context->m_msgOut.m_size = sprintf(context->m_msgOut.m_context, "Query \"Get Subscriber\" done");
+    }
+    else
+    {
+        context->m_msgOut.m_size = sprintf(context->m_msgOut.m_context, "Query \"Get Subscriber\" Fail");
+    }
+
     Message_Send(context->m_queryM->m_msqid, &(context->m_msgOut), 0);
 
     ThreadV_Stop(context->m_queryM->m_threadV, context->m_thread);
@@ -77,7 +86,7 @@ void* GetSubThread(void* _context)
 /******************
 GetSubFunc
 *******************/
-int GetSubFunc(QueryM* _queryM, Msgbuf _msgIn)
+int GetSubFunc(QueryM* _queryM, Msgbuf _msgIn, long _UIChanel)
 {
     Context* context;
     char *buff, *str;
@@ -100,7 +109,7 @@ int GetSubFunc(QueryM* _queryM, Msgbuf _msgIn)
 
     context->m_queryM = _queryM;
 
-    context->m_msgOut.m_chanel = _msgIn.m_chanel;
+    context->m_msgOut.m_chanel = _UIChanel;
 
     pthread_create(context->m_thread, NULL, GetSubThread, context);
 
@@ -118,15 +127,24 @@ GetAllSubThread
 void* GetAllSubThread(void* _context)
 {
     Context* context = (Context*)_context;
+    int stat;
 
     ZLOG("UI", LOG_TRACE, "Proccess %ld, Start.", getpid());
     
     context->m_msgOut.m_size = sprintf(context->m_msgOut.m_context, "Query \"Get All Subscribers\" start");
     Message_Send(context->m_queryM->m_msqid, &(context->m_msgOut), 0);
 
-    SubDM_GetSubscriber(context->m_queryM->m_subDM, context->m_searchKey, context->m_fileName);
+    stat = SubDM_GetSubscriber(context->m_queryM->m_subDM, context->m_searchKey, context->m_fileName);
 
-    context->m_msgOut.m_size = sprintf(context->m_msgOut.m_context, "Query \"Get All Subscribers\" done");
+    if(0 == stat)
+    {
+        context->m_msgOut.m_size = sprintf(context->m_msgOut.m_context, "Query \"Get All Subscribers\" done");
+    }
+    else
+    {
+        context->m_msgOut.m_size = sprintf(context->m_msgOut.m_context, "Query \"Get All Subscribers\" Fail");
+    }
+
     Message_Send(context->m_queryM->m_msqid, &(context->m_msgOut), 0);
 
     ThreadV_Stop(context->m_queryM->m_threadV, context->m_thread);
@@ -144,7 +162,7 @@ void* GetAllSubThread(void* _context)
 /******************
 GetAllSubFunc
 *******************/
-int GetAllSubFunc(QueryM* _queryM, Msgbuf _msgIn)
+int GetAllSubFunc(QueryM* _queryM, Msgbuf _msgIn, long _UIChanel)
 {
     Context* context;
     char* str;
@@ -163,7 +181,7 @@ int GetAllSubFunc(QueryM* _queryM, Msgbuf _msgIn)
 
     context->m_queryM = _queryM;
 
-    context->m_msgOut.m_chanel = _msgIn.m_chanel;
+    context->m_msgOut.m_chanel = _UIChanel;
 
     pthread_create(context->m_thread, NULL, GetSubThread, context);
 
@@ -217,52 +235,6 @@ QueryM* QueryM_Create(int _msqid, SubDM* _subDM)
 
     return query;
 }
-
-/******************
-QueryM_Run
-*******************/
-int QueryM_Run(QueryM *_queryM)
-{
-    Msgbuf msgIn;
-    int stat;
-
-    ZLOG("UI", LOG_TRACE, "Proccess %ld, Start.", getpid());
-
-    if (IS_INVALID(_queryM))
-    {
-        ZLOG("UI", LOG_ERROR, "Proccess %ld, Uninitialize arguments.", getpid());
-        return -1;
-    }
-
-    while (1)
-    {
-        stat = Message_Receive(_queryM->m_msqid, 0,&msgIn, 0);
-        if (-1 == stat)
-        {
-            ZLOG("UI", LOG_ERROR, "Proccess %ld, Message_Receive fail.", getpid());
-            continue;
-        }
-        else
-        {
-            ZLOG("UI", LOG_TRACE, "Proccess %ld, Message_Receive.", getpid());
-        }
-
-        switch(msgIn.m_context[0])
-        {
-            case GET_SUB:
-                GetSubFunc(_queryM, msgIn);
-                break;
-            case GET_ALL:
-                GetAllSubFunc(_queryM, msgIn);
-                break;
-            default:
-                return -1;
-        }
-    }
-
-    return 0;
-}
-
 /******************
 QueryM_Destroy
 *******************/
@@ -284,3 +256,49 @@ void QueryM_Destroy(QueryM *_queryM)
     ZLOG("UI", LOG_TRACE, "Proccess %ld, End.", getpid());
 
 }
+
+/******************
+QueryM_Run
+*******************/
+int QueryM_Run(QueryM *_queryM, long _queryChanel, long _UIChanel)
+{
+    Msgbuf msgIn;
+    int stat;
+
+    ZLOG("UI", LOG_TRACE, "Proccess %ld, Start.", getpid());
+
+    if (IS_INVALID(_queryM))
+    {
+        ZLOG("UI", LOG_ERROR, "Proccess %ld, Uninitialize arguments.", getpid());
+        return -1;
+    }
+
+    while (1)
+    {
+        stat = Message_Receive(_queryM->m_msqid, _queryChanel, &msgIn, 0);
+        if (-1 == stat)
+        {
+            ZLOG("UI", LOG_ERROR, "Proccess %ld, Message_Receive fail.", getpid());
+            continue;
+        }
+        else
+        {
+            ZLOG("UI", LOG_TRACE, "Proccess %ld, Message_Receive.", getpid());
+        }
+
+        switch(msgIn.m_context[0])
+        {
+            case GET_SUB:
+                GetSubFunc(_queryM, msgIn, _UIChanel);
+                break;
+            case GET_ALL:
+                GetAllSubFunc(_queryM, msgIn, _UIChanel);
+                break;
+            default:
+                return -1;
+        }
+    }
+
+    return 0;
+}
+

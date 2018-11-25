@@ -7,9 +7,14 @@ typedef struct ThreadV ThreadV;
 
 ThreadV* ThreadV_Create(size_t _nThreads);
 
+/*join the thread*/
+
 void ThreadV_Destroy(ThreadV* _threadV);
 
 pthread_t* ThreadV_Start(ThreadV* _threadV);
+
+
+/*notjoin the thread*/
 
 void ThreadV_Stop(ThreadV* _threadV, pthread_t* _tread);
 

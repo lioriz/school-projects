@@ -31,7 +31,7 @@ QueryM* QueryM_Create(int _msqid, SubDM* _subDM);
  * @retval          -1          - on failior. 
  *
  */
-int QueryM_Run(QueryM* _queryM);
+int QueryM_Run(QueryM *_queryM, long _queryChanel, long _UIChanel);
 
 /**  
  * @brief Destroy the query manager.   

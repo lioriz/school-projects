@@ -20,10 +20,10 @@ typedef struct
 {
     char*           m_fileName;
     char*           m_logConfig;
-    int             m_msqid;
     long            m_place;
-    unsigned long   m_messageChanel;
-    unsigned long   m_endChanel;
+    long            m_messageChanel;
+    long            m_endChanel;
+    int             m_msqid;
 }ReaderInfo;
 
 
@@ -90,7 +90,7 @@ int main(int argc, char* argv[])
         ZLOG("Reader", LOG_TRACE, "Proccess %ld.", getpid());
     }
 
-    reader = Reader_Create(info.m_fileName, info.m_place, info.m_messageChanel, info.m_endChanel, info.m_msqid, NULL);
+    reader = Reader_Create(info.m_fileName, info.m_place, info.m_messageChanel, info.m_endChanel, info.m_msqid, 0);
 
     Reader_Read(reader);
 

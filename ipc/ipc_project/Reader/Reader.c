@@ -25,10 +25,10 @@ struct Reader
     size_t          m_magic;
     FILE*           m_cdr;
     FILE*           m_statusFile;
-    int*            m_semId;
     long            m_messageChanel;
     long            m_endChanel;
     int             m_messageId;
+    int             m_semId;
 };
 
 /*
@@ -44,7 +44,7 @@ struct Reader
 /***************
 Reader_Create
 *****************/
-Reader* Reader_Create(const char* _fileName, long _place, long _messageChanel, long _endChanel, int _messageId, int* _semaphoreId)
+Reader* Reader_Create(const char* _fileName, long _place, long _messageChanel, long _endChanel, int _messageId, int _semaphoreId)
 {
     Reader* reader;
 

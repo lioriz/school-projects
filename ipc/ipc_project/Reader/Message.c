@@ -19,7 +19,7 @@ struct Message
 /*************
 Message_Create
 **************/
-Message* Message_Create(const char* _fileName, char _projId)
+Message* Message_Create(const char* _fileName, int _projId)
 {
     Message* message;
     key_t key;
