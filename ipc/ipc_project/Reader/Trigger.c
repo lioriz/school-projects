@@ -11,7 +11,7 @@
 
 #define FILEMASK        "*.cdr"
 #define DIRECTORY       "../Insight/mnt/cdr"
-#define NUM_OF_FILES    1
+#define NUM_OF_FILES    6
 #define READER_PATH     "../Reader/ReaderMain.out"
 
 #define MAGIC           0xfddeeffff76
@@ -26,42 +26,43 @@
 struct Trigger
 {
     size_t          m_magic;
-    int             m_messageId;
-    long            m_messageChanel; 
-    long            m_endChanel;
-    int             m_semaphoreId;
+    int             m_messageId;        /*Message id*/
+    long            m_messageChanel;    /*Message chanel betwin reader and aggregator*/
+    long            m_endChanel;        /*Message chanel with the reader (out chanel)*/
+    int             m_semaphoreId;      /*Semaphore id, contain two semaphores one to count the readers and one as mutex*/
 };
 
-
+/****************
+argUpdate
+*****************/
 static char** argUpdate(char* _argvReader[], char* _msqidString, char* _messageChanel, char* _endChanel, char* _fileName)
 {
     _argvReader[0] = READER_PATH;
     _argvReader[1] = "-i";
     _argvReader[2] = _msqidString;
-    _argvReader[4] = "-f";
-    _argvReader[5] = _fileName;
-    _argvReader[6] = "-c";
-    _argvReader[7] = _messageChanel;
-    _argvReader[8] = "-e";
-    _argvReader[9] = _endChanel;
-    _argvReader[10] = NULL;
+    _argvReader[3] = "-f";
+    _argvReader[4] = _fileName;
+    _argvReader[5] = "-c";
+    _argvReader[6] = _messageChanel;
+    _argvReader[7] = "-e";
+    _argvReader[8] = _endChanel;
+    _argvReader[9] = NULL;
 
     return _argvReader;
 }
 
 
 
+/****************************************************************************************************************/
 
-/*
-    Called by insight.
-    Create trigger.
-    Initialize the parameters.
-*/
+/****************
+Trigger_Create
+*****************/
 Trigger* Trigger_Create(const char* _config, long _messageChanel, long _endChanel, int _messageId, int _semaphoreId)
 {
     Trigger* trigger;
     
-    ZLOG("Message", LOG_TRACE, "Proccess %ld, Start.", getpid());
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, Start.", getpid());
 
     if(_messageChanel < 1 || _endChanel < 1 || _messageId < 1)
     {
@@ -86,16 +87,17 @@ Trigger* Trigger_Create(const char* _config, long _messageChanel, long _endChane
 
     trigger->m_magic = MAGIC;
 
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, End.", getpid());
+
     return trigger;
 }
 
-/*
-    Called by insight.
-    Destroy trigger.
-*/
+/****************
+Trigger_Destroy
+*****************/
 void Trigger_Destroy(Trigger* _trigger)
 {
-    ZLOG("Message", LOG_TRACE, "Proccess %ld, Start.", getpid());
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, Start.", getpid());
 
     if(IS_INVALID(_trigger))
     {
@@ -110,19 +112,23 @@ void Trigger_Destroy(Trigger* _trigger)
     ZLOG("Message", LOG_TRACE, "Proccess %ld, End.", getpid());
 }
 
-/*
-    Called by insight.
-    Look for cdr files in the config path.
-    Open the reader in new proccess with the cdr file name and the message pointer and chanel.
-    Wait for new files in the config path. 
-    Open the reader in new proccess with the cdr file name and the message pointer and chanel.
-*/
-int Trigger_Run(Trigger* _trigger)
+/****************
+Trigger_Run
+*****************/
+int Trigger_Run(const Trigger* _trigger)
 {
-    char* cdrFile[] = {"../Insight/mnt/cdr/cdr.cdr", "../Insight/mnt/cdr/cdr1.cdr"};
+    char* cdrFile[] = {"../Insight/mnt/cdr/cdrLong.cdr", "../Insight/mnt/cdr/cdr1.cdr", "../Insight/mnt/cdr/cdr2.cdr", "../Insight/mnt/cdr/cdr3.cdr", "../Insight/mnt/cdr/cdr4.cdr", "../Insight/mnt/cdr/cdr5.cdr"};
     char* argvReader[16];
     char msqidStr[32], messageChanelStr[32], endChanelStr[32];
     int i, proccessId;
+
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, Start.", getpid());
+
+    if(IS_INVALID(_trigger))
+    {
+        ZLOG("Reader", LOG_ERROR, "Proccess %ld, Uninitialized arguments.", getpid());
+        return -1;
+    }
 
 
     sprintf(msqidStr,           "%d",  _trigger->m_messageId);
@@ -132,8 +138,9 @@ int Trigger_Run(Trigger* _trigger)
     for(i = 0 ; i < NUM_OF_FILES ; ++i)
     {
         argUpdate(argvReader, msqidStr, messageChanelStr, endChanelStr, cdrFile[i]);
-        
         proccessId = fork();
+
+        ZLOG("Reader", LOG_TRACE, "Proccess %ld, Fork() = %ld.", getpid(), proccessId);
 
         if(0 == proccessId)
         {
@@ -141,6 +148,9 @@ int Trigger_Run(Trigger* _trigger)
             return 0;
         }
     }
+
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, End.", getpid());
+
     return 0;
 }
 

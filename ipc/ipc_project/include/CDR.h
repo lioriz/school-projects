@@ -6,17 +6,9 @@
  * @author Lior Izrael (lioriz888@gmail.com)
  */ 
 
+#define NUM_OF_PARAMS 13
 
 typedef struct CDR CDR;
-
-/**  
- * @brief Break the line in to cdr struct.   
- * @param[in]       _cdrLine - cdr line. 
- * @return          Pointer to cdr - on success.
- * @retval          NULL - on failior. 
- *
- */
-CDR* Parser_BreakLine(CDR* _cdr, const char* _cdrLine);
 
 CDR* CDR_Create(void);
 

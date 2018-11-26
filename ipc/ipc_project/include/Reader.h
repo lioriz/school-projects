@@ -21,9 +21,9 @@ typedef enum
 /**  
  * @brief Create the reader and open the file.   
  * @param[in]       _fileName       -   file name to be open.
- * @param[in]       _place          -   place in the file. 
- * @param[in]       _messageChanel  -   message chanel.
- * @param[in]       _endChanel      -   end message chanel.
+ * @param[in]       _place          -   start place in the file, zero in new file. 
+ * @param[in]       _messageChanel  -   message chanel with aggregator.
+ * @param[in]       _endChanel      -   end message chanel with trigger.
  * @param[in]       _messageId      -   message ID.
  * @param[in]       _semaphoreId    -   semaphores ID.
  * @return          Reader*         -   on success.

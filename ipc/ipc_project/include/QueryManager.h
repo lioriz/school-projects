@@ -15,23 +15,13 @@ typedef struct QueryM QueryM;
 
 /**  
  * @brief Create the query manager.   
- * @param[in]       _chanel     - message chenel.
+ * @param[in]       _msqid      - message id.
  * @param[in]       _subDM      - Data manager.
  * @return          QueryM*     - on success.
  * @retval          NULL        - on failior. 
  *
  */
 QueryM* QueryM_Create(int _msqid, SubDM* _subDM);
-
-
-/**  
- * @brief Run the query manager and wait fot query.   
- * @param[in]       _queryM     - pointer to query manager.   
- * @return          0           - on success.
- * @retval          -1          - on failior. 
- *
- */
-int QueryM_Run(QueryM *_queryM, long _queryChanel, long _UIChanel);
 
 /**  
  * @brief Destroy the query manager.   
@@ -40,6 +30,18 @@ int QueryM_Run(QueryM *_queryM, long _queryChanel, long _UIChanel);
  *
  */
 void QueryM_Destroy(QueryM* _queryM);
+
+/**  
+ * @brief Run the query manager and wait fot query.   
+ * @param[in]       _queryM         - pointer to query manager.   
+ * @param[in]       _queryChanel    - chanel to send message to the UI manager.
+ * @param[in]       _UIChanel       - chanel to receive message from the UI manager.
+ * @return          0           - on success.
+ * @retval          -1          - on failior. 
+ *
+ */
+int QueryM_Run(QueryM *_queryM, long _queryChanel, long _UIChanel);
+
 
 
 #endif /*__QUERYMANAGER_H__*/

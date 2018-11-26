@@ -18,7 +18,7 @@
 struct SubDM
 {
     size_t          m_magic;
-    SubContainer*   m_subC;
+    SubContainer*   m_subC;     /*Subscriber data container*/
 };
 
 
@@ -122,6 +122,8 @@ CallType GetCallType(char* _callType)
 }
 
 /**************************************************/
+
+
 /***************
 SubDM_Create
 ****************/
@@ -202,7 +204,7 @@ int SubDM_Upsert(SubDM* _subDM, void* _cdr)
 
     ZLOG("Agregator", LOG_TRACE, "Proccess %ld, Start.", getpid());
 
-    if(IS_INVALID(_subDM))
+    if(IS_INVALID(_subDM) || _cdr == NULL)
     {
         ZLOG("Agregator", LOG_ERROR, "Proccess %ld, Invalid argument.", getpid());
         return -1;
@@ -246,7 +248,7 @@ int SubDM_Upsert(SubDM* _subDM, void* _cdr)
 
 
 /***************
-SubDM_GetCDR
+SubDM_GetSubscriber
 ****************/
 int SubDM_GetSubscriber(const SubDM* _subDM, const void* _searchKey, const char* _fileName)
 {
@@ -302,7 +304,7 @@ int SubDM_GetSubscriber(const SubDM* _subDM, const void* _searchKey, const char*
 /********************
 SubDM_GetAllSubscribers
 *********************/
-int SubDM_GetAllSubscribers(SubDM* _subDM, char* _fileName)
+int SubDM_GetAllSubscribers(const SubDM* _subDM, const char* _fileName)
 {
     FILE* report;
     size_t nSubscribers;

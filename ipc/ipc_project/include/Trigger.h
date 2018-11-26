@@ -13,9 +13,11 @@ typedef struct Trigger Trigger;
 
 /**  
  * @brief Create the trigger, and open the config file.   
- * @param[in]       _config - The config file to be open.
- * @param[in]       _message - Pionter to message.  
- * @param[in]       _chanel - massage chanel.
+ * @param[in]       _config         - The config file to be open.
+ * @param[in]       _messageChanel  - Message chanel betwin reader and aggregator. 
+ * @param[in]       _endChanel      - Message chanel betwin trigger and reader.
+ * @param[in]       _messageId      - Message id.
+ * @param[in]       _semaphoreId    - Semaphore id.
  * @return          Trigger* - on success.
  * @retval          NULL on allocation failior or file nor exist. 
  *
@@ -24,7 +26,7 @@ Trigger* Trigger_Create(const char* _config, long _messageChanel, long _endChane
 
 /**  
  * @brief Destroy the trigger, and close the config file.   
- * @param[in]       _trigger - pointer to trigger. 
+ * @param[in]       _trigger        - pointer to trigger. 
  * @return          void.
  *
  */
@@ -32,18 +34,18 @@ void Trigger_Destroy(Trigger* _trigger);
 
 /**  
  * @brief Run the trigger in the shared folder and start to read the file.   
- * @param[in]       _trigger - pointer to trigger. 
- * @return          0 - on success.
- * @retval          -1 - on failior. 
+ * @param[in]       _trigger        - pointer to trigger. 
+ * @return          0               - on success.
+ * @retval          -1              - on failior. 
  *
  */
-int Trigger_Run(Trigger* _trigger);
+int Trigger_Run(const Trigger* _trigger);
 
 /**  
  * @brief Pause the trigger from reading the file.   
- * @param[in]       _trigger - pointer to trigger. 
- * @return          0 - on success.
- * @retval          -1 - on failior. 
+ * @param[in]       _trigger        - pointer to trigger. 
+ * @return          0               - on success.
+ * @retval          -1              - on failior. 
  *
  */
 int Trigger_Pause(Trigger* _trigger);

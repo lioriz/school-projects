@@ -73,7 +73,7 @@ int main(int argc, char* argv[])
     Reader* reader;
     ReaderInfo info;
     Message* message;
-
+    
     ReaderInfoInit(argc, argv, &info);
 
     if(0 == info.m_msqid)

@@ -155,8 +155,9 @@ void SubDO_Destroy(void* _subDO)
     
     ZLOG("Aggrigator", LOG_TRACE, "Proccess %ld Start.", getpid());
 
-    if(subDO)
+    if(IS_INVALID(subDO))
     {
+        ZLOG("Aggregator", LOG_ERROR, "Proccess %ld Invalid arguments.", getpid());
         return;
     }
 
@@ -189,6 +190,7 @@ void* SubDO_Update(void* _oldSubDO, void* _newSubDO)
     SubDO* oldSo = (SubDO*)_oldSubDO;
     SubDO* newSo = (SubDO*)_newSubDO;
 
+    ZLOG("Agregator", LOG_TRACE, "Proccess %ld, Start.", getpid());
 
     oldSo->m_durInCallInOp      += newSo->m_durInCallInOp;
     oldSo->m_durOutCallInOp     += newSo->m_durOutCallInOp;
@@ -201,6 +203,8 @@ void* SubDO_Update(void* _oldSubDO, void* _newSubDO)
     oldSo->m_download           += newSo->m_download;
     oldSo->m_upload             += newSo->m_upload;
 
+    ZLOG("Agregator", LOG_TRACE, "Proccess %ld, End.", getpid());
+    
     return oldSo;
 }
 

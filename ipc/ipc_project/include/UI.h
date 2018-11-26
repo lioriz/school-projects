@@ -13,7 +13,8 @@ typedef struct UI UI;
 /**  
  * @brief Create UI.   
  * @param[in]       _msgid          - message id to communicate with the query manager.
- *  @param[in]      _channel        - chanel to communicate with the query manager.
+ * @param[in]       _queryChanel    - chanel to receive message from the query manager.
+ * @param[in]       _myChanel       - chanel to send message to the query manager.
  * @return          UI*             - on success.
  * @retval          NULL            - on failior. 
  *

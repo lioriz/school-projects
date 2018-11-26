@@ -17,24 +17,24 @@ typedef struct Message Message;
 typedef struct 
 {
     long    m_chanel;           /*message chanel*/
-    long    m_size;             /*actual message size*/
-    char    m_context[1024];     /*message contex, max size of 1024 byte*/
+    long    m_size;             /*sent contex size*/
+    char    m_context[1024];    /*message contex, max size of 1024 byte*/
 } Msgbuf;
 
 
 /**  
  * @brief Create the Message.   
- * @param[in]       _fileName       -   file name for the ipc key.
- * @param[in]       _projId         -   project ID for the ipc key. 
- * @return          Message*        -   on success.
- * @retval          NULL            -   on failior. 
+ * @param[in]       _fileName       - file name for the ipc key.
+ * @param[in]       _projId         - project ID for the ipc key. 
+ * @return          Message*        - on success.
+ * @retval          NULL            - on failior. 
  *
  */
 Message* Message_Create(const char* _fileName, int _projId);
 
 /**  
  * @brief Destroy the Message.   
- * @param[in]       _message        -   pointer to message.
+ * @param[in]       _message        - pointer to message.
  * @return          void.
  *
  */
@@ -42,32 +42,32 @@ void Message_Destroy(Message* _message);
 
 /**  
  * @brief Send message.   
- * @param[in]       _msqid          -   message ID.
- * @param[in]       _send           -   message to send.
- * @param[in]       _flag           -   send flag, 0 for wait, IPC_NOWAIT for no wait.
- * @return          0               -   on success.
- * @retval          -1              -   on failior. 
+ * @param[in]       _msqid          - message ID.
+ * @param[in]       _send           - message to send.
+ * @param[in]       _flag           - send flag, 0 for wait, IPC_NOWAIT for no wait.
+ * @return          0               - on success.
+ * @retval          -1              - on failior. 
  *
  */
 int Message_Send(int _msqid, Msgbuf* _send, int _flag);
 
 /**  
  * @brief Receive message.   
- * @param[in]       _msqid          -   message ID.
- * @param[in]       _chanel         -   chanel to receive the message in. 
- * @param[in]       _receive        -   message to receive.
- * @param[in]       _flag           -   send flag, 0 for wait, IPC_NOWAIT for no wait.
- * @return          0               -   on success.
- * @retval          -1              -   on failior. 
+ * @param[in]       _msqid          - message ID.
+ * @param[in]       _chanel         - chanel to receive the message in. 
+ * @param[in]       _receive        - message to receive.
+ * @param[in]       _flag           - send flag, 0 for wait, IPC_NOWAIT for no wait.
+ * @return          0               - on success.
+ * @retval          -1              - on failior. 
  *
  */         
 int Message_Receive(int _msqid, unsigned long _chanel, Msgbuf* _receive, int _flag);
 
 /**  
  * @brief Give unique chanel to send and receive message in.   
- * @param[in]       _message        -   pointer to message.
- * @return          chanel number   -   on success(start from one).
- * @retval          0              -   on failior. 
+ * @param[in]       _message        - pointer to message.
+ * @return          chanel number   - on success(start from one).
+ * @retval          0               - on failior. 
  *
  */
 long  Message_GetChanel(Message* _message);
@@ -75,12 +75,12 @@ long  Message_GetChanel(Message* _message);
 
 /**  
  * @brief Give message id.   
- * @param[in]       _message        -   pointer to message.
- * @return          message id      -   on success.
- * @retval          0               -   on failior. 
+ * @param[in]       _message        - pointer to message.
+ * @return          message id      - on success.
+ * @retval          0               - on failior. 
  *
  */
-int Message_GetID(Message* _message);
+int Message_GetID(const Message* _message);
 
 
 #endif /*__MESSAGE_H__*/

@@ -8,39 +8,95 @@
 #include "log.h"
 #include "CDR.h"
 
-#define FILEMASK "*.status"
 #define DIRECTORY "../Insight/mnt/read"
 #define MAGIC 0xffddeeaa
 #define MAX_LINE 256
 
 #define IS_INVALID(R) (((R) == NULL) || (R)->m_magic != MAGIC)
 
-/*
-    For start i will not use config file.
-    I will use fix definition and after the program will work i will add this fitcher.
-*/
-
 struct Reader
 {
     size_t          m_magic;
-    FILE*           m_cdr;
-    FILE*           m_statusFile;
-    long            m_messageChanel;
-    long            m_endChanel;
-    int             m_messageId;
-    int             m_semId;
+    FILE*           m_cdr;              /*Pointer to CDR file*/
+    FILE*           m_statusFile;       /*Pointer to status file. (name of CDR file and place in the file*/
+    long            m_messageChanel;    /*Message chanel with the aggregator (out chanel)*/
+    long            m_endChanel;        /*Message chanel with the trigger (in chanel)*/
+    int             m_messageId;        /*Message id*/
+    int             m_semId;            /*Semaphore id, contain two semaphores one to count the readers and one as mutex*/
 };
 
-/*
-    The reader function executed in proccess that create by trigger.  
-*/
+typedef int(*CdrFunc)(CDR*, char*);
+
 
 /*
-    Create and initialize reader.
-    Move the file to read folder.
-    Open the cdr file.
-    Create status file with the information about cdr readded file 
+    Breack the line in to cdr structure. 
 */
+/****************
+Parser_BreakLine
+*****************/
+CDR* Parser_BreakLine(CDR* _cdr, const char* _cdrLine)
+{
+    int i = 0, status = 0;
+    char lineCopy[256], *buff;
+    CdrFunc cdrFuncArr[NUM_OF_PARAMS] = {
+                                CdrIMSI_Set,
+                                CdrMSISDN_Set,
+                                CdrIMEI_Set,
+                                CdrOperatorName_Set,
+                                CdrMCCMNC_Set,
+                                CdrCallType_Set,
+                                CdrCallDate_Set,
+                                CdrCallTime_Set,
+                                CdrDuration_Set,
+                                CdrDownload_Set,
+                                CdrUpload_Set,
+                                CdrPartyMSISDN_Set,
+                                CdrPartyMCCMNC_Set,
+                            };
+    
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, Parser start.", getpid());
+    
+    if(!_cdr)
+    {
+        ZLOG("Reader", LOG_ERROR, "Proccess %ld, Invalid CDR.", getpid());
+        return NULL;
+    }
+
+    ZLOG("Reader", LOG_TRACE, "Proccess %ld, CDR create.", getpid());
+
+    strcpy(lineCopy, _cdrLine);
+    buff = strtok(lineCopy, "|");
+
+    for(i = 0; i < NUM_OF_PARAMS ; ++i)
+    {
+        if(buff)
+        {
+            status = cdrFuncArr[i](_cdr, buff);
+
+            if(status != 0)
+            {
+                break;
+            }
+
+            buff = strtok(NULL, "|");
+        }
+        else
+        {
+            break;
+        }
+    }
+
+    if(i != NUM_OF_PARAMS)
+    {
+        ZLOG("Reader", LOG_ERROR, "Proccess %ld, Parser invalid line.", getpid());
+        return NULL;
+    } 
+
+    return _cdr;
+}
+
+/**********************************************************************************************************/
+
 /***************
 Reader_Create
 *****************/
@@ -76,11 +132,12 @@ Reader* Reader_Create(const char* _fileName, long _place, long _messageChanel, l
     }
 
     ZLOG("Reader", LOG_TRACE, "Proccess %ld, Open CDR file.", getpid());
-
+    
     fseek(reader->m_cdr, _place, SEEK_SET);
- /**/   
+/*
+    StatusFile will be open in the next vertion.
+*/
     reader->m_statusFile = NULL;
-/**/
 
     ZLOG("Reader", LOG_TRACE, "Proccess %ld, Create message.", getpid());
 
@@ -93,20 +150,8 @@ Reader* Reader_Create(const char* _fileName, long _place, long _messageChanel, l
     ZLOG("Reader", LOG_TRACE, "Proccess %ld, End.", getpid());
 
     return reader;
-/*TODO
-    Open status file in the read directory with the right path, update the status to un read.
-    Change the cdr file path to read directory.
-    Use? strtok, sprintf func to create the new and rename func to change path.
-
-
-    Semaphore up for reader count.  
-*/  
 }
 
-/*
-    Close the status and cdr file.
-    Destroy the reader.
-*/
 /***************
 Reader_Destroy
 *****************/
@@ -157,11 +202,6 @@ void Reader_Destroy(Reader* _reader)
 }
 
 
-/*
-    Read line from the file, pars it and send it to aggregator.
-    Update the status file.
-    Close and delete the status file on cdr EOF.
-*/
 /***************
 Reader_Read
 *****************/
@@ -211,6 +251,8 @@ int Reader_Read(Reader* _reader)
 
         ZLOG("Reader", LOG_TRACE, "Proccess %ld, Read Line: %s.", getpid(), line);
 /*
+        Update the status file
+
         place = ftell(_reader->m_cdr);
 */
         cdr = Parser_BreakLine(cdr, line);
@@ -229,7 +271,7 @@ int Reader_Read(Reader* _reader)
         }
         else
         {
-            ZLOG("Reader", LOG_ERROR, "Proccess %ld, Invalid cdr line: %s.", getpid(), line);
+            ZLOG("Reader", LOG_ERROR, "Proccess %ld, Invalid cdr line: line-%s.", getpid(), line);
         }
     }
 
@@ -238,12 +280,4 @@ int Reader_Read(Reader* _reader)
     ZLOG("Reader", LOG_TRACE, "Proccess %ld, End, send %d lines.", getpid(), nLines);
 
     return nLines;
-
-/*TODO
-    Update the status file.
-    Wait for stop message.
-    Semaphore down.
-    If not the last reader send stop message.
-    Close and delete the status file on cdr eof. 
-*/  
 }

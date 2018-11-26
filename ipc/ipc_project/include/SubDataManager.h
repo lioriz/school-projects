@@ -20,7 +20,7 @@ SubDM* SubDM_Create(void);
 
 
 /**  
- * @brief Create the subscriber data manager.   
+ * @brief Destroy the subscriber data manager.   
  * @param[in]       _subDM      - pointer to subscriber data manager.   
  * @return          void. 
  *
@@ -50,18 +50,18 @@ int SubDM_GetSubscriber(const SubDM* _subDM, const void* _searchKey, const char*
 
 /**  
  * @brief Get all subscriber report.   
- * @param[in]       _subDM - pointer to subscriber data manager.
- * @param[in/out]   _cdr - out subscriber DS.
- * @return          0 - on success.
- * @retval          -1 - on failior. 
+ * @param[in]       _subDM      - pointer to subscriber data manager.
+ * @param[in]       _fileName   - Name of file to create.
+ * @return          0           - on success.
+ * @retval          -1          - on failior. 
  *
  */
-int SubDM_GetAllSubscribers(SubDM* _subDM, char* _fileName);
+int SubDM_GetAllSubscribers(const SubDM* _subDM, const char* _fileName);
 
 /**  
  * @brief Get all subscriber report and clean the data container.   
-* @param[in]       _subDM - pointer to subscriber data manager.
- * @param[in/out]   _cdr - out subscriber DS.
+ * @param[in]       _subDM      - pointer to subscriber data manager.
+ * @param[in]       _fileName   - Name of file to create.
  * @return          0 - on success.
  * @retval          -1 - on failior. 
  *

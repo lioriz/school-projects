@@ -17,8 +17,8 @@
 struct QueryM
 {
     size_t      m_magic;
-    int         m_msqid;
-    SubDM*      m_subDM;
+    int         m_msqid;    /*message id*/
+    SubDM*      m_subDM;    /*message data manager*/
 };
 
 typedef enum
@@ -51,7 +51,7 @@ void* GetSubThread(void* _context)
 
     ZLOG("UI", LOG_TRACE, "Proccess %ld, Start.", getpid());
 
-    context->m_msgOut.m_size = sprintf(context->m_msgOut.m_context, "Query \"Get Subscriber\" star") + 1;
+    context->m_msgOut.m_size = sprintf(context->m_msgOut.m_context, "Query \"Get Subscriber\" start") + 1;
     Message_Send(context->m_queryM->m_msqid, &(context->m_msgOut), 0);
 
     stat = SubDM_GetSubscriber(context->m_queryM->m_subDM, context->m_searchKey, context->m_fileName);
@@ -264,12 +264,12 @@ int QueryM_Run(QueryM *_queryM, long _queryChanel, long _UIChanel)
         stat = Message_Receive(_queryM->m_msqid, _queryChanel, &msgIn, 0);
         if (-1 == stat)
         {
-            ZLOG("UI", LOG_ERROR, "Proccess %ld, Message_Receive fail.", getpid());
+            ZLOG("UI", LOG_ERROR, "Proccess %ld, Query Message_Receive fail.", getpid());
             continue;
         }
         else
         {
-            ZLOG("UI", LOG_TRACE, "Proccess %ld, Message_Receive.", getpid());
+            ZLOG("UI", LOG_TRACE, "Proccess %ld, Query Message_Receive.", getpid());
         }
 
         switch(msgIn.m_context[0])

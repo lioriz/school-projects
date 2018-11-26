@@ -11,9 +11,9 @@ typedef struct Insight Insight;
 
 /**  
  * @brief Create the insight.   
- * @param[in]       void
- * @return          Insight*        -   on success.
- * @retval          NULL            -   on failior. 
+ * @param[in]       _projectId      - project id, non zero integer. 
+ * @return          Insight*        - on success.
+ * @retval          NULL            - on failior. 
  *
  */
 Insight* Insight_Create(int _projectId);
@@ -29,7 +29,6 @@ void Insight_Destroy(Insight* _insight);
 /**  
  * @brief Run the insight.   
  * @param[in]       _insight        -   pointer to insight.
- * @param[in]       _projectId      -   project id to open and conect to the system. 
  * @return          0               -   on success.
  * @retval          -1              -   on failior. 
  *
@@ -38,7 +37,7 @@ int Insight_Run(Insight* _insight);
 
 /**  
  * @brief Conect to exist insight.   
- * @param[in]       _projectId      -   project id to open and conect to the system. 
+ * @param[in]       _msgid          -   message id.. 
  * @return          0               -   on success.
  * @retval          -1              -   on failior. 
  *

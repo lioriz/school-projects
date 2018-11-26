@@ -21,7 +21,7 @@
 #define TRIGGER_PROJECT_ID  1
 #define CONFIG_FILE         "./TriggerConfigFile.txt"
 #define NUM_OF_USERS        30
-#define NUM_OF_AGG          1
+#define NUM_OF_AGG          4
 
 
 #define IS_INVALID(I) (((I) == NULL) || (I)->m_magic != MAGIC)
@@ -33,10 +33,10 @@ static long s_readerDistChanel  = 3;
 struct Insight
 {
     size_t          m_magic;
-    Message*        m_messageUI;
-    Message*        m_messageTrigger;
-    Trigger*        m_trigger;
-    SubDM*          m_subDM;
+    Message*        m_messageUI;        /*Message for UI communication*/
+    Message*        m_messageTrigger;   /*Message for Reader-Aggregator communication*/
+    Trigger*        m_trigger;          /*Trigger*/
+    SubDM*          m_subDM;            /*Subscriber data manager*/
 }; 
 
 
@@ -48,7 +48,7 @@ typedef struct
     long        m_queryChanel;
     long        m_UIChanel;
     pthread_t*  m_thread;
-} Context;
+} QueryContext;
 
 typedef struct
 {
@@ -86,7 +86,7 @@ QueryThread
 *****************/
 void* QueryThread(void* _context)
 {
-    Context* context = (Context*)_context; 
+    QueryContext* context = (QueryContext*)_context; 
     QueryM* queryM;
     
     queryM = QueryM_Create(context->m_msqid, context->m_subDM);
@@ -105,9 +105,9 @@ QueryRunFunc
 *****************/
 int QueryRunFunc(int _msqid, SubDM* _subDM, long _queryChanel, long _UIChanel, pthread_t* _thread)
 {
-    Context* context;
+    QueryContext* context;
 
-    context = (Context*)malloc(sizeof(Context));
+    context = (QueryContext*)malloc(sizeof(QueryContext));
 
     context->m_msqid = _msqid;
     context->m_subDM = _subDM;
@@ -280,12 +280,12 @@ int Insight_Run(Insight* _insight)
         stat = Message_Receive(msgid, s_UIChanelReceive, &msg, 0);
         if(-1 == stat)
         {
-            ZLOG("MainInsight", LOG_ERROR, "Proccess %ld, Massage receive fail.", getpid());
+            ZLOG("MainInsight", LOG_ERROR, "Proccess %ld, Insight_Run Massage receive fail.", getpid());
             continue;
         }
         else
         {
-            ZLOG("MainInsight", LOG_TRACE, "Proccess %ld, Massage receive.", getpid());
+            ZLOG("MainInsight", LOG_TRACE, "Proccess %ld, Insight_Run Massage receive.", getpid());
         }
 
         msg.m_chanel = s_UIChanelSend;
@@ -298,12 +298,12 @@ int Insight_Run(Insight* _insight)
         stat = Message_Send(msgid, &msg, 0);
         if(-1 == stat)
         {
-            ZLOG("MainInsight", LOG_ERROR, "Proccess %ld, Massage send fail.", getpid());
+            ZLOG("MainInsight", LOG_ERROR, "Proccess %ld, Insight_Run Massage send fail.", getpid());
             continue;
         }
         else
         {
-            ZLOG("MainInsight", LOG_TRACE, "Proccess %ld, Massage send.", getpid());
+            ZLOG("MainInsight", LOG_TRACE, "Proccess %ld, Insight_Run Massage send.", getpid());
         }
 
         QueryRunFunc(msgid, _insight->m_subDM, chanelQuery, chanelUI, &(userTread[userCount]));
@@ -354,20 +354,20 @@ int Insight_Connect(int _msgid)
     stat = Message_Send(_msgid, &msg, 0);
     if(-1 == stat)
     {
-        ZLOG("MainInsight", LOG_ERROR, "Proccess %ld, Massage send fail.", getpid());
+        ZLOG("MainInsight", LOG_ERROR, "Proccess %ld, Insight_Connect Massage send fail.", getpid());
         return -1;
     }
 
-    ZLOG("MainInsight", LOG_TRACE, "Proccess %ld, Massage send.", getpid());
+    ZLOG("MainInsight", LOG_TRACE, "Proccess %ld, Insight_Connect Massage send.", getpid());
 
     Message_Receive(_msgid, s_UIChanelSend, &msg, 0);
     if(-1 == stat)
     {
-        ZLOG("MainInsight", LOG_ERROR, "Proccess %ld, Massage receive fail.", getpid());
+        ZLOG("MainInsight", LOG_ERROR, "Proccess %ld, Insight_Connect Massage receive fail.", getpid());
         return -1;
     }
 
-    ZLOG("MainInsight", LOG_TRACE, "Proccess %ld, Massage receive.", getpid());
+    ZLOG("MainInsight", LOG_TRACE, "Proccess %ld, Insight_Connect Massage receive.", getpid());
 
     buff = strtok (msg.m_context, ",");
     chanelQuery = atol(buff);

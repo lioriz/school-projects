@@ -13,7 +13,7 @@
 struct SubContainer
 {
     size_t      m_magic;
-    HashMap*    m_hash;
+    HashMap*    m_hash;     /*Hash function*/
 };
 /*******************
 SubContainer_Create

@@ -18,9 +18,9 @@
 struct UI
 {
     size_t      m_magic;
-    long        m_queryChanel;
-    long        m_myChanel;
-    int         m_msqid;
+    long        m_queryChanel;      /*Chanel to send message to the query manager*/
+    long        m_myChanel;         /*Chanel to receive message from the query manager*/
+    int         m_msqid;            /*message id*/
 };
 
 /*************************  
@@ -29,7 +29,7 @@ QueryHandler
 int QueryHandler(UI* _ui)
 {
     char MSISDN[16], fileName[128];
-    int msisdnNum;
+    int msisdnNum, stat;
     Msgbuf msg;
 
     printf("You chose Quary.\n");
@@ -50,13 +50,31 @@ int QueryHandler(UI* _ui)
     msg.m_size =sprintf(msg.m_context, "G%s,../report/%s.queryReport", MSISDN, fileName);
     msg.m_chanel = _ui->m_queryChanel;
 
-    Message_Send(_ui->m_msqid, &msg, 0);
+    stat = Message_Send(_ui->m_msqid, &msg, 0);
+    if(stat != 0)
+    {
+        ZLOG("Insight", LOG_ERROR, "Proccess %ld, UI Query send message fail.", getpid());
+        perror("Message_Send");
+    }
+    ZLOG("Insight", LOG_TRACE, "Proccess %ld, UI Query send message.", getpid());
 
-    Message_Receive(_ui->m_msqid, _ui->m_myChanel, &msg, 0);
+    stat = Message_Receive(_ui->m_msqid, _ui->m_myChanel, &msg, 0);
+    if(stat != 0)
+    {
+        ZLOG("Insight", LOG_ERROR, "Proccess %ld, UI Query receive message fail.", getpid());
+        perror("Message_Receive");
+    }
+    ZLOG("Insight", LOG_TRACE, "Proccess %ld, UI Query receive message.", getpid());
 
     printf("Message receive: \"%s\".\n", msg.m_context);
 
-    Message_Receive(_ui->m_msqid, _ui->m_myChanel, &msg, 0);
+    stat = Message_Receive(_ui->m_msqid, _ui->m_myChanel, &msg, 0);
+    if(stat != 0)
+    {
+        ZLOG("Insight", LOG_ERROR, "Proccess %ld, UI Query receive message fail.", getpid());
+        perror("Message_Receive");
+    }
+    ZLOG("Insight", LOG_TRACE, "Proccess %ld, UI Query receive message.", getpid());
 
     printf("Message receive: \"%s\".\n\n", msg.m_context);
 
@@ -72,6 +90,7 @@ int ReportHandler(UI* _ui)
 {
     char fileName[128];
     Msgbuf msg;
+    int stat;
 
     printf("You chose All subscriber Report.\n");
 
@@ -86,13 +105,31 @@ int ReportHandler(UI* _ui)
     msg.m_size = sprintf(msg.m_context, "A../report/%s.queryReport", fileName);
     msg.m_chanel = _ui->m_queryChanel;
 
-    Message_Send(_ui->m_msqid, &msg, 0);
+    stat = Message_Send(_ui->m_msqid, &msg, 0);
+    if(stat != 0)
+    {
+        ZLOG("Insight", LOG_ERROR, "Proccess %ld, UI Report send message fail.", getpid());
+        perror("Message_Send");
+    }
+    ZLOG("Insight", LOG_TRACE, "Proccess %ld, UI Report send message.", getpid());
 
-    Message_Receive(_ui->m_msqid, _ui->m_myChanel, &msg, 0);
+    stat = Message_Receive(_ui->m_msqid, _ui->m_myChanel, &msg, 0);
+    if(stat != 0)
+    {
+        ZLOG("Insight", LOG_ERROR, "Proccess %ld, UI Report receive message fail.", getpid());
+        perror("Message_Receive");
+    }
+    ZLOG("Insight", LOG_TRACE, "Proccess %ld, UI Report receive message.", getpid());
 
     printf("Message receive: \"%s\".\n", msg.m_context);
 
-    Message_Receive(_ui->m_msqid, _ui->m_myChanel, &msg, 0);
+    stat = Message_Receive(_ui->m_msqid, _ui->m_myChanel, &msg, 0);
+    if(stat != 0)
+    {
+        ZLOG("Insight", LOG_ERROR, "Proccess %ld, UI Report receive message fail.", getpid());
+        perror("Message_Receive");
+    }
+    ZLOG("Insight", LOG_TRACE, "Proccess %ld, UI Report receive message.", getpid());
 
     printf("Message receive: \"%s\".\n\n", msg.m_context);
 

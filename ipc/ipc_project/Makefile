@@ -21,8 +21,8 @@ clean:
 	make -C UI $@
 	make -C ../../advance_c $@
 
-runIns:
-	make -C Insight run
+run:
+	make -C Insight $@
 	
 
 

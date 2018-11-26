@@ -17,7 +17,10 @@ typedef struct Distributor Distributor;
 
 /**  
  * @brief Create the despatcher.   
- * @param[in]       _message - Pionter to message.   
+ * @param[in]       _messageId      - Message id.
+ * @param[in]       _chanel         - Message chanel for information (in chanel).
+ * @param[in]       _subDM          - Pointer to Subscriber Date Manager.
+ * @param[in]       _opDM           - Pointer to Operator Date Manager.
  * @return          Despatcher* - on success.
  * @retval          NULL - on failior. 
  *

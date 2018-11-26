@@ -12,10 +12,10 @@
 struct Distributor
 {
     size_t      m_magic;
-    long        m_chanel;
-    SubDM*      m_subDM;
-    OpDM*       m_opDM;
-    int         m_messageId;
+    long        m_chanel;       /*Message chanel to get cdr messages from reader*/
+    SubDM*      m_subDM;        /*Subscriber Data Manager*/
+    OpDM*       m_opDM;         /*Operator Data Manager*/
+    int         m_messageId;    /*Message id*/
 };
 
 /************
@@ -73,7 +73,7 @@ Distributor_Distribute
 ************/
 int Distributor_Distribute(Distributor* _distributor)
 {
-    int status, i = 0;
+    int status;
     Msgbuf receive;
     void* data;
 
@@ -91,11 +91,9 @@ int Distributor_Distribute(Distributor* _distributor)
 
         if(0 == status)
         {
-            ZLOG("Agregator", LOG_TRACE, "Proccess %ld, Receive message.", getpid());
+            ZLOG("Agregator", LOG_TRACE, "Proccess %ld, Distributor Receive message.", getpid());
             
             data = malloc(receive.m_size);
-
-            perror("Distributor");
 
             memcpy(data, receive.m_context, receive.m_size);
 
@@ -106,15 +104,10 @@ int Distributor_Distribute(Distributor* _distributor)
         } 
         else
         {
-            ZLOG("Agregator", LOG_ERROR, "Proccess %ld, Receive message fail.", getpid());
+            ZLOG("Agregator", LOG_ERROR, "Proccess %ld, Distributor Receive message fail.", getpid());
         }
-         printf("%d\n", i);
-        ++i;
     }
+    ZLOG("Agregator", LOG_TRACE, "Proccess %ld, End.", getpid());
 
     return 0;
-
-/*TODO
-    Add stop condition 
-*/
 }

@@ -24,6 +24,7 @@ typedef enum
  * @param[in]       _duration       - call duration [sec](zero in GPRS).
  * @param[in]       _download       - MB downloaded (zero in voice call).
  * @param[in]       _upload         - MB downloaded (zero in voice call).
+ * @param[in]       _msisdn         - User MSISDN.
  * @param[in]       _mccMnc         - operator MCC/MNC.
  * @param[in]       _partyMccMnc    - operator MCC/MNC.   
  * @param[in/out]   _key            - pointer to key.

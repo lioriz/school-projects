@@ -16,9 +16,9 @@ typedef int	    (*ActionFunc)           (const void* _msisdn, void* _object, voi
 
 /**  
  * @brief Create the subscriber container.   
- * @param[in]       _cpacity        - container capacity.
- * @param[in]       _coinrainer     - key hash function.
- * @param[in]       _equal          - key equal function.
+ * @param[in]       _capacity       - container capacity.
+ * @param[in]       _coinrainer     - key hash function (SubContainerFunction).
+ * @param[in]       _equal          - key equal function (SubEqualityFunction).
  * @return          SubContainer*   - on success.
  * @retval          NULL            - on failior, zero _capacity. 
  *
@@ -50,7 +50,7 @@ int SubContainer_Upsert(SubContainer* _subC, const void* _key, const void* _obje
 
 /**  
  * @brief GET subscriber DS from the subscriber container.   
- * @param[in]       _subC       - pointer to cointainer.
+ * @param[in]       _subC       - pointer to container.
  * @param[in]       _key        - key to data.
  * @param[in/out]   _object     - out data.
  * @return          0           - on success.
@@ -62,7 +62,7 @@ int SubContainer_Get(SubContainer* _subC, const void* _key, void** _object);
 /**  
  * @brief GET subscriber DS from the subscriber container.   
  * @param[in]       _subC           - pointer to cointainer.
- * @param[in]       _action         - action function to assert on the the removed data.
+ * @param[in]       _action         - action function to assert on all the data (ActionFunc).
  * @param[in]       _context        - context for the action function.
  * @return          0               - on success.
  * @retval          -1              - on failior. 
@@ -73,7 +73,7 @@ size_t SubContainer_GetAll(SubContainer* _subC, ActionFunc _action, void* _conte
 /**  
  * @brief Extract all subscriber object from the subscriber container.   
  * @param[in]       _subC           - pointer to cointainer.
- * @param[in]       _action         - action function to assert on the the removed data.
+ * @param[in]       _action         - action function to assert on the removed data (ActionFunc).
  * @param[in]       _keyDestroy     - key destroy function.
  * @param[in]       _objectDestroy  - object destroy function.
  * @param[in]       _context        - context for the action function.

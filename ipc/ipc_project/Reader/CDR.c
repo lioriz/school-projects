@@ -6,29 +6,28 @@
 #include "CDR.h"
 
 #define MAGIC 0xdeadbeaf15
-#define NUM_OF_PARAMS 13
+
 
 #define IS_INVALID(C) (((C) == NULL) || (C)->m_magic != MAGIC)
 
 struct CDR 
 {
     size_t              m_magic;
-    char                m_IMSI[16];
-    char                m_OperatorName[64];
-    char                m_MSISDN[16];
-    char                m_PartyMSISDN[16];
-    char                m_IMEI[16];
-    char                m_MCCMNC[8];
-    char                m_PartyMCCMNC[16];
-    char                m_CallType[8];
-    char                m_CallDate[16];
-    char                m_CallTime[16];
-    unsigned long       m_duration;
-    unsigned long       m_upload;
-    unsigned long       m_download;
+    char                m_IMSI[16];         /*User IMSI*/
+    char                m_MSISDN[16];       /*User MSISDN*/
+    char                m_OperatorName[64]; /*User operator brand name*/
+    char                m_PartyMSISDN[16];  /*Party MSISDN*/
+    char                m_IMEI[16];         /*User IMEI*/
+    char                m_MCCMNC[8];        /*User MCC/MNC*/
+    char                m_PartyMCCMNC[16];  /*Party MCC/MNC*/
+    char                m_CallType[8];      /*Call Type [MOC, MTC, SMS-MO, SMS-MT, GPRS]*/
+    char                m_CallDate[16];     /*Call date [DD/MM/YYYY]*/
+    char                m_CallTime[16];     /*Call time [HH:MM:SS]*/
+    unsigned long       m_duration;         /*call duration [sec]*/
+    unsigned long       m_upload;           /*Data uploaded [MB]*/
+    unsigned long       m_download;         /*Data downloaded [MB]*/
 };
 
-typedef int(*CdrFunc)(CDR*, char*);
 
 /****************
 CDR_Create
@@ -259,73 +258,6 @@ int CdrCallTime_Set(CDR* _CDR, char* _callTime)
     }
 
     return 0;
-}
-
-/*
-    Breack the line in to cdr structure. 
-*/
-/****************
-Parser_BreakLine
-*****************/
-CDR* Parser_BreakLine(CDR* _cdr, const char* _cdrLine)
-{
-    int i = 0, status = 0;
-    char lineCopy[256], *buff;
-    CdrFunc cdrFuncArr[NUM_OF_PARAMS] = {
-                                CdrIMSI_Set,
-                                CdrMSISDN_Set,
-                                CdrIMEI_Set,
-                                CdrOperatorName_Set,
-                                CdrMCCMNC_Set,
-                                CdrCallType_Set,
-                                CdrCallDate_Set,
-                                CdrCallTime_Set,
-                                CdrDuration_Set,
-                                CdrDownload_Set,
-                                CdrUpload_Set,
-                                CdrPartyMSISDN_Set,
-                                CdrPartyMCCMNC_Set,
-                            };
-    
-    ZLOG("Reader", LOG_TRACE, "Proccess %ld, Parser start.", getpid());
-    
-    if(!_cdr)
-    {
-        ZLOG("Reader", LOG_ERROR, "Proccess %ld, Invalid CDR.", getpid());
-        return NULL;
-    }
-
-    ZLOG("Reader", LOG_TRACE, "Proccess %ld, CDR create.", getpid());
-
-    strcpy(lineCopy, _cdrLine);
-    buff = strtok(lineCopy, "|");
-
-    for(i = 0; i < NUM_OF_PARAMS ; ++i)
-    {
-        if(buff)
-        {
-            status = cdrFuncArr[i](_cdr, buff);
-
-            if(status != 0)
-            {
-                break;
-            }
-
-            buff = strtok(NULL, "|");
-        }
-        else
-        {
-            break;
-        }
-    }
-
-    if(i != NUM_OF_PARAMS)
-    {
-        ZLOG("Reader", LOG_ERROR, "Proccess %ld, Parser invalid line.", getpid());
-        return NULL;
-    } 
-
-    return _cdr;
 }
 
 /****************

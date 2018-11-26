@@ -8,7 +8,7 @@
 #include "UI.h"
 #include "Insight.h"
 
-#define FILE_NAME   "InsightMain.c"
+#define FILE_NAME           "InsightMain.c"
 #define CONFIG_FILE         "../log/config.txt"
     
 int GetProjectId(int* _projectId, key_t* key)
