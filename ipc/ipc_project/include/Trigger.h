@@ -42,13 +42,22 @@ void Trigger_Destroy(Trigger* _trigger);
 int Trigger_Run(const Trigger* _trigger);
 
 /**  
- * @brief Pause the trigger from reading the file.   
+ * @brief Pause the trigger from reading the file and pause the readers.   
  * @param[in]       _trigger        - pointer to trigger. 
  * @return          0               - on success.
  * @retval          -1              - on failior. 
  *
  */
 int Trigger_Pause(Trigger* _trigger);
+
+/**  
+ * @brief Stop the trigger from reading the file and stop the readers.   
+ * @param[in]       _trigger        - pointer to trigger. 
+ * @return          0               - on success.
+ * @retval          -1              - on failior. 
+ *
+ */
+int Trigger_Stop(Trigger* _trigger);
 
 
 #endif /*__TEIGGER_H__*/
