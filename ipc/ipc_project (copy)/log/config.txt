@@ -1,0 +1,2 @@
+Level = LOG_TRACE
+file = ../log/log_file01

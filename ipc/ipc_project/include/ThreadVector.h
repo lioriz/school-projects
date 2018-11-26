@@ -11,7 +11,7 @@ ThreadV* ThreadV_Create(size_t _nThreads);
 
 void ThreadV_Destroy(ThreadV* _threadV);
 
-pthread_t* ThreadV_Start(ThreadV* _threadV);
+int ThreadV_Start(ThreadV* _threadV, pthread_t** _thread);
 
 
 /*notjoin the thread*/

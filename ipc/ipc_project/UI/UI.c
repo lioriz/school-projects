@@ -29,7 +29,7 @@ QueryHandler
 int QueryHandler(UI* _ui)
 {
     char MSISDN[16], fileName[128];
-    int msisdnNum, choice;
+    int msisdnNum;
     Msgbuf msg;
 
     printf("You chose Quary.\n");
@@ -47,7 +47,7 @@ int QueryHandler(UI* _ui)
 
     scanf("%127s", fileName);
 
-    msg.m_size =sprintf(msg.m_context, "G%s,%s", MSISDN, fileName);
+    msg.m_size =sprintf(msg.m_context, "G%s,../report/%s.queryReport", MSISDN, fileName);
     msg.m_chanel = _ui->m_queryChanel;
 
     Message_Send(_ui->m_msqid, &msg, 0);
@@ -55,20 +55,10 @@ int QueryHandler(UI* _ui)
     Message_Receive(_ui->m_msqid, _ui->m_myChanel, &msg, 0);
 
     printf("Message receive: \"%s\".\n", msg.m_context);
-    printf("To wait for the Query to be complete press 1, or any other key to continue.\n");
-
-    fflush(stdout);
-
-    scanf("%d", &choice);
-
-    if(choice != 1)
-    {
-        return 0;
-    }
 
     Message_Receive(_ui->m_msqid, _ui->m_myChanel, &msg, 0);
 
-    printf("Message receive: \"%s\".\n", msg.m_context);
+    printf("Message receive: \"%s\".\n\n", msg.m_context);
 
     return 0;
 
@@ -81,7 +71,6 @@ ReportHandler
 int ReportHandler(UI* _ui)
 {
     char fileName[128];
-    int choice;
     Msgbuf msg;
 
     printf("You chose All subscriber Report.\n");
@@ -94,7 +83,7 @@ int ReportHandler(UI* _ui)
 
     scanf("%127s", fileName);
 
-    msg.m_size = sprintf(msg.m_context, "A%s", fileName);
+    msg.m_size = sprintf(msg.m_context, "A../report/%s.queryReport", fileName);
     msg.m_chanel = _ui->m_queryChanel;
 
     Message_Send(_ui->m_msqid, &msg, 0);
@@ -102,20 +91,10 @@ int ReportHandler(UI* _ui)
     Message_Receive(_ui->m_msqid, _ui->m_myChanel, &msg, 0);
 
     printf("Message receive: \"%s\".\n", msg.m_context);
-    printf("To wait for the Query to be complete press 1, or any other key to continue.\n");
-
-    fflush(stdout);
-
-    scanf("%d", &choice);
-
-    if(choice != 1)
-    {
-        return 0;
-    }
 
     Message_Receive(_ui->m_msqid, _ui->m_myChanel, &msg, 0);
 
-    printf("Message receive: \"%s\".\n", msg.m_context);
+    printf("Message receive: \"%s\".\n\n", msg.m_context);
 
     return 0;
 
@@ -186,7 +165,7 @@ int UI_Run(UI* _ui)
     int choice = 0;
     while(1)
     {
-        printf("Please choose an action:.\n");
+        printf("\nPlease choose an action:.\n");
         printf("For Query please press 1.\n");
         printf("For Subscriber Report please press 2.\n");
         printf("To Exit please press 3.\n");

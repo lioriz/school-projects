@@ -11,7 +11,7 @@
 #include "Reader.h"
 #include "CDR.h"
 
-#define FILE_NAME       "../Insight/mnt/cdr/cdr.cdr"
+#define FILE_NAME       "../Insight/mnt/cdr/cdr1.cdr"
 #define CONFIG_FILE     "../log/config.txt"
 #define IPC_FILE_NAME   "ReaderMain.c"
 #define IPC_PROJECT_ID  'A'

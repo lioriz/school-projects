@@ -1,5 +1,5 @@
 # this is my target
-TARGET=InsightTestMain.out
+TARGET=InsightMain.out
 
 .PHONY: run clean gdb mklibs
 
@@ -19,12 +19,12 @@ CFLAGS+=-I$(INC_DIR)
 
 
 # The tests .c files in this directory are my sources and the functions are going to library
-SOURCES=InsightTestMain.c Insight.c
-#LIB_SRC=
+SOURCES=InsightMain.c 
+LIB_SRC=Insight.c
 
 # All .o files in this directory are my objects
 OBJECTS=$(SOURCES:.c=.o)
-#LIB_OBJ=$(LIB_SRC:.c=.o)
+LIB_OBJ=$(LIB_SRC:.c=.o)
 
 # The default command, compile all the sources
 $(TARGET): $(OBJECTS) libs
@@ -35,10 +35,10 @@ $(TARGET): $(OBJECTS) libs
 libs: mklibs libIPC.a 
 
 mklibs:
-#	mkdir -p $(LIB_PATH)
+	mkdir -p $(LIB_PATH)
 
 libIPC.a: $(LIB_OBJ) 
-#	ar rcs $(LIB_PATH)/libIPC.a $(LIB_OBJ)
+	ar rcs $(LIB_PATH)/libIPC.a $(LIB_OBJ)
     
 
 # Built-in recipe for link("include" is MAKE command), include call "depends"
@@ -55,6 +55,7 @@ depends:
 
 clean:
 	-rm $(TARGET) *.o depends
+		ipcrm -a
 
 run:  $(TARGET)
 	./$(TARGET)

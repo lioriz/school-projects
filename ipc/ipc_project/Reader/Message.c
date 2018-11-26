@@ -117,7 +117,8 @@ int Message_Send(int _msqid, Msgbuf* _send, int _flag)
     }
     else
     {
-        ZLOG("Message", LOG_ERROR, "Proccess %ld, Send message fail.", getpid());
+        ZLOG("Message", LOG_ERROR, "Proccess %ld, Send message fail msgid %d.", getpid(), _msqid);
+        perror("Message_Send");
     }
     
     ZLOG("Message", LOG_TRACE, "Proccess %ld, End.", getpid());

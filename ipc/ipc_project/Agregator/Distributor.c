@@ -85,7 +85,7 @@ int Distributor_Distribute(Distributor* _distributor)
         return -1;
     }
 
-    while(i < 3)
+    while(1)
     {
         status = Message_Receive(_distributor->m_messageId, _distributor->m_chanel, &receive, 0);
 

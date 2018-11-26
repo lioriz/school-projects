@@ -1,17 +1,19 @@
 #include <stdio.h>/*printf*/
 #include <unistd.h>/*getpid*/
 #include <sys/types.h>/*ftok*/
-#include <sys/ipc.h>/*ftok*/
+#include <sys/ipc.h>/*ftok, message queue*/
+#include <sys/msg.h>/*message queue*/
 
 #include "log.h"
 #include "UI.h"
 #include "Insight.h"
 
 #define FILE_NAME   "InsightMain.c"
+#define CONFIG_FILE         "../log/config.txt"
     
-int GetProjectId(int* _projectId)
+int GetProjectId(int* _projectId, key_t* key)
 {
-    key_t key;
+    int msgid;
 
     do
     {
@@ -21,34 +23,48 @@ int GetProjectId(int* _projectId)
 
         scanf("%d", _projectId);
 
-        if(projectId == 0 || *_projectId == 1)
+        if(*_projectId == 0 || *_projectId == 1)
         {
             printf("Invalid project id.\n");
             continue;
         }
 
-        key = ftok(FILE_NAME, *_projectId);
+        *key = ftok(FILE_NAME, *_projectId);
 
-        if(key == -1)
-        (
+        msgid = msgget(*key, 0666 | IPC_CREAT | IPC_EXCL);
+
+        if(msgid == -1)
+        {
             perror("Project ID");
-
-            return 0
-        )
+        }
         
 
-    }while(*_projectId == 0 || *_projectId == 1 || key != -1);
+    }while(*_projectId == 0 || *_projectId == 1);
 
-    return 1
+    return msgid;
 }
 
 
 int main()
 {
-    int stat = 0, projectId;
+    int stat = 0, projectId, msgid;
     Insight* insight;
+    Log_Stat logStat;
+    key_t key;
 
-    printf("Hallo, Welcome to Insight.\n");
+    logStat = LogInit(CONFIG_FILE);
+
+    if(LOG_SUCCESS == logStat)
+    {
+        ZLOG("Insight Main", LOG_TRACE, "Proccess %ld.", getpid());
+        perror("Logger open.");
+    }
+    else
+    {
+        perror("Logger did not open.");
+    }
+
+    printf("\n\nHallo, Welcome to Insight.\n\n");
     
     while(stat != 1 && stat != 2)
     {
@@ -63,26 +79,32 @@ int main()
 
     if(stat == 1)
     {
-        while(!GetProjectId(&projectId))
+        while(GetProjectId(&projectId, &key) == -1)
         {
             printf("Exist project id.\n");
         }
 
-        insight = Insight_Create(int _projectId)
+        insight = Insight_Create(projectId);
+
+        Insight_Run(insight);
+
+        Insight_Destroy(insight);
 
     }
     else if(stat == 2)
     {
-        while(GetProjectId(&projectId))
+        while((stat = GetProjectId(&projectId, &key)) != -1)
         {
             printf("Not exist project id.\n");
         }
 
+        msgid = msgget(key, 0666 | IPC_CREAT);
 
+        Insight_Connect(msgid);
 
     }
 
-    
+    LogClose();
 
     return 0;
 }
