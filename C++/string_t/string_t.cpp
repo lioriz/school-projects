@@ -187,6 +187,11 @@ Append
 *********************/
 const char* String_t::Append(const char* str)
 {
+	if(NULL == str)
+	{
+		return NULL;
+	}
+	
 	char* pre = new char[strlen(m_string) + strlen(str) + 1];
 
 	if(NULL == pre)
@@ -225,6 +230,11 @@ Prepend
 *********************/
 const char* String_t::Prepend(const char* str)
 {
+	if(NULL == str)
+	{
+		return NULL;
+	}
+	
 	char* app = new char[strlen(m_string) + strlen(str) + 1];
 
 	if(NULL == app)
@@ -277,7 +287,7 @@ bool String_t::operator<(const String_t& _s)
 /********************
 operator <=
 *********************/
-bool String_t::operator<(const String_t& _s)
+bool String_t::operator<=(const String_t& _s)
 {
 	int comp;
 
@@ -289,7 +299,7 @@ bool String_t::operator<(const String_t& _s)
 /********************
 operator >
 *********************/
-bool String_t::operator<(const String_t& _s)
+bool String_t::operator>(const String_t& _s)
 {
 	int comp;
 
@@ -301,7 +311,7 @@ bool String_t::operator<(const String_t& _s)
 /********************
 operator >=
 *********************/
-bool String_t::operator<(const String_t& _s)
+bool String_t::operator>=(const String_t& _s)
 {
 	int comp;
 
@@ -313,23 +323,64 @@ bool String_t::operator<(const String_t& _s)
 /********************
 operator ==
 *********************/
-bool String_t::operator<(const String_t& _s)
+bool String_t::operator==(const String_t& _s)
 {
 	int comp;
 
 	comp = strcmp(m_string, _s.m_string);
 
-	return (comp == 0) ? 1 : 0;
+	return (!comp) ? 1 : 0;
 }
 
 /********************
 operator !=
 *********************/
-bool String_t::operator<(const String_t& _s)
+bool String_t::operator!=(const String_t& _s)
 {
 	int comp;
 
 	comp = strcmp(m_string, _s.m_string);
 
-	return (comp != 0) ? 1 : 0;
+	return (comp) ? 1 : 0;
+}
+
+/********************
+MemFunc
+*********************/
+int String_t::MemFunc(const String_t& _str)
+{
+	char* stat;
+
+	stat = strstr(m_string, _str.m_string);
+
+	return (stat) ? 1 : 0;
+}
+
+int String_t::MemFunc(const char* _str)
+{
+	if(NULL == _str)
+	{
+		return 0;
+	}
+
+	char* stat;
+
+	stat = strstr(m_string, _str);
+
+	return (stat) ? 1 : 0;
+}
+
+/********************
+operator !=
+*********************/
+char String_t::operator[](size_t _i)
+{
+	int len = strlen(m_string);
+
+	if(len < _i)
+	{
+		return 0;
+	}
+
+	return m_string[_i];
 }

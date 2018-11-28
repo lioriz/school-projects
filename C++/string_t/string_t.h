@@ -22,11 +22,19 @@ class String_t
         String_t& operator=(const String_t& _s);    /*  assignment operator */
         void Upper();                               /*  Convert text in to Upper case   */
         void Lower();                               /*  Convert text in to Lower case   */
-        const char* Prepend(const char* str);
-        String_t& Prepend(const String_t& str);
-        const char* Append(const char* str);
-        String_t& Append(const String_t& str);
-
+        const char* Prepend(const char* _str);      /*  Prepend, enter new string befor the old string   */
+        String_t& Prepend(const String_t& _str);
+        const char* Append(const char* _str);       /*  Append, enter new string after the old string   */
+        String_t& Append(const String_t& _str);
+        bool operator<(const String_t& _s);         /*  Boolian operatot    */
+        bool operator<=(const String_t& _s);
+        bool operator>(const String_t& _s);
+        bool operator>=(const String_t& _s);
+        bool operator==(const String_t& _s);
+        bool operator!=(const String_t& _s);
+        int MemFunc(const String_t& _str);          /*  Substring   */
+        int MemFunc(const char* _str);
+        char operator[](size_t _i);                 /*  Index operator  */
     
     private:
 	

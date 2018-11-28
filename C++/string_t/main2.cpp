@@ -10,13 +10,104 @@ using namespace std;
 #include "string_t.h"
 
 
+void LogicalFunc(void)
+{
+    String_t str1;
+    String_t str2;
+    int stat = 1;
+    bool logic;
+
+    cout << "Enter first string" << endl;
+    cin >> str1;
+    cout << "Enter second string" << endl;
+    cin >> str2;
+
+    while(stat)
+    {
+        cout << "To cheack if first < second press 1" << endl;
+        cout << "To cheack if first <= second press 2" << endl;
+        cout << "To cheack if first > second press 3" << endl;
+        cout << "To cheack if first >= second press 4" << endl;
+        cout << "To cheack if first == second press 5" << endl;
+        cout << "To cheack if first != second press 6" << endl;
+        cout << "To cheack if first < second press 0" << endl;
+    
+        cin >> stat;
+
+        switch(stat)
+        {
+            case 0:
+                return; 
+
+            case 1:
+                logic = (str1 < str2);
+
+                if(logic)
+                    cout << "True" << endl;
+                else
+                    cout << "False" << endl;
+                break;
+
+            case 2:
+                logic = (str1 <= str2);
+
+                if(logic)
+                    cout << "True" << endl;
+                else
+                    cout << "False" << endl;
+                break;
+
+            case 3:
+                logic = (str1 > str2);
+
+                if(logic)
+                    cout << "True" << endl;
+                else
+                    cout << "False" << endl;
+                break;
+
+            case 4:
+                logic = (str1 >= str2);
+
+                if(logic)
+                    cout << "True" << endl;
+                else
+                    cout << "False" << endl;
+                break;
+            
+            case 5:
+                logic = (str1 == str2);
+
+                if(logic)
+                    cout << "True" << endl;
+                else
+                    cout << "False" << endl;
+                break;
+                
+            case 6:
+                logic = (str1 != str2);
+
+                if(logic)
+                    cout << "True" << endl;
+                else
+                    cout << "False" << endl;
+                break;
+
+            default:
+                cout << "Invalid input" << endl;
+                break;
+        }
+    }    
+}
+
 int main()
 {
     String_t str1;
     String_t str2;
-    char a[1024], b[1024];
+    char a[1024], b;
 
-    int stat = 1;
+    int stat = 1, check;
+    size_t i;
 
     while(stat)
     {
@@ -24,6 +115,9 @@ int main()
         cout << "To Lower press 2" << endl;
         cout << "To Append press 3" << endl;
         cout << "To Prepend press 4" << endl;
+        cout << "For Loggical operators press 5" << endl;
+        cout << "To look for substring press 6" << endl;
+        cout << "To find index in string press 7" << endl;
         cout << "To Exit press 0" << endl;
         cin >> stat;
 
@@ -33,23 +127,23 @@ int main()
                 break; 
 
             case 1:
-                cout << "Enter word in Lower case" << endl;
+                cout << "Enter string in Lower case" << endl;
                 cin >> str1;
                 str1.Upper();
-                cout << "The word in Upper:" << str1 << endl;
+                cout << "The string in Upper:" << str1 << endl;
                 break;
 
             case 2:
-                cout << "Enter word in Upper case" << endl;
+                cout << "Enter string in Upper case" << endl;
                 cin >> str1;
                 str1.Lower();
-                cout << "The word in Lower:" << str1 << endl;
+                cout << "The string in Lower:" << str1 << endl;
                 break;
 
             case 3:
-                cout << "Enter first word" << endl;
+                cout << "Enter first string" << endl;
                 cin >> str1;
-                cout << "Enter second word" << endl;
+                cout << "Enter second string" << endl;
                 cin >> a;
                 str2.SetString(a);
                 str1.Prepend(a);
@@ -59,9 +153,9 @@ int main()
                 break;
 
             case 4:
-                cout << "Enter first word" << endl;
+                cout << "Enter first string" << endl;
                 cin >> str1;
-                cout << "Enter second word" << endl;
+                cout << "Enter second string" << endl;
                 cin >> a;
                 str2.SetString(a);
                 str1.Append(a);
@@ -70,6 +164,43 @@ int main()
                 cout << "second + second + first =" << str1 << endl;
                 break;
             
+            case 5:
+                LogicalFunc();
+                break;
+
+            case 6:
+                cout << "Enter first string" << endl;
+                cin >> str1;
+                cout << "Enter second string" << endl;
+                cin >> a;
+                str2.SetString(a);
+                check = str1.MemFunc(a);
+                if(check)
+                    cout << "Contain" << endl;
+                else
+                    cout << "Not contain" << endl;
+
+                check = str1.MemFunc(str2);
+                if(check)
+                    cout << "Contain" << endl;
+                else
+                    cout << "Not contain" << endl;
+                break;
+
+            case 7:
+                cout << "Enter string" << endl;
+                cin >> str1;
+                cout << "Enter ingex" << endl;
+                cin >> i;
+                b  = str1[i];
+                if(b)
+                    cout << b << endl;
+                else
+                    cout << "Invalid index" << endl;
+
+
+
+                break;
 
             default:
                 cout << "Invalid input" << endl;
