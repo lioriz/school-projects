@@ -1,10 +1,13 @@
 #include <stdio.h>
 #include <string.h>
+#include <iostream>/*print*/
+
+using namespace std;
+
 #include "string_t.h"
 
 int main()
 {
-	char checkVal[32];
 	int a;
 	
 	String_t str1("Lior");

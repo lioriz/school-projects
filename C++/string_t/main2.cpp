@@ -107,7 +107,6 @@ int main()
     char a[1024], b;
 
     int stat = 1, check;
-    size_t i;
 
     while(stat)
     {
@@ -188,17 +187,20 @@ int main()
                 break;
 
             case 7:
+                int len, i;
                 cout << "Enter string" << endl;
                 cin >> str1;
                 cout << "Enter ingex" << endl;
                 cin >> i;
-                b  = str1[i];
-                if(b)
+                len = str1.GetLength();
+            
+                if(i < len && i >= 0)
+                {
+                    b  = str1[i];
                     cout << b << endl;
+                }
                 else
                     cout << "Invalid index" << endl;
-
-
 
                 break;
 
