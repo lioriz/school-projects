@@ -55,7 +55,7 @@ class String_t
 		char*	m_string;
         int m_myCapacity;
         int m_len;
-		int CreateFrom(const char* _string, bool _delete);
+		int CreateFrom(const char* _string, bool _new);
         int static CloseTwoPower(int _num);
         static int s_capacity;
         static bool s_caseSenFlag;
