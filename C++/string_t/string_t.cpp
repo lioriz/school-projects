@@ -11,7 +11,7 @@ using namespace std;
 #define MAX_STRING 1024
 
 int String_t::s_capacity = INITIAL_CAPACITY;
-bool String_t::s_caseSenFlag = 0;
+bool String_t::s_caseSenFlag = 1;
 
 /********************
 IsPowerTwo
@@ -152,19 +152,13 @@ int String_t::StringCompare(const String_t& _s) const
 
 	if(!s_caseSenFlag)
 	{
-		cout << s_caseSenFlag << endl;
-
 		res = strcasecmp(m_string, _s.m_string);
 	}
     else
 	{
-		cout << s_caseSenFlag << endl;
-
     	res = strcmp(m_string, _s.m_string);
 	}
 
-	cout << res << endl;
-	
 	return  res > 0 ? 2 : res < 0 ? 1 : 0; 
 }
 
@@ -175,6 +169,347 @@ void String_t::PrintString() const
 {
 	cout << m_string << endl;
 }
+
+
+/********************
+Upper
+*********************/
+void String_t::Upper()
+{
+	int i;
+	for(i = 0 ; m_string[i] ; ++i)
+	{
+		m_string[i] = toupper(m_string[i]);
+	}
+}
+
+/********************
+Lower
+*********************/
+void String_t::Lower()
+{
+	int i;
+	for(i = 0 ; m_string[i] ; ++i)
+	{
+		m_string[i] = tolower(m_string[i]);
+	}
+}
+
+/********************
+Append
+*********************/
+const char* String_t::Append(const char* str)
+{
+	if(NULL == str)
+	{
+		return NULL;
+	}
+	
+	int len = m_len + strlen(str) + 1;
+
+	if(len > m_myCapacity)
+	{
+		len = CloseTwoPower(len);
+		
+		char* app = new char[len];
+		
+		if(NULL == app)
+		{
+			return NULL;
+		}
+		
+		m_myCapacity = len;
+		strcpy(app, m_string);
+		
+		delete m_string;
+		m_string = app;
+	}
+
+	strcat(m_string, str);
+
+	return m_string;
+}
+
+/********************
+Append
+*********************/
+String_t& String_t::Append(const String_t& str)
+{
+	int len = m_len + strlen(str.m_string) + 1;
+
+	if(len > m_myCapacity)
+	{
+		len = CloseTwoPower(len);
+		
+		char* app = new char[len];
+		
+		if(NULL == app)
+		{
+			return *this;
+		}
+		
+		m_myCapacity = len;
+		strcpy(app, m_string);
+		
+		delete m_string;
+		m_string = app;
+	}
+
+	strcat(m_string, str.m_string);
+
+	return *this;
+}
+
+/********************
+Prepend
+*********************/
+const char* String_t::Prepend(const char* str)
+{
+	if(NULL == str)
+	{
+		return NULL;
+	}
+
+	char pre[MAX_STRING];
+	int len = m_len + strlen(str) + 1;
+
+	if(len > m_myCapacity)
+	{
+		len = CloseTwoPower(len);
+		
+		char* tmp = new char[len];
+		
+		if(NULL == tmp)
+		{
+			return NULL;
+		}
+		
+		m_myCapacity = len;
+		strcpy(tmp, m_string);
+		
+		delete m_string;
+		m_string = tmp;
+	}
+
+	strcpy(pre, str);
+	strcat(pre, m_string);
+
+	strcpy(m_string, pre); 
+
+	return m_string;
+}
+
+/********************
+Prepend
+*********************/
+String_t& String_t::Prepend(const String_t& str)
+{
+	char pre[MAX_STRING];
+	int len = m_len + strlen(str.m_string) + 1;
+
+	if(len > m_myCapacity)
+	{
+		len = CloseTwoPower(len);
+		
+		char* tmp = new char[len];
+		
+		if(NULL == tmp)
+		{
+			return *this;
+		}
+		
+		m_myCapacity = len;
+		strcpy(tmp, m_string);
+		
+		delete m_string;
+		m_string = tmp;
+	}
+
+	strcpy(pre, str.m_string);
+	strcat(pre, m_string);
+
+	strcpy(m_string, pre); 
+
+	return *this;
+}
+
+/********************
+operator <
+*********************/
+bool String_t::operator<(const String_t& _s) const
+{
+	int comp;
+
+	if(!s_caseSenFlag)
+	{
+		comp = strcasecmp(m_string, _s.m_string);
+	}
+	else
+	{
+		comp = strcmp(m_string, _s.m_string);
+	}
+
+	return (comp < 0) ? 1 : 0;
+}
+
+/********************
+operator <=
+*********************/
+bool String_t::operator<=(const String_t& _s) const
+{
+	int comp;
+
+	if(!s_caseSenFlag)
+	{
+		comp = strcasecmp(m_string, _s.m_string);
+	}
+	else
+	{
+		comp = strcmp(m_string, _s.m_string);
+	}
+
+	return (comp <= 0) ? 1 : 0;
+}
+
+/********************
+operator >
+*********************/
+bool String_t::operator>(const String_t& _s) const
+{
+	int comp;
+
+	if(!s_caseSenFlag)
+	{
+		comp = strcasecmp(m_string, _s.m_string);
+	}
+	else
+	{
+		comp = strcmp(m_string, _s.m_string);
+	}
+
+	return (comp > 0) ? 1 : 0;
+}
+
+/********************
+operator >=
+*********************/
+bool String_t::operator>=(const String_t& _s) const
+{
+	int comp;
+
+	if(!s_caseSenFlag)
+	{
+		comp = strcasecmp(m_string, _s.m_string);
+	}
+	else
+	{
+		comp = strcmp(m_string, _s.m_string);
+	}
+
+	return (comp >= 0) ? 1 : 0;
+}
+
+/********************
+operator ==
+*********************/
+bool String_t::operator==(const String_t& _s) const
+{
+	int comp;
+
+	if(!s_caseSenFlag)
+	{
+		comp = strcasecmp(m_string, _s.m_string);
+	}
+	else
+	{
+		comp = strcmp(m_string, _s.m_string);
+	}
+
+	return (!comp) ? 1 : 0;
+}
+
+/********************
+operator !=
+*********************/
+bool String_t::operator!=(const String_t& _s) const
+{
+	int comp;
+
+	if(!s_caseSenFlag)
+	{
+		comp = strcasecmp(m_string, _s.m_string);
+	}
+	else
+	{
+		comp = strcmp(m_string, _s.m_string);
+	}
+
+	return (comp) ? 1 : 0;
+}
+
+/********************
+MemFunc
+*********************/
+int String_t::MemFunc(const String_t& _str) const
+{
+	char* stat;
+
+	stat = strstr(m_string, _str.m_string);
+
+	return (stat) ? 1 : 0;
+}
+
+int String_t::MemFunc(const char* _str) const
+{
+	if(NULL == _str)
+	{
+		return 0;
+	}
+
+	char* stat;
+
+	stat = strstr(m_string, _str);
+
+	return (stat) ? 1 : 0;
+}
+
+
+/********************
+FirstOccurrence
+*********************/
+int String_t::FirstOccurrence(int _c) const
+{
+	char *pch;
+  	
+	pch = strchr(m_string, _c);
+	
+	if(pch == NULL)
+	{
+		return -1;
+	}
+
+	return pch - m_string;
+}
+
+/********************
+LastOccurrence
+*********************/
+int String_t::LastOccurrence(int _c) const
+{
+	char *pch;
+  	    
+	pch = strrchr(m_string, _c);
+	
+	if(pch == NULL)
+	{
+		return -1;
+	}
+
+	return pch - m_string;
+}
+/**********************************************************************************************
+OPERATORS
+**********************************************************************************************/
 
 /********************
 operator =
@@ -215,218 +550,6 @@ istream& operator>>(istream& _is, String_t& _s)
 }
 
 /********************
-Upper
-*********************/
-void String_t::Upper()
-{
-	int i;
-	for(i = 0 ; m_string[i] ; ++i)
-	{
-		m_string[i] = toupper(m_string[i]);
-	}
-}
-
-/********************
-Lower
-*********************/
-void String_t::Lower()
-{
-	int i;
-	for(i = 0 ; m_string[i] ; ++i)
-	{
-		m_string[i] = tolower(m_string[i]);
-	}
-}
-
-/********************
-Append
-*********************/
-const char* String_t::Append(const char* str)
-{
-	if(NULL == str)
-	{
-		return NULL;
-	}
-	
-	char* pre = new char[m_len + strlen(str) + 1];
-
-	if(NULL == pre)
-	{
-		return NULL;
-	}
-
-	strcpy(pre, m_string);
-	delete m_string;
-	m_string = strcat(pre, str);
-
-	return m_string;
-}
-
-/********************
-Append
-*********************/
-String_t& String_t::Append(const String_t& str)
-{
-	char* pre = new char[m_len + strlen(str.m_string) + 1];
-
-	if(NULL == pre)
-	{
-		return *this;
-	}
-
-	strcpy(pre, m_string);
-	delete m_string;
-	m_string = strcat(pre, str.m_string);
-
-	return *this;
-}
-
-/********************
-Prepend
-*********************/
-const char* String_t::Prepend(const char* str)
-{
-	if(NULL == str)
-	{
-		return NULL;
-	}
-	
-	char* app = new char[m_len + strlen(str) + 1];
-
-	if(NULL == app)
-	{
-		return NULL;
-	}
-
-	strcpy(app, str);
-	strcat(app, m_string);
-	delete m_string;
-
-	m_string = app; 
-
-	return m_string;
-}
-
-/********************
-Prepend
-*********************/
-String_t& String_t::Prepend(const String_t& str)
-{
-	char* app = new char[m_len + strlen(str.m_string) + 1];
-
-	if(NULL == app)
-	{
-		return *this;
-	}
-
-	strcpy(app, str.m_string);
-	strcat(app, m_string);
-	delete m_string;
-
-	m_string = app; 
-
-	return *this;
-}
-
-/********************
-operator <
-*********************/
-bool String_t::operator<(const String_t& _s) const
-{
-	int comp;
-
-	comp = strcmp(m_string, _s.m_string);
-
-	return (comp < 0) ? 1 : 0;
-}
-
-/********************
-operator <=
-*********************/
-bool String_t::operator<=(const String_t& _s) const
-{
-	int comp;
-
-	comp = strcmp(m_string, _s.m_string);
-
-	return (comp <= 0) ? 1 : 0;
-}
-
-/********************
-operator >
-*********************/
-bool String_t::operator>(const String_t& _s) const
-{
-	int comp;
-
-	comp = strcmp(m_string, _s.m_string);
-
-	return (comp > 0) ? 1 : 0;
-}
-
-/********************
-operator >=
-*********************/
-bool String_t::operator>=(const String_t& _s) const
-{
-	int comp;
-
-	comp = strcmp(m_string, _s.m_string);
-
-	return (comp >= 0) ? 1 : 0;
-}
-
-/********************
-operator ==
-*********************/
-bool String_t::operator==(const String_t& _s) const
-{
-	int comp;
-
-	comp = strcmp(m_string, _s.m_string);
-
-	return (!comp) ? 1 : 0;
-}
-
-/********************
-operator !=
-*********************/
-bool String_t::operator!=(const String_t& _s) const
-{
-	int comp;
-
-	comp = strcmp(m_string, _s.m_string);
-
-	return (comp) ? 1 : 0;
-}
-
-/********************
-MemFunc
-*********************/
-int String_t::MemFunc(const String_t& _str) const
-{
-	char* stat;
-
-	stat = strstr(m_string, _str.m_string);
-
-	return (stat) ? 1 : 0;
-}
-
-int String_t::MemFunc(const char* _str) const
-{
-	if(NULL == _str)
-	{
-		return 0;
-	}
-
-	char* stat;
-
-	stat = strstr(m_string, _str);
-
-	return (stat) ? 1 : 0;
-}
-
-/********************
 operator []
 *********************/
 char String_t::operator[](size_t _i) const
@@ -441,10 +564,22 @@ char String_t::operator[](size_t _i) const
 	return m_string[_i];
 }
 
-/********************
-operator []
-*********************/
 char& String_t::operator[](size_t _i)
 {
 	return m_string[_i];
+}
+
+/********************
+operator ()
+*********************/
+char* String_t::operator()(int _start, unsigned int _len)
+{
+	if(_start > m_len)
+	{
+		return NULL;
+	}
+
+	char* str = new char[_len + 1]; 
+
+	return strncpy(str, m_string + _start, _len);
 }

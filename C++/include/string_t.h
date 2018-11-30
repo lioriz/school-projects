@@ -19,30 +19,37 @@ class String_t
                                                                 - 1 - if the object's m_string is less than _string's.
                                                                 - 2 - if _string's m_string is less than the object's.*/
         void PrintString() const;
-        String_t& operator=(const String_t& _s);    /*  assignment operator */
         void Upper();                               /*  Convert text in to Upper case   */
         void Lower();                               /*  Convert text in to Lower case   */
         const char* Prepend(const char* _str);      /*  Prepend, enter new string befor the old string   */
         String_t& Prepend(const String_t& _str);
         const char* Append(const char* _str);       /*  Append, enter new string after the old string   */
         String_t& Append(const String_t& _str);
+        int MemFunc(const String_t& _str) const;          /*  Substring   */
+        int MemFunc(const char* _str) const;
+        int FirstOccurrence(int _c) const;
+        int LastOccurrence(int _c) const;
+        
+        String_t& operator=(const String_t& _s);    /*  assignment operator */
         bool operator<(const String_t& _s) const;         /*  Boolian operatot    */
         bool operator<=(const String_t& _s) const;
         bool operator>(const String_t& _s) const;
         bool operator>=(const String_t& _s) const;
         bool operator==(const String_t& _s) const;
         bool operator!=(const String_t& _s) const;
-        int MemFunc(const String_t& _str) const;          /*  Substring   */
-        int MemFunc(const char* _str) const;
         char operator[](size_t _i) const;                 /*  Index operator  */
         char& operator[](size_t _i);
+        char* operator()(int _start, unsigned int _len);
+
+
 
         inline int GetMyCapacity(void);                            /*  Get String Capacity  */
         inline static int GetCapacity(void);                            /*  Get Class capacity  */
         inline static int SetCapacity(int _capacity);                            /*  Set Class capacity  */
         inline static int GetCaseSensetiveFlag(void);             /*  Get Case sensetive flag  */
         inline static bool SetCaseSensetiveFlag(bool _newCase);                            /*  Set Case sensetive flag  */
-    
+
+
     private:
 	
 		char*	m_string;

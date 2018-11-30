@@ -7,8 +7,8 @@ using namespace std;
 
 int main()
 {
-    String_t str1;
-    int capacity;
+    String_t str1, str2;
+    int capacity, comp;
     
     capacity = String_t::GetCapacity();
 
@@ -30,19 +30,32 @@ int main()
 
     cout << capacity << endl;
 
+    str1.SetString("a");
+    str2.SetString("A");
+    String_t::SetCaseSensetiveFlag(1);
+
     cout << "first 'a' second 'A'" << endl;
     cout << "case sensetive" << endl;
-    cout << "not case sensetive" << endl;
-    /*TODO  StringCompare*/
     
-    cout << capacity << endl;
-    cout << capacity << endl;
-    cout << capacity << endl;
-    cout << capacity << endl;
-    cout << capacity << endl;
-    cout << capacity << endl;
+    comp = str1.StringCompare(str2);
 
+    cout << comp << endl;
 
+    String_t::SetCaseSensetiveFlag(0);
 
+    cout << "not case sensetive" << endl;
+    
+    comp = str1.StringCompare(str2);
+
+    cout << comp << endl;
+
+    char c[1024];
+
+    cout << "string out test, enter string with spaces and see whats hapend" << endl;
+
+    cin >> c;
+
+    cout << c << endl;
+    
     return 0;
 }

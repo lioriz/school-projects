@@ -3,11 +3,59 @@
 
 using namespace std;
 
-#include <iostream>/*print*/
-
-using namespace std;
-
 #include "string_t.h"
+
+void StaticFunc(void)
+{
+    int stat = 1, capacity;
+    bool caseFlag;
+
+    while(stat)
+    {
+        cout << "to get capacity press 1" << endl;
+        cout << "to get case flag press 2" << endl;
+        cout << "to set capacity press 3" << endl;
+        cout << "to set case sensetive flag press 4" << endl;
+        cout << "to exit press 0" << endl;
+
+        cin >> stat;
+
+        switch(stat)
+        {
+            case 0:
+                break;
+
+            case 1:
+                capacity = String_t::GetCapacity();
+                cout << capacity << endl;
+                break;
+
+            case 2:
+                caseFlag = String_t::GetCaseSensetiveFlag();
+                cout << caseFlag << endl;
+                break;
+
+            case 3:
+                cout << "enter capacity" << endl;
+                cin >> capacity;
+                String_t::SetCapacity(capacity);
+                break;
+            
+            case 4:
+                cout << "for case sensetive press 1 for no case sensetive press 0" << endl;
+                cin >> caseFlag;
+                String_t::SetCaseSensetiveFlag(caseFlag);
+                break;
+
+            default:
+                cout << "Invalid input" << endl;
+                break;
+        }
+    }
+
+
+}
+
 
 
 void LogicalFunc(void)
@@ -117,6 +165,9 @@ int main()
         cout << "For Loggical operators press 5" << endl;
         cout << "To look for substring press 6" << endl;
         cout << "To find index in string press 7" << endl;
+        cout << "To Set/get the static variables press 8" << endl;
+        cout << "for first/last occurrence in string press 9" << endl;
+        cout << "For () substring operator 10" << endl;
         cout << "To Exit press 0" << endl;
         cin >> stat;
 
@@ -190,7 +241,7 @@ int main()
                 int len, i;
                 cout << "Enter string" << endl;
                 cin >> str1;
-                cout << "Enter ingex" << endl;
+                cout << "Enter index" << endl;
                 cin >> i;
                 len = str1.GetLength();
             
@@ -201,12 +252,56 @@ int main()
                 }
                 else
                     cout << "Invalid index" << endl;
-
                 break;
+
+            case 8:
+                StaticFunc();
+                break;
+
+            case 9:
+                int first, last;
+                char c;
+                cout << "Enter a string" << endl;
+                cin >> str1;
+                cout << "Enter a char" << endl;
+                cin >> c;
+
+                first = str1.FirstOccurrence(c);
+                last = str1.LastOccurrence(c);
+
+                cout << "first occurrence in " << first << " last occurence in " << last << endl;
+                break;
+
+            case 10:
+                int start;
+                unsigned int subLen;
+                char* str;
+                cout << "Enter a string" << endl;
+                cin >> str1;
+                cout << "Enter start" << endl;
+                cin >> start;
+                cout << "Enter length" << endl;
+                cin >> subLen;
+
+                str = str1(start, subLen);
+                if(str)
+                {
+                    cout << "substring " << str << endl;
+                }
+                else
+                {
+                    cout << "invalid input" << endl;
+                }
+                break;
+
+
 
             default:
                 cout << "Invalid input" << endl;
                 break;
+
+                
+                
         }
 
     }
