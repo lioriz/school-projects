@@ -23,14 +23,14 @@ class String_t
         void Lower();                               /*  Convert text in to Lower case   */
         const char* Prepend(const char* _str);      /*  Prepend, enter new string befor the old string   */
         String_t& Prepend(const String_t& _str);
-        const char* Append(const char* _str);       /*  Append, enter new string after the old string   */
-        String_t& Append(const String_t& _str);
         int MemFunc(const String_t& _str) const;          /*  Substring   */
         int MemFunc(const char* _str) const;
         int FirstOccurrence(int _c) const;
         int LastOccurrence(int _c) const;
         
         String_t& operator=(const String_t& _s);    /*  assignment operator */
+        const char* operator+=(const char* _str);       /*  Append, enter new string after the old string   */
+        String_t& operator+=(const String_t& _str);
         bool operator<(const String_t& _s) const;         /*  Boolian operatot    */
         bool operator<=(const String_t& _s) const;
         bool operator>(const String_t& _s) const;

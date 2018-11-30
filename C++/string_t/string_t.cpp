@@ -196,9 +196,9 @@ void String_t::Lower()
 }
 
 /********************
-Append
+Operator += (Append)
 *********************/
-const char* String_t::Append(const char* str)
+const char* String_t::operator+=(const char* str)
 {
 	if(NULL == str)
 	{
@@ -231,9 +231,9 @@ const char* String_t::Append(const char* str)
 }
 
 /********************
-Append
+Operator += (Append)
 *********************/
-String_t& String_t::Append(const String_t& str)
+String_t& String_t::operator+=(const String_t& str)
 {
 	int len = m_len + strlen(str.m_string) + 1;
 

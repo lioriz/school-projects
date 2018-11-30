@@ -12,6 +12,7 @@ void StaticFunc(void)
 
     while(stat)
     {
+        cout << "\n\n" << endl;
         cout << "to get capacity press 1" << endl;
         cout << "to get case flag press 2" << endl;
         cout << "to set capacity press 3" << endl;
@@ -72,6 +73,7 @@ void LogicalFunc(void)
 
     while(stat)
     {
+        cout << "\n\n" << endl;
         cout << "To cheack if first < second press 1" << endl;
         cout << "To cheack if first <= second press 2" << endl;
         cout << "To cheack if first > second press 3" << endl;
@@ -158,14 +160,15 @@ int main()
 
     while(stat)
     {
+        cout << "\n\n" << endl;
         cout << "To Upper press 1" << endl;
         cout << "To Lower press 2" << endl;
-        cout << "To Append press 3" << endl;
-        cout << "To Prepend press 4" << endl;
+        cout << "To Prepend press 3" << endl;
+        cout << "To Operator += (Append) press 4" << endl;
         cout << "For Loggical operators press 5" << endl;
         cout << "To look for substring press 6" << endl;
         cout << "To find index in string press 7" << endl;
-        cout << "To Set/get the static variables press 8" << endl;
+        cout << "To Set/get the Capacity & CaseSensetiveFlag press 8" << endl;
         cout << "for first/last occurrence in string press 9" << endl;
         cout << "For () substring operator 10" << endl;
         cout << "To Exit press 0" << endl;
@@ -197,9 +200,9 @@ int main()
                 cin >> a;
                 str2.SetString(a);
                 str1.Prepend(a);
-                cout << "first + second =" << str1 << endl;
+                cout << "second + first =" << str1 << endl;
                 str1.Prepend(str2);
-                cout << "first + second + second =" << str1 << endl;
+                cout << "second + second + first =" << str1 << endl;
                 break;
 
             case 4:
@@ -208,10 +211,10 @@ int main()
                 cout << "Enter second string" << endl;
                 cin >> a;
                 str2.SetString(a);
-                str1.Append(a);
-                cout << "second + first =" << str1 << endl;
-                str1.Append(str2);
-                cout << "second + second + first =" << str1 << endl;
+                str1 += a;
+                cout << "first + second =" << str1 << endl;
+                str1 += str2;
+                cout << "first + second + second =" << str1 << endl;
                 break;
             
             case 5:
