@@ -1,17 +1,28 @@
 class BigNumber
 {
     public:
+        
+        inline int static GetCapacity();             /*get the value of the global class capacity*/
+        inline int static SetCapacity(int _newCapacity);     /*set the value of the global class capacity*/
+        
         inline ~BigNumber();
         BigNumber();
         BigNumber(char* _num);
         BigNumber(int _num);
         BigNumber(const BigNumber& _num);
+        inline const char* GetNum(void) const;
+        int SetNum(const char* _num);
 
         BigNumber& operator=(const BigNumber& _s);
         BigNumber& operator=(int);
-        bool operator>(const String_t& _s) const;
-        bool operator<(const String_t& _s) const;
-        bool operator==(const String_t& _s) const;
+        
+        BigNumber& operator+(const BigNumber& _num) const;
+        BigNumber& operator-(const BigNumber& _num)const;
+        
+        bool operator>(const BigNumber& _s) const;
+        bool operator<(const BigNumber& _s) const;
+        bool operator==(const BigNumber& _s) const;
+        bool operator!=(const BigNumber& _s) const;
 
     private:
         char*       m_bigNum;       /*string number*/
@@ -19,9 +30,9 @@ class BigNumber
         static int  s_capacity;     /*minimum global class capacity*/
         int         m_myCapacity;   /*object capacity*/
 
-        inline int static GetCapacity()             /*get the value of the global class capacity*/
-        inline int static SetCapacity(int _newCapacity)     /*set the value of the global class capacity*/
-        char* CreateFrom(char* _num,bool _new);               /*create new string*/
+        int CreateFrom(const char* _num, bool _new);               /*create new string*/
+        BigNumber& Plus(const BigNumber& _b) const;
+        BigNumber& Minus(const BigNumber& _b) const;
         int static CloseTwoPower(int _num);
 };
 
@@ -39,7 +50,7 @@ BigNumber::~BigNumber()
 /********************
 GetCapacity
 *********************/
-inline int String_t::GetCapacity(void)
+inline int BigNumber::GetCapacity(void)
 {
     return s_capacity;
 }        
@@ -47,11 +58,19 @@ inline int String_t::GetCapacity(void)
 /********************
 SetCapacity
 *********************/
-inline int String_t::SetCapacity(int _newCapacity)
+inline int BigNumber::SetCapacity(int _newCapacity)
 {
     int oldCapacity = s_capacity;
     
     s_capacity = CloseTwoPower(_newCapacity);
 
     return oldCapacity;
+}
+
+/********************
+GetString
+*********************/
+inline const char* BigNumber::GetNum() const
+{
+	return m_bigNum;
 }

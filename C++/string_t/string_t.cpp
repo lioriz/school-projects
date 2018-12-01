@@ -1,5 +1,4 @@
 #include <string.h>	/*strcpy*/
-/*#include <strings.h>strcasecmp*/
 
 #include <iostream>/*print*/
 
@@ -572,14 +571,24 @@ char& String_t::operator[](size_t _i)
 /********************
 operator ()
 *********************/
-char* String_t::operator()(int _start, unsigned int _len)
+String_t& String_t::operator()(int _start, unsigned int _len) const
 {
 	if(_start > m_len)
 	{
-		return NULL;
+		String_t* returnFail = new String_t(); 
+		
+		return *returnFail;
 	}
 
-	char* str = new char[_len + 1]; 
+	char str[MAX_STRING]; 
 
-	return strncpy(str, m_string + _start, _len);
+	strncpy(str, m_string + _start, _len);
+
+	str[_len] = '\0';
+
+	String_t* string = new String_t(str);
+
+	cout << "FuncTest " << *string << endl;
+
+	return *string;
 }

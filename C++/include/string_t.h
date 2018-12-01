@@ -39,7 +39,7 @@ class String_t
         bool operator!=(const String_t& _s) const;
         char operator[](size_t _i) const;                 /*  Index operator  */
         char& operator[](size_t _i);
-        char* operator()(int _start, unsigned int _len);
+        String_t& operator()(int _start, unsigned int _len) const;
 
 
 

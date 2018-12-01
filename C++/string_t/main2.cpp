@@ -278,7 +278,6 @@ int main()
             case 10:
                 int start;
                 unsigned int subLen;
-                char* str;
                 cout << "Enter a string" << endl;
                 cin >> str1;
                 cout << "Enter start" << endl;
@@ -286,15 +285,10 @@ int main()
                 cout << "Enter length" << endl;
                 cin >> subLen;
 
-                str = str1(start, subLen);
-                if(str)
-                {
-                    cout << "substring " << str << endl;
-                }
-                else
-                {
-                    cout << "invalid input" << endl;
-                }
+                str2 = str1(start, subLen);
+                
+                cout << "substring " << str2 << endl;
+                
                 break;
 
 

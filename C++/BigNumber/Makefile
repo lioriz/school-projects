@@ -36,10 +36,10 @@ libs: mklibs libBIGN.a libBIGN.so
 mklibs:
 	mkdir -p $(LIB_PATH)
 
-libSTR.a: $(LIB_OBJ) 
+libBIGN.a: $(LIB_OBJ) 
 	ar rcs $(LIB_PATH)/libBIGN.a $(LIB_OBJ)
 
-libSTR.so: $(LIB_OBJ)
+libBIGN.so: $(LIB_OBJ)
 	gcc -shared $(LIB_SRC) -I$(INC_DIR) -fPIC -o ../LIB/libBIGN.so
 
 # Built-in recipe for link("include" is MAKE command), include call "depends"
