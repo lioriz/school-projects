@@ -127,7 +127,7 @@ String_t::String_t(const char* _string)
 Copy Constructor
 *********************/
 String_t::String_t(const String_t & _string_t )
-{
+{ 
 	m_myCapacity = s_capacity;
 		
 	CreateFrom(_string_t.m_string, 1);

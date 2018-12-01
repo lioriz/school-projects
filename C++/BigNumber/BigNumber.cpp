@@ -13,6 +13,16 @@ using namespace std;
 int BigNumber::s_capacity = INITIAL_CAPACITY;
 
 /********************
+Plus
+*********************/
+BigNumber& Plus(BigNumber& _a, BigNumber& _b, bool _negative)
+/********************
+Minus
+*********************/
+BigNumber& Minus(BigNumber& _a, BigNumber& _b, bool _negative)
+
+
+/********************
 IsPowerTwo
 *********************/
 int IsPowerTwo(int _num)
@@ -42,9 +52,32 @@ int String_t::CloseTwoPower(int _num)
 /********************
 CreateFrom char*
 *********************/
+int NumCheck(char* _num)
+{
+	int len;
+	
+	if(!isdigit(_num[0]) || _num[0] !='-')
+	{
+		return 0;
+	}
+
+	for(len = 1 ; _num[len]) ; ++len)
+	{
+		if(!isdigit(_num[len]))
+		{
+			return 0;
+		}
+	}
+
+	return len;
+}
+
+/********************
+CreateFrom char*
+*********************/
 int BigNumber::CreateFrom(const char* _num, bool _new)
 {
-	if (NULL == _num)
+	if(NULL == _num || (m_len = NumCheck(_num)) == 0)
 	{
 		if(_new)
 		{
@@ -58,8 +91,6 @@ int BigNumber::CreateFrom(const char* _num, bool _new)
         return 1;
 	}
 	
-	m_len = strlen(_num) + 1;
-
 	if(m_len > m_myCapacity)
 	{
 		m_myCapacity = CloseTwoPower(m_len);
@@ -138,3 +169,55 @@ BigNumber::BigNumber(const BigNumber& _num)
 		
 	CreateFrom(_num.m_bigNum, 1);
 }
+
+/********************
+operator+
+*********************/
+BigNumber& BigNumber::operator+(const BigNumber& _num)const
+{
+	char a = m_bigNum, b = _num.m_bigNum;
+
+	if(a == '-'  || b== '-')
+	{
+		BigNumber* negative = new BigNumber;
+		negative = -1;
+		
+		return negative;	
+	}
+	
+	return Plus(*this, *_num);
+}
+
+/********************
+operator -
+*********************/
+BigNumber& BigNumber::operator-(const BigNumber& _num)const
+{
+
+}
+
+
+/********************
+operator = BigNumber
+*********************/
+BigNumber& operator=(const BigNumber& _s);
+
+/********************
+operator = int
+*********************/
+BigNumber& operator=(int);
+
+/********************
+operator >
+*********************/
+bool operator>(const String_t& _s) const;
+
+/********************
+operator <
+*********************/
+bool operator<(const String_t& _s) const;
+
+/********************
+operator ==
+*********************/
+bool operator==(const String_t& _s) const;

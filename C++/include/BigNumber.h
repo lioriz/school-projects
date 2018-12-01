@@ -6,11 +6,9 @@ class BigNumber
         BigNumber(char* _num);
         BigNumber(int _num);
         BigNumber(const BigNumber& _num);
-        inline const char* GetNum() const;
-        int SetNun(const char* _string);
 
-        bool operator=(const BigNumber& _s);
-        bool operator=(int);
+        BigNumber& operator=(const BigNumber& _s);
+        BigNumber& operator=(int);
         bool operator>(const String_t& _s) const;
         bool operator<(const String_t& _s) const;
         bool operator==(const String_t& _s) const;
@@ -22,9 +20,8 @@ class BigNumber
         int         m_myCapacity;   /*object capacity*/
 
         inline int static GetCapacity()             /*get the value of the global class capacity*/
-        inline int static SetCapacity(int _cap)     /*set the value of the global class capacity*/
+        inline int static SetCapacity(int _newCapacity)     /*set the value of the global class capacity*/
         char* CreateFrom(char* _num,bool _new);               /*create new string*/
-        char* CreateFrom(int _num,bool _new);
         int static CloseTwoPower(int _num);
 };
 
@@ -37,4 +34,24 @@ default destractor
 BigNumber::~BigNumber()
 {
     delete[] m_bigNum;
+}
+
+/********************
+GetCapacity
+*********************/
+inline int String_t::GetCapacity(void)
+{
+    return s_capacity;
+}        
+
+/********************
+SetCapacity
+*********************/
+inline int String_t::SetCapacity(int _newCapacity)
+{
+    int oldCapacity = s_capacity;
+    
+    s_capacity = CloseTwoPower(_newCapacity);
+
+    return oldCapacity;
 }
