@@ -1,6 +1,10 @@
 #ifndef __THETIME_H__
 #define __THETIME_H__
 
+#include <iostream>/*print*/
+
+using namespace std;
+
 #include <time.h>
 
 class TheTime

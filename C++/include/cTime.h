@@ -1,7 +1,8 @@
 #ifndef __time_h__
 #define __time_h__
 
-struct tm tm;
+#include "TheTime.h"
+
 
 typedef enum
 {

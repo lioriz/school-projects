@@ -7,3 +7,10 @@ using namespace std;
 #include "cDateTime.h"
 
 
+
+/********************
+operator+
+*********************/
+DateTime DateTime::operator=(DateTime& _dateTime);
+
+
