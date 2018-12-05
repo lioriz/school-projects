@@ -1,31 +1,43 @@
 #ifndef __MEMORYPAGE_H__
 #define __MEMORYPAGE_H__
 
+#include "MemoryManager.h"
+
 class MemPage: public MemManager
 {
     public:
 
-        ~MemPage();
+        virtual ~MemPage();
         MemPage();
-        MemPage(int _capacity);
-        MemPage(MemPage& _page);
+        MemPage(size_t _capacity);
         
-        virtual int Read(void* _data, int _size);
-        virtual int Read(void* _data, int _position, int _size);
-        virtual int Write(void* _data, int _size);
-        virtual int Write(void* _data, int _position, int _size);
+        virtual size_t Read(void* _data, size_t _size);
+        virtual size_t Read(void* _data, size_t _position, size_t _size);
+        virtual size_t Write(const void* _data, size_t _size);
+        virtual size_t Write(const void* _data, size_t _position, size_t _size);
 
-        int GetCapacity() {return m_capacity;}
-        bool IsFull() {return m_full;}
+        static size_t GetCapacity() {return m_capacity;}
+        inline static size_t SetCapacity(size_t _capacity);
 
 
 
     private:
 
-        void* m_data;
-        int m_capacity;
-        bool m_full;
+        char* m_data;
+        static size_t m_capacity;
 };
+
+/****************
+SetCapacity
+*****************/
+inline size_t MemPage::SetCapacity(size_t _capacity)
+{
+    size_t oldCapacity = m_capacity;
+
+    m_capacity = _capacity;
+
+    return oldCapacity;
+}
 
 
 #endif /*__MEMORYPAGE_H__*/

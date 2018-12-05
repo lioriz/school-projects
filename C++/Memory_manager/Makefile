@@ -2,24 +2,23 @@
 TARGET = main.out
 .PHONY: run clean gdb
 
+# Include directory
+INC_DIR=../include
+LIB_PATH=../LIB
+
 # General compilation flags
 
 # The compiler will be gcc("CC" is MAKE variable)
 CC = g++
 # The compiler flags will be... ("CFLAGS" is MAKE variable)
-CPPFLAGS = -ansi -pedantic -Wall -Werror -g
+CPPFLAGS = -ansi -pedantic -Wall -Werror -g -I$(INC_DIR)
 # The debugger flags will be... ("LDFLAGS" is MAKE variable)
 LDFLAGS = -g
-
-# Include directory
-INC_DIR=../include
-LIB_PATH=../LIB
-CPPFLAGS+=-I$(INC_DIR) 
 
 
 # All .c files in this directory are my sources
 SOURCES=main.cpp
-LIB_SRC=BigNumber.cpp
+LIB_SRC=MemoryManager.cpp MemoryPage.cpp MemoryPool.cpp
 
 # All .o files in this directory are my objects
 OBJECTS=$(SOURCES:.cpp=.o)
@@ -27,20 +26,20 @@ LIB_OBJ=$(LIB_SRC:.cpp=.o)
 
 # The default command, compile all the sources
 $(TARGET): $(OBJECTS) libs
-	$(CC) $(OBJECTS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -l BIGN   
+	$(CC) $(OBJECTS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -l MEM   
 
 #let's link library files into a static library
 
-libs: mklibs libBIGN.a libBIGN.so  
+libs: mklibs libMEM.a libMEM.so  
 
 mklibs:
 	mkdir -p $(LIB_PATH)
 
-libBIGN.a: $(LIB_OBJ) 
-	ar rcs $(LIB_PATH)/libBIGN.a $(LIB_OBJ)
+libMEM.a: $(LIB_OBJ) 
+	ar rcs $(LIB_PATH)/libMEM.a $(LIB_OBJ)
 
-libBIGN.so: $(LIB_OBJ)
-	gcc -shared $(LIB_SRC) -I$(INC_DIR) -fPIC -o ../LIB/libBIGN.so
+libMEM.so: $(LIB_OBJ)
+	gcc -shared $(LIB_SRC) -I$(INC_DIR) -fPIC -o ../LIB/libMEM.so
 
 # Built-in recipe for link("include" is MAKE command), include call "depends"
 

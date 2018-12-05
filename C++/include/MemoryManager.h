@@ -1,50 +1,55 @@
 #ifndef __MEMORYMANAGER_H__
 #define __MEMORYMANAGER_H__
 
+#include <stddef.h>
 
 class MemManager
 {
     public:
 
         MemManager();
-        MemManager(MemManager& _manager);
 
-        virtual int Read(void* _data, int _size);
-        virtual int Read(void* _data, int _position, int _size);
-        virtual int Write(void* _data, int _size);
-        virtual int Write(void* _data, int _position, int _size);
+        virtual size_t Read(void* _data, size_t _size);
+        virtual size_t Read(void* _data, size_t _position, size_t _size);
+        virtual size_t Write(const void* _data, size_t _size);
+        virtual size_t Write(const void* _data, size_t _position, size_t _size);
 
+        size_t GetSize() {return m_size;}
+        size_t GetPosition() {return m_position;}
+        inline int SetPosition(size_t _position);
+        bool IsEmpty() {return m_empty;}
+        void SetEmpty(bool _cond) {m_empty = _cond;}
+        bool IsFull() {return m_full;}
+        void SetFull(bool _cond) {m_full = _cond;}
+    
     protected:
 
-        virtual ~MemManager();
-        
-        int GetPosition() {return m_position;}
-        inline int SetPosition(int _position);
-        int GetSize() {return m_size;}
-        inline int SetSize(int _size);
-        bool IsEmpty() {return m_empty;}
+        virtual ~MemManager() {}
+        inline size_t SetSize(size_t _size);
         
 
     private:
 
-        int m_position;
+        size_t m_position;
         bool m_empty;
-        int m_size;
+        bool m_full;
+        size_t m_size;
+        
         MemManager& operator=(MemManager& _manager);
+        MemManager(MemManager& _manager);
 
 };
 
 /*********************
 SetPosition
 ***********************/
-inline int MemManager::SetPosition(int _position)
+inline int MemManager::SetPosition(size_t _position)
 {
-    int oldPosition = m_position;
-
     if(_position <= m_size)
     {
         m_position = _position;
-        return oldPosition;
+        
+        return 0;
     }
 
     return -1;
@@ -54,9 +59,9 @@ inline int MemManager::SetPosition(int _position)
 /*********************
 SetSize
 ***********************/
-inline int MemManager::SetSize(int _size)
+inline size_t MemManager::SetSize(size_t _size)
 {
-    int oldSize = m_size;
+    size_t oldSize = m_size;
 
     m_size = _size;
 
