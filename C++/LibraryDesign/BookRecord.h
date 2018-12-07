@@ -15,9 +15,9 @@ typedef enum
 
 class BookRecord
 {
-    friend BookRecord_Stat TakeBook(BookRecord& _book);
-    friend BookRecord_Stat ReturnBook(BookRecord& _book);
-    friend BookRecord_Stat AddAmountBook(BookRecord& _book, size_t _nBooks);
+    friend BookRecord_Stat TakeBook(BookRecord& _bookRec, size_t m_id);
+    friend BookRecord_Stat ReturnBook(BookRecord& _bookRec, size_t m_id);
+    friend BookRecord_Stat AddAmountBook(BookRecord& _bookRec, size_t _nBooks);
 
     public:
 

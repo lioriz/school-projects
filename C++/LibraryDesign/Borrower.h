@@ -6,26 +6,27 @@ class Borrower
 {
     public:
 
-        Borrower(string _name, string _phone, size_t _id);
+        Borrower(const string _name, const string _phone, size_t _id);
 
-        string GetName();
-        string GetPhone();
-        string GetId();
+        const string GetName() const;
+        const string GetPhone() const;
+        const string GetId() const;
 
 
     protected:
 
         ~Borrower();
 
-        string SetName(string _name);
-        string SetPhone(string _phone);
-        string SetId(string _id);
+        const string SetName(const string _name);
+        const string SetPhone(const string _phone);
+        size_t SetId(size_t _id);
 
     private:
 
         Borrower();
         
-        string m_name;
-        string m_phone;
+        const string m_name;
+        const string m_addres;
+        const string m_phone;
         size_t m_id;
 };
