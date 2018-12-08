@@ -1,4 +1,5 @@
 #include "string"
+#include <set>
 
 using namespace std;
 
@@ -28,5 +29,6 @@ class Borrower
         const string m_name;
         const string m_addres;
         const string m_phone;
+        set<size_t> m_setISBn;
         size_t m_id;
 };

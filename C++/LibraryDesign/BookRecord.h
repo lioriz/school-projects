@@ -1,5 +1,5 @@
 #include "string"
-#include "vector"
+#include <set>
 
 using namespace std;
 
@@ -32,7 +32,7 @@ class BookRecord
     BookRecord();
 
     size_t m_ISBN;
-    vector<size_t> m_vecBorrowersId;
+    set<size_t> m_setBorrowersId;
     size_t m_nCopies;
     size_t m_available;
 };
