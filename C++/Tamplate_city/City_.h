@@ -39,14 +39,14 @@ template <class TC, class TS, class TB>
 City_t<TC,TS,TB>::City_t(const City_t& _city)
 {
     ID = _city.ID;
-    streets = _street.streets;
+    streets = _city.streets;
 }
 
 template <class TC, class TS, class TB> 
 City_t<TC,TS,TB>& City_t<TC,TS,TB>::operator=(const City_t& _city)
 {
     ID = _city.ID;
-    streets = _street.streets;
+    streets = _city.streets;
 
     return *this;
 }
