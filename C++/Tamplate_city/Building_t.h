@@ -1,4 +1,5 @@
-
+#ifndef __BUILDING_H__
+#define __BUILDING_H__
 
 template <class T> 
 class Building_t
@@ -45,3 +46,5 @@ template <class T> Building_t<T>& Building_t<T>::operator=(const Building_t& _bu
 
     return *this;
 }
+
+#endif /*__BUILDING_H__*/
