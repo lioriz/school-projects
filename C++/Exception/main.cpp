@@ -6,9 +6,7 @@ using namespace std;
 
 void ThrowFunc()
 {
-    Exception_t<int> ex;
-    
-    ex.ExceptionThrow(7987, __FILE__, __LINE__, "TEST");
+    throw Exception_t<int>(7987, __FILE__, __LINE__, "TEST");
 }
 
 int main()
