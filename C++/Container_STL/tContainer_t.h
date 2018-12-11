@@ -3,19 +3,40 @@
 
 #include <stddef.h>
 #include <typeinfo>
+#include <algorithm>
 #include <vector>
 #include <list>
 
 using namespace std;
 
-// #include "preb.h"
+#include "preb.h"
+
+#if TEMPLATE_TEMPLATE
+
+template <class T, template <class s, class alloc = allocator<s> > class TC> 
+class tContainer_t
+{
+
+	typedef TC<T*, allocator<T> > cont;
+	typedef typename cont::iterator iter_t;
+	typedef typename cont::const_iterator constIter_t;
+
+#define CONT template <class s, class alloc = allocator<s> > 
+
+#else
 
 template <class T, class TC> 
 class tContainer_t
 {
 
-	typedef typename TC::iterator iter_t;
-	typedef bool (*UnaryPredicate)(T& _preb);
+	typedef TC cont;
+	typedef typename cont::iterator iter_t;
+	typedef typename cont::const_iterator constIter_t;
+
+#define CONT 
+
+#endif /*TEMPLATE_TEMPLATE*/
+ 
     
     public:
 
@@ -24,11 +45,11 @@ class tContainer_t
         
         bool Empty() const;
         size_t Size() const;
-        void PushBack(const T& _element);
-        const T& Begin() const;
-        const T& End() const;
-		const T* Find(UnaryPredicate pred) const;         
-    	const T* Remove(const T& _element);
+        void PushBack(T* _element);
+        T* Begin() const;
+        T* End() const;
+		T* Find(const T& _element) const;         
+    	T* Remove(const T& _element);
     	void RemoveAll();
     	bool RemoveNDelete(const T& _element);
     	void RemoveNDeleteAll();
@@ -36,54 +57,53 @@ class tContainer_t
     	T* operator[](size_t _n);
     	const T* operator[](size_t _n) const;    
     	
-    	void Print(); 
+    	void Print() const; 
 
     private:
 
-        TC container;
+        cont container;
         
-        tContainer_t(tContainer_t& _conteiner);
-
+        tContainer_t(const tContainer_t& _conteiner);
+		tContainer_t& operator=(const tContainer_t& _cont);    
+    	
 };
 
-template <class T, class TC> 
+template <class T, CONT class TC> 
 bool tContainer_t<T,TC>::Empty() const
 {
 	return container.empty();
 }
 
 
-template <class T, class TC>
+template <class T, CONT class TC>
 size_t tContainer_t<T,TC>::Size() const
 {
 	return container.size();
 }
 
-template <class T, class TC>
-void tContainer_t<T,TC>::PushBack(const T& _element)
+template <class T, CONT class TC>
+void tContainer_t<T,TC>::PushBack(T* _element)
 {
-	container.push_back((T*)&_element);
+	container.push_back(_element);
 }
 
-template <class T, class TC>
-const T& tContainer_t<T,TC>::Begin() const
+template <class T, CONT class TC>
+T* tContainer_t<T,TC>::Begin() const
 {
-	return **(container.begin()); 
+	return *(container.begin()); 
 }
 
-template <class T, class TC>
-const T& tContainer_t<T,TC>::End() const
+template <class T, CONT class TC>
+T* tContainer_t<T,TC>::End() const
 {
-	return **(--container.end()); 
+	return *(--container.end()); 
 }
 
 
-template <class T, class TC>
-const T* tContainer_t<T,TC>::Find(UnaryPredicate pred) const
+template <class T, CONT class TC>
+T* tContainer_t<T,TC>::Find(const T& _element) const
 {
-	iter_t it;
-	
-	it = find_if(container.begin(), container.end(), pred);
+	constIter_t it = find_if(container.begin(), container.end(), Pred<T>(_element));
 	
 	if(it == container.end())
 	{
@@ -93,8 +113,8 @@ const T* tContainer_t<T,TC>::Find(UnaryPredicate pred) const
 	return *it;
 }
          
-template <class T, class TC>
-const T* tContainer_t<T,TC>::Remove(const T& _element)
+template <class T, CONT class TC>
+T* tContainer_t<T,TC>::Remove(const T& _element)
 {
 	iter_t it;
 	T* ret;
@@ -113,19 +133,14 @@ const T* tContainer_t<T,TC>::Remove(const T& _element)
 	return NULL;
 }
 
-template <class T, class TC>
+template <class T, CONT class TC>
 void tContainer_t<T,TC>::RemoveAll()
 {
-	iter_t it;
-	
-	for(it = container.begin() ; it != container.end() ;)
-	{
-		container.erase(it);
-	}
+	container.erase(container.begin(), container.end());
 }
 
 
-template <class T, class TC>
+template <class T, CONT class TC>
 bool tContainer_t<T,TC>::RemoveNDelete(const T& _element)
 {
 	iter_t it;
@@ -138,7 +153,7 @@ bool tContainer_t<T,TC>::RemoveNDelete(const T& _element)
 			ret = *it;
 			container.erase(it);
 			
-			delete[] ret;
+			delete ret;
 			
 			return true;
 		}
@@ -149,20 +164,14 @@ bool tContainer_t<T,TC>::RemoveNDelete(const T& _element)
 
 
 
-template <class T, class TC>
+template <class T, CONT class TC>
 void tContainer_t<T,TC>::RemoveNDeleteAll()
 {
-	iter_t it;
-	
-	for(it = container.begin() ; it != container.end() ;)
-	{
-			delete[] *it;
-			container.erase(it);
-	}
+	container.clear();
 }
 
 
-template <class T, class TC>
+template <class T, CONT class TC>
 T* tContainer_t<T,TC>::operator[](size_t _n)
 {
 	iter_t it;
@@ -173,14 +182,16 @@ T* tContainer_t<T,TC>::operator[](size_t _n)
 		return NULL;
 	}
 	
-	if(typeid(container) == typeid(vector<T*>))
+	if ( typeid( container ) == typeid( vector <T*> 			   ) || 
+		 typeid( container ) == typeid( vector <T*, allocator<T> > ) )
 	{
-		elementPtr = container[_n];
+		elementPtr = (*((vector<T*>*)&container))[_n];
 		
 		return elementPtr;
 	}
 
-	if(typeid(container) == typeid(list<T*>))
+	if(typeid(container) == typeid( list<T*> 				) ||
+	   typeid(container) == typeid( list<T*, allocator<T> > ) )
 	{
 		size_t i = 0;
 		for(it = container.begin() ; it != container.end() ; ++it)
@@ -196,7 +207,7 @@ T* tContainer_t<T,TC>::operator[](size_t _n)
 }
 
 
-template <class T, class TC>
+template <class T, CONT class TC>
 const T* tContainer_t<T,TC>::operator[](size_t _n) const
 {
 	iter_t it;
@@ -209,7 +220,7 @@ const T* tContainer_t<T,TC>::operator[](size_t _n) const
 	
 	if(typeid(container) == typeid(vector<T*>))
 	{
-		elementPtr = container[_n];
+		elementPtr = (*((vector<T*>*)&container))[_n];
 		
 		return elementPtr;
 	}
@@ -229,10 +240,10 @@ const T* tContainer_t<T,TC>::operator[](size_t _n) const
 	return NULL;
 }
 
-template <class T, class TC>
-void tContainer_t<T,TC>::Print()
+template <class T, CONT class TC>
+void tContainer_t<T,TC>::Print() const
 {
-	iter_t it;
+	constIter_t it;
 	
 	if(container.empty())
 	{

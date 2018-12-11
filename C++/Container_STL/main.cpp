@@ -2,41 +2,9 @@
 
 using namespace std;
 
+#define TEMPLATE_TEMPLATE 1
+
 #include "tContainer_t.h"
-
-template <class T>
-class Preb
-{
-	public:
-	
-		~Preb() {}
-		Preb(T _compareTo);
-		bool operator()(T& _compare);
-	
-	private:
-	
-		T compareTo;
-};
-
-
-template <class T>
-Preb<T>::Preb(T _compareTo)
-{
-	compareTo = _compareTo;
-}
-
-template <class T>
-bool Preb<T>::operator()(T& _compare)
-{
-	if(compareTo == *_compare)
-	{
-		return true;
-	}
-	
-	return false;;
-}
-
-
 
 
 
@@ -49,8 +17,9 @@ int main()
 	int* i3 = new int;
 	int* i4 = new int;
 	int* i5 = new int;
-	int val, *valPtr;	
+	int *valPtr;	
 	size_t size;
+	bool boo;
 
 	*i1 = 1;
 	*i2 = 2;
@@ -58,46 +27,61 @@ int main()
 	*i4 = 4;
 	*i5 = 5;
 
-	tContainer_t< int, vector<int*> > container;
+	
+	#if TEMPLATE_TEMPLATE
+	
+		tContainer_t< int, list > container;
+	
+	#else
+	
+		tContainer_t< int, list<int*> > container;
+	
+	#endif /*TEMPLATE_TEMPLATE*/
 	
 	size = container.Size();
 	
 	cout << "size = " << size << endl;
 	
-	container.PushBack(*i1);
-	container.PushBack(*i2);
-	container.PushBack(*i3);
-	container.PushBack(*i4);
-	container.PushBack(*i5);
+	container.PushBack(i1);
+	container.PushBack(i2);
+	container.PushBack(i3);
+	container.PushBack(i4);
+	container.PushBack(i5);
 	
 	size = container.Size();
 	
 	cout << "size = " << size << endl;
 	
-	val = container.Begin();
+	valPtr = container.Begin();
 	
-	cout << "begin = " << val << endl;
+	cout << "begin = " << *valPtr << endl;
 	
-	val = container.End();
+	valPtr = container.End();
 	
-	cout << "end = " << val << endl;
+	cout << "end = " << *valPtr << endl;
 /*	
-	&valPtr = container.Find(Preb<int>(1));
-	
-	cout << "find = " << val << endl;
 */
+	valPtr = container.Find(*i3);
+	
+	cout << "find = " << *valPtr << endl;
 
-	valPtr = (int*)container.Remove(3);
+	valPtr = container.Remove(3);
 	
 	cout << *valPtr <<	endl;
+	
+	boo = container.RemoveNDelete(2);
+	
+	cout << boo <<	endl;
 	
 	container.Print();
 	
-	valPtr = container[2];
+	valPtr = container[1];
 	
 	cout << *valPtr <<	endl;
 
-	container.RemoveAll();
+	container.RemoveNDeleteAll();
+	
+	cout << "print after delete all:" <<	endl;
 	
 	container.Print();
 	
