@@ -11,19 +11,7 @@ using namespace std;
 
 #include "preb.h"
 
-#if TEMPLATE_TEMPLATE
-
-template <class T, template <class s, class alloc = allocator<s> > class TC> 
-class tContainer_t
-{
-
-	typedef TC<T*, allocator<T> > cont;
-	typedef typename cont::iterator iter_t;
-	typedef typename cont::const_iterator constIter_t;
-
-#define CONT template <class s, class alloc = allocator<s> > 
-
-#else
+#ifndef TEMPLATE_TEMPLATE
 
 template <class T, class TC> 
 class tContainer_t
@@ -34,6 +22,18 @@ class tContainer_t
 	typedef typename cont::const_iterator constIter_t;
 
 #define CONT 
+
+#else
+
+template <class T, template <class s, class alloc = allocator<s> > class TC> 
+class tContainer_t
+{
+
+	typedef TC<T*, allocator<T> > cont;
+	typedef typename cont::iterator iter_t;
+	typedef typename cont::const_iterator constIter_t;
+
+#define CONT template <class s, class alloc = allocator<s> > 
 
 #endif /*TEMPLATE_TEMPLATE*/
  

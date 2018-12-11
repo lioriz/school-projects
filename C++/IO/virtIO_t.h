@@ -1,4 +1,5 @@
-#define
+#ifndef __VIRTIO_H__
+#define __VIRTIO_H__
 
 #include <stdio.h>
 #include <iostream>
@@ -11,7 +12,8 @@ typedef unsigned long size_t;
 typedef enum
 {
 		ok_e, 
-		cant_open_file_e, 
+		cant_open_file_e,
+		cant_close_file_e, 
 		bad_access_e,
 		writeErr_e,
        	readErr_e
@@ -21,8 +23,8 @@ class virtIO_t
 {
 	public:
 	
-		virtIO();
-		virtIO(string _name, string _mode);
+		virtIO_t();
+		virtIO_t(string _path, string _mode);
 	
 		virtual virtIO_t& operator<<(int 			_i)  = 0;
 		virtual virtIO_t& operator<<(unsigned int 	_ui) = 0;
@@ -50,17 +52,20 @@ class virtIO_t
 		const string& 	GetMode() 		const {return m_mode;}
 		size_t 			GetLen()		const {return m_len;}
 		FileStatus 		GetStatus()		const {return m_stat;}
-		size_t SetPosition(size_t _pos);
+		FileStatus 		SetPosition(size_t _pos);
+		bool 			SetPath(const string& _path);
+		bool 			SetMode(const string& _mode);
+		FileStatus 		OpenFile();
+		FileStatus 		CloseFile();
+		bool			IsOpen() const {return m_open;}  
 		
 	protected:
 	
-		~virtIO();
+		void 			SetStatus(FileStatus _stat) {m_stat = _stat;}
+		void 			SetLen(size_t _len) {m_len = _len;}
+		FILE*			GetFile()		const {return m_file;}
+		~virtIO_t();
 		
-		const string& SetPath(const string& _path);
-		const string& SetMode(const string& _mode);
-		
-		
-	
 	private:
 	
 		FILE* 		m_file;
@@ -70,5 +75,12 @@ class virtIO_t
 		size_t 		m_len;
 		FileStatus 	m_stat;
 		
+		
+		
 
 };
+
+
+
+
+#endif /*__VIRTIO_H__*/

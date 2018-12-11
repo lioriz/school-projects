@@ -14,7 +14,7 @@ LDFLAGS = -g
 # Include directory
 
 # All .c files in this directory are my sources
-SOURCES=main.cpp 
+SOURCES=main.cpp virtIO_t.cpp asciiIO_t.cpp
 
 # All .o files in this directory are my objects
 OBJECTS=$(SOURCES:.cpp=.o)

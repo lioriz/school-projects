@@ -2,7 +2,7 @@
 
 using namespace std;
 
-#define TEMPLATE_TEMPLATE 1
+#define TEMPLATE_TEMPLATE 
 
 #include "tContainer_t.h"
 
@@ -28,14 +28,14 @@ int main()
 	*i5 = 5;
 
 	
-	#if TEMPLATE_TEMPLATE
-	
-		tContainer_t< int, list > container;
-	
-	#else
+	#ifndef TEMPLATE_TEMPLATE
 	
 		tContainer_t< int, list<int*> > container;
+		
+	#else
 	
+		tContainer_t< int, list > container;
+		
 	#endif /*TEMPLATE_TEMPLATE*/
 	
 	size = container.Size();
