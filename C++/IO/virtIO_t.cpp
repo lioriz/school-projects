@@ -1,4 +1,5 @@
 #include "virtIO_t.h"
+#include "Exception.h"
 
 
 /*******************
@@ -22,26 +23,25 @@ virtIO_t::virtIO_t()
 {
 	m_open = false;
 	m_len = 0;	
-	m_stat = ok_e;
+	m_mode = NO_MODE;
 
 }
 
 /*******************
 Constractor from 
 ********************/
-virtIO_t::virtIO_t(string _path, string _mode)
+virtIO_t::virtIO_t(string _path, Mode _mode)
 {
 	m_open = false;
 	m_len = 0;
 	m_path = _path;
 	m_mode = _mode;
-	m_stat = ok_e;
 }
 
 /*******************
 SetPosition
 ********************/
-FileStatus virtIO_t::SetPosition(size_t _pos)
+virtIO_t::FileStatus virtIO_t::SetPosition(size_t _pos)
 {
 	int stat;
 	size_t position;
@@ -50,9 +50,7 @@ FileStatus virtIO_t::SetPosition(size_t _pos)
 	
 	if(stat != 0)
 	{
-		m_stat = bad_access_e;
-		
-		return bad_access_e;
+		throw Exception_t<virtIO_t::FileStatus>(virtIO_t::bad_access_e, __FILE__, __LINE__, "seek fail");
 	}
 	
 	position = ftell(m_file);
@@ -62,65 +60,30 @@ FileStatus virtIO_t::SetPosition(size_t _pos)
 		m_len = position;
 	}
 	
-	m_stat = ok_e;
-		
 	return ok_e;
 }
 
-/*******************
-SetPath
-********************/
-bool virtIO_t::SetPath(const string& _path)
-{
-	if(m_path == "")
-	{
-		m_path = _path;
-		
-		return true;
-	}	
-	
-	return false;
-}
-
-/*******************
-SetMode
-********************/
-bool virtIO_t::SetMode(const string& _mode)
-{
-	if(m_mode == "")
-	{
-		m_mode = _mode;
-		
-		return true;
-	}	
-	
-	return false;
-}
 
 /*******************
 OpenFile
 ********************/
-FileStatus virtIO_t::OpenFile()
+virtIO_t::FileStatus virtIO_t::OpenFile()
 {
 	FILE* filetmp;
 	
-	if(m_path == "" || m_mode == "")
+	if(m_path == "" || m_mode == NO_MODE)
 	{
-		m_mode = cant_open_file_e;
-		
-		return cant_open_file_e;	
+		throw Exception_t<virtIO_t::FileStatus>(virtIO_t::cant_open_file_e, __FILE__, __LINE__, "open fail");	
 	}
+
+	string openMode[] = { "r" ,"w" ,"r+" };
 	
-	filetmp = fopen(m_path.c_str(), m_mode.c_str());
+	filetmp = fopen(m_path.c_str(), openMode[m_mode].c_str());
 	
-	if(filetmp == NULL)
+	if(filetmp == NULL)	
 	{
-		m_mode = cant_open_file_e;
-		
-		return cant_open_file_e;
+		throw Exception_t<virtIO_t::FileStatus>(virtIO_t::cant_open_file_e, __FILE__, __LINE__, "open fail");
 	}
-	
-	m_mode = ok_e;
 	
 	m_open = true;
 	
@@ -132,27 +95,21 @@ FileStatus virtIO_t::OpenFile()
 /*******************
 CloseFile
 ********************/
-FileStatus virtIO_t::CloseFile()
+virtIO_t::FileStatus virtIO_t::CloseFile()
 {
 	int stat;
 	
 	if(!m_open)
 	{
-		m_mode = cant_close_file_e;
-		
-		return cant_close_file_e;
+		throw Exception_t<virtIO_t::FileStatus>(virtIO_t::cant_close_file_e, __FILE__, __LINE__, "close fail");
 	}
 	
 	stat = fclose(m_file);
 	
 	if(stat == EOF)
 	{
-		m_mode = cant_close_file_e;
-		
-		return cant_close_file_e;
+		throw Exception_t<virtIO_t::FileStatus>(virtIO_t::cant_close_file_e, __FILE__, __LINE__, "close fail");
 	}
-	
-	m_mode = ok_e;
 	
 	m_open = false;
 	
