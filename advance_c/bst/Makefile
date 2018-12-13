@@ -18,7 +18,7 @@ CFLAGS += -I$(INC_DIR)
 
 
 # All .c files in this directory are my sources
-SOURCES = $(wildcard *.c)
+SOURCES = $(wildcard *.cpp)
 # All .o files in this directory are my objects
 OBJECTS = $(SOURCES:.c=.o)
 
