@@ -69,6 +69,7 @@ int TypeChoice()
 
 int main()
 {
+/*	
 	int choice = 1, type;
 	virtIO_t* file;
 	
@@ -141,9 +142,9 @@ int main()
 	
 	
 	
-/*	
 	
 	
+*/
 	
 	
 	
@@ -181,6 +182,10 @@ int main()
 	
 	
 	
-*/
 	return 0;
 }
+
+
+
+
+
