@@ -21,16 +21,16 @@ class Parser
 			
 		} ParserErr;
 	
-		~Parser() {}
-		Parser(const string& _name = "") {m_name = _name;}
+		~Parser(){}
+		Parser(){}
 		
-		void SetName(const string& _name) {m_name = _name;}
-		void Run();
+		void Run(const string& _name);
 		
 	private:
 	
 		ifstream 	m_file;
-		string 		m_name;
+		Analyser 	m_analyser;
+		
 
 };
 

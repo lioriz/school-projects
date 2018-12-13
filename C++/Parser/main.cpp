@@ -15,9 +15,7 @@ int main(int argc, char* argv[])
 	
 	for(int i = 1 ; i < argc ; ++i)
 	{
-		pars.SetName(argv[i]);
-		
-		pars.Run();
+		pars.Run(argv[i]);
 	}
 	
 	
