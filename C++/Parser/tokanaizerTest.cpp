@@ -1,0 +1,44 @@
+#include <string>
+#include <vector>
+#include <iostream>
+
+using namespace std; 
+
+//! Tokenize the given string str with given delimiter. If no delimiter is given whitespace is used.
+void Tokenize(const std::string& str, std::vector<std::string>& tokens, const std::string& delimiters = " ")
+{
+   tokens.clear();
+   // Skip delimiters at beginning.
+   std::string::size_type lastPos = str.find_first_not_of(delimiters, 0);
+   // Find first "non-delimiter".
+   std::string::size_type pos     = str.find_first_of(delimiters, lastPos);
+
+   while (std::string::npos != lastPos)
+   {
+	// Found a token, add it to the vector.
+	tokens.push_back(str.substr(lastPos, pos - lastPos));
+	// Skip delimiters.  Note the "not_of"
+	lastPos = str.find_first_not_of(delimiters, pos);
+	// Find next "non-delimiter"
+	pos = str.find_first_of(delimiters, lastPos);
+   }
+}
+
+
+
+int main()
+{
+	vector<string> vec;
+	
+	Tokenize("lior,   ...   izrael. . , .avigdor    hallo", vec, " ,.");
+	
+	for(vector<string>::iterator it = vec.begin() ; it != vec.end() ; ++it)
+	{
+		cout << *it << endl;
+	}
+	
+	
+	
+	return 0;
+}
+ 

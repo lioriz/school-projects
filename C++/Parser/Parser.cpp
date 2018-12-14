@@ -15,7 +15,7 @@ void Parser::Run(const string& _name)
 	{
 
 		getline(m_file, line);
-		cout << line << endl;
+		m_analyser.Analyse(line);
 	}
 	
 	cout << "eof" << endl;
