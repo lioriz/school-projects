@@ -1,29 +1,47 @@
 #include "Tokener.h"
 
-const string Tokener::TokenerStart(const string& _line)
+void Tokener::TokenerStart(const string& _line)
 {
 	m_line = _line;
 	
-	return TokenerNextWord();
+	m_startPos = 0; 
+	m_endPos = 0;
 }
 
 
-const string Tokener::TokenerNextWord()
+const string& Tokener::TokenerNextWord()
 {
-	string token;
-	 
-	m_startPos = m_line.find_first_of(m_delimiter, m_endPos);
+	m_endPos = m_line.find_first_of(m_delimiter, m_startPos);
 	
-	if(m_startPos == string::npos)
+	if(m_endPos == string::npos)
 	{
-		return NULL;
+		if(m_startPos != string::npos)
+		{
+			m_token = m_line.substr(m_startPos, m_line.size());
+			
+			m_startPos = string::npos;
+
+			return m_token;
+		}
+		m_token = "";		
+				
+		return m_token;
 	}
 	
-	m_endPos =   m_line.find_first_of(m_delimiter, m_startPos);
-
-	token = m_line.substr(m_startPos, m_endPos - m_startPos);
+	if(m_startPos == m_endPos)
+	{
+		m_token = m_line.substr(m_startPos, 1);
+		
+		++m_startPos; 
+	}
+	else
+	{
+		m_token = m_line.substr(m_startPos, m_endPos - m_startPos);
+		
+		m_startPos = m_endPos;
+	}
 	
-	return token;
+	return m_token;
 }
 	
 	

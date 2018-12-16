@@ -1,4 +1,4 @@
-#include "parser.h"
+#include "Parser.h"
 
 //**************************
 //Parser Run
@@ -14,19 +14,23 @@ void Parser::Run(const string& _name)
 		
 	}
 	
+	m_analyser->Init();
+	
+	getline(m_file, line);
+		
 	while(m_file.good())
 	{
-
-		getline(m_file, line);
 		m_analyser->Analyse(line);
+	
+		getline(m_file, line);
 	}
 	
-	cout << "eof" << endl;
+	m_analyser->AnalyseEnd();
 	
 	m_file.close();
 }
 
-void Parser::Print()
-{
-	m_analyser.Print();
-}
+//void Parser::Print()
+//{
+//	m_analyser->Print();
+//}

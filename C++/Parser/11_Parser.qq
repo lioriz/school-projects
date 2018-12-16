@@ -4,7 +4,7 @@ int short ptr
 main
 else const virtual
 
-( go ) ]
+[[( go ) ]
 
 +++
 int abc
@@ -12,13 +12,19 @@ float abc
 -
 -
 -
+
+[
+
+
 virtual virtual const private
 double virtual
 int
 private
-<<<<<< >>>>>>>
+<[[<<<<< >>>>>>>
 ++--++--++-
-[[([
+
+[
+
 {{{
 (
 })

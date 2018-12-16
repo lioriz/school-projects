@@ -1,11 +1,7 @@
 #ifndef __PARSER_H__
 #define __PARSER_H__
 
-#include <iostream>
 #include <fstream>
-#include <string>
-
-using namespace std;
 
 #include "Exception.h"
 #include "Analyser.h"
@@ -27,12 +23,12 @@ class Parser
 		
 		void Run(const string& _name);
 		
+//		void Print();
+		
 	private:
 	
 		ifstream 	m_file;
 		Analyser* 	m_analyser;
-		
-
 };
 
 

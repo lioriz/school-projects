@@ -19,5 +19,5 @@ int main(int argc, char* argv[])
 		pars.Run(argv[i]);
 	}
 	
-	pars.Print();
+//	pars.Print();
 }

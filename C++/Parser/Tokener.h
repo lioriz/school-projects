@@ -1,3 +1,6 @@
+#ifndef _TOKENER_H__
+#define _TOKENER_H___
+
 #include <string>
 
 using namespace std;
@@ -7,15 +10,18 @@ class Tokener
 	public:
 		
 		~Tokener() {}
-		Tokener(const string& _delimiter = "") {m_delimiter = _delimiter; m_startPos = 0; m_endPos = 0;}
-		const string TokenerStart(const string& _line);
-		const string TokenerNextWord();
+		Tokener(const string& _delimiter) {m_delimiter = _delimiter;}
+		void TokenerStart(const string& _line);
+		const string& TokenerNextWord();
 	
 	private:
 	
 		string m_delimiter;
 		string m_line;
+		string m_token;
 		string::size_type m_startPos;
 		string::size_type m_endPos;
 	
-}
+};
+
+#endif //_TOKENER_H__
