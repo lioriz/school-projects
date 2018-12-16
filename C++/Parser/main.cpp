@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include "parser.h"
+#include "Parser.h"
 
 using namespace std;
 
@@ -11,12 +11,13 @@ int main(int argc, char* argv[])
 		cout << "no file name." << endl;
 	}
 	
-	Parser pars;
+	Analyser analyse;
+	Parser pars(&analyse);
 	
 	for(int i = 1 ; i < argc ; ++i)
 	{
 		pars.Run(argv[i]);
 	}
 	
-	
+	pars.Print();
 }

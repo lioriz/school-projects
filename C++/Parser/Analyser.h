@@ -1,22 +1,30 @@
 #ifndef _ANALYSER_H__
 #define _ANALYSER_H__
 
+#include <vector>
+#include <string>
+
+#include "Tokener.h"
+
 class Analyser
 {
 	public:
 		
-		~Analyser() {}
-		Analyser() {}
+		virtual ~Analyser() {}
+		virtual Analyser();
 		
 		virtual Analyse(const string& _line);
 		
+		void Print() const;
+		
 	private:
 	
-		Tokener m_tokener;
 		string m_delimiter;
+		Tokener m_tokener;
+		vector<string> m_tokens;
 		//set<pair> m_type;
 		//set<int> m_bracket;
-		//map<string> m_definedWords;
+		//map<string> m_keyWords;
 		
 }
 

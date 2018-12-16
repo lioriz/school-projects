@@ -1,5 +1,8 @@
 #include "parser.h"
 
+//**************************
+//Parser Run
+//**************************
 void Parser::Run(const string& _name)
 {
 	string line;
@@ -15,10 +18,15 @@ void Parser::Run(const string& _name)
 	{
 
 		getline(m_file, line);
-		m_analyser.Analyse(line);
+		m_analyser->Analyse(line);
 	}
 	
 	cout << "eof" << endl;
 	
 	m_file.close();
+}
+
+void Parser::Print()
+{
+	m_analyser.Print();
 }

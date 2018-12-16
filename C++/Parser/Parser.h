@@ -8,6 +8,7 @@
 using namespace std;
 
 #include "Exception.h"
+#include "Analyser.h"
 
 class Parser
 {
@@ -21,15 +22,15 @@ class Parser
 			
 		} ParserErr;
 	
-		~Parser(){}
-		Parser(){}
+		~Parser() {}
+		Parser(Analyser* _analyser) {m_analyser = _analyser;}
 		
 		void Run(const string& _name);
 		
 	private:
 	
 		ifstream 	m_file;
-		Analyser 	m_analyser;
+		Analyser* 	m_analyser;
 		
 
 };
