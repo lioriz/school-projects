@@ -18,12 +18,10 @@ class Parser
 			
 		} ParserErr;
 	
-		~Parser() {}
+		virtual ~Parser() {}
 		Parser(Analyser* _analyser) {m_analyser = _analyser;}
 		
-		void Run(const string& _name);
-		
-//		void Print();
+		virtual void Run(const string& _name);
 		
 	private:
 	

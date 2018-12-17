@@ -135,12 +135,23 @@ void Analyser::WordAnalyse()
 	if(m_tok == "+")
 	{
 		++m_addOperator;
-		return;
 	}
 	
 	if(m_tok == "-")
 	{
 		++m_subOperator;
+		return;
+	}
+	
+	if(m_tok == "{" || m_tok == "}" || m_tok == "[" || m_tok == "]" || m_tok == "(" || m_tok == ")")
+	{
+		BracketsFunc();
+		return;
+	}
+	
+	if(m_tok == "if" || m_tok == "else")
+	{
+		IfElseFunc();
 		return;
 	}
 	
@@ -155,10 +166,10 @@ void Analyser::WordAnalyse()
 		return;
 	}
 	
-	 if(IsNumber(m_tok))
-	 {
-	 	return;
-	 } 
+	if(IsNumber(m_tok))
+	{
+		return;
+	} 
 	
 	if(m_variables.find(m_tok) == m_variables.end())
 	{
@@ -271,7 +282,7 @@ void Analyser::BracketsFunc()
 }
 
 //**********************
-//Analyse
+//IfElseFunc
 //**********************
 void Analyser::IfElseFunc()
 {
@@ -286,7 +297,7 @@ void Analyser::IfElseFunc()
 		--m_nIf;
 		if(m_nIf < 0)
 		{
-			m_error.Message(m_nLine, m_tok, ErrorMessage::ELSE_IF);
+			m_error.Message(m_nLine, "", ErrorMessage::ELSE_IF);
 			m_nIf = 0;
 		}
 	}
@@ -332,14 +343,6 @@ void Analyser::Analyse(const string& _line)
 		else if(m_subOperator)
 		{
 			AfterSub();
-		}
-		else if(m_tok == "{" || m_tok == "}" || m_tok == "[" || m_tok == "]" || m_tok == "(" || m_tok == ")")
-		{
-			BracketsFunc();
-		}
-		else if(m_tok == "if" || m_tok == "else")
-		{
-			IfElseFunc();
 		}
 		else
 		{

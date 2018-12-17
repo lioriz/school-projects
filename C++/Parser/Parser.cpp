@@ -30,7 +30,3 @@ void Parser::Run(const string& _name)
 	m_file.close();
 }
 
-//void Parser::Print()
-//{
-//	m_analyser->Print();
-//}

@@ -14,12 +14,10 @@ class Analyser
 		virtual ~Analyser() {}
 		Analyser();
 		
-		void virtual Analyse(const string& _line);
-		void virtual AnalyseEnd();
+		virtual void Analyse(const string& _line);
+		virtual void AnalyseEnd();
 		
 		void Init();
-		
-//		void Print() const;
 		
 	private:
 	

@@ -9,10 +9,10 @@ class Tokener
 {
 	public:
 		
-		~Tokener() {}
+		virtual ~Tokener() {}
 		Tokener(const string& _delimiter) {m_delimiter = _delimiter;}
-		void TokenerStart(const string& _line);
-		const string& TokenerNextWord();
+		virtual void TokenerStart(const string& _line);
+		virtual const string& TokenerNextWord();
 	
 	private:
 	
