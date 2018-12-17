@@ -69,6 +69,8 @@ void Analyser::Init()
 		m_brackets[i] = 0;
 	}
 	
+	m_variables.clear();
+	
 	if(!m_wasInit)
 	{
 		OperatorInit();
