@@ -14,9 +14,6 @@ void ErrorMessage::InitMessage()
 							" without {",
 							" without [",
 							" without (",
-							"'{' not closed",
-							"'[' not closed",
-							"'(' not closed",
 							"else with no if"
 						  };
   

@@ -359,17 +359,17 @@ void Analyser::AnalyseEnd()
 {
 	if(m_brackets[CURLY])
 	{
-		m_error.Message(m_nLine, "", ErrorMessage::OPEN_CURLY);
+		cout << "Error - " << m_brackets[CURLY] << " '{' are not closed" << endl; 
 	}
 	
 	if(m_brackets[SQUAR])
 	{
-		m_error.Message(m_nLine, "", ErrorMessage::OPEN_SQUAR);
+		cout << "Error - " << m_brackets[SQUAR] << " '[' are not closed" << endl;
 	}
 	
 	if(m_brackets[ROUND])
 	{
-		m_error.Message(m_nLine, "", ErrorMessage::OPEN_ROUND);
+		cout << "Error - " << m_brackets[ROUND] << " '(' are not closed" << endl;
 	}
 	
 }

@@ -24,9 +24,6 @@ class ErrorMessage
 			CURLY_BRACKETS,
 			SQUAR_BRACKETS,
 			ROUND_BRACKETS,
-			OPEN_CURLY,
-			OPEN_SQUAR,
-			OPEN_ROUND,
 			ELSE_IF,
 			NUM_ERRORS
 		}ErrorType;
