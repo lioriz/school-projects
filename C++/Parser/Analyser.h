@@ -61,6 +61,9 @@ class Analyser
 		void AfterSub();
 		void BracketsFunc();
 		void IfElseFunc();
+		
+		Analyser(const Analyser& _analyser);
+		Analyser& operator=(const Analyser& _analyser);		
 };
 
 #endif //_ANALYSER_H__

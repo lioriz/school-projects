@@ -38,6 +38,9 @@ class ErrorMessage
 	private:
 	
 		static vector<string> m_errorDescription;
+		
+		ErrorMessage(const ErrorMessage& _error);
+		ErrorMessage& operator=(const ErrorMessage& _error);
 };
 
 

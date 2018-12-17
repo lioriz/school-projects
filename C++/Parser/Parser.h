@@ -27,6 +27,9 @@ class Parser
 	
 		ifstream 	m_file;
 		Analyser* 	m_analyser;
+		
+		Parser(const Parser& _parser);
+		Parser& operator=(const Parser& _parser);
 };
 
 

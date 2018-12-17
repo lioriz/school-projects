@@ -21,7 +21,9 @@ class Tokener
 		string m_token;
 		string::size_type m_startPos;
 		string::size_type m_endPos;
-	
+		
+		Tokener(const Tokener& _tokener);
+		Tokener& operator=(const Tokener& _tokener);
 };
 
 #endif //_TOKENER_H__
