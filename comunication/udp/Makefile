@@ -23,13 +23,14 @@ OBJECTS1=client.o
 OBJECTS2=server.o
 
 # The default command, compile all the sources
-clean:
 
+all: client server
+
+client:
 $(TARGET1): $(OBJECTS1)
 	$(CC) $(OBJECTS1) -o $(TARGET1)   
 
 server:
-
 $(TARGET2): $(OBJECTS2)
 	$(CC) $(OBJECTS2) -o $(TARGET2)   
 
