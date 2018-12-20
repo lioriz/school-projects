@@ -10,12 +10,10 @@
 
 int main(int argc, char* argv[])
 {
-	int sock, len;
-	size_t sent_bytes;
+	int sock = 0, len = 0;
+	size_t sent_bytes = 0;
 	char data[1024];
 	struct sockaddr_in sockIn;
-	
-	len = sizeof(sockIn);
 	
 	sock = socket(AF_INET, SOCK_DGRAM, 0);
 	
@@ -39,31 +37,31 @@ int main(int argc, char* argv[])
 		abort();
 	}
 
-	sent_bytes = recvfrom(sock, data, sizeof(data) - 1, 0, (struct sockaddr*)&sockIn, (socklen_t*)&len);
-
-	if(sent_bytes < 0)
+	while(1)
 	{
-		perror("sendto faild");
-		abort();
-	}
+		memset(data, 0, sizeof(data));
+		len = sizeof(sockIn);
 	
-	printf("%s\n", data);
-	
-	printf("Please enter srting to send\n");
-	
-	if(fgets(data, 1024, stdin) == NULL)
-	{
-		perror("fgets faild");
-		abort();
-	}
+		sent_bytes = recvfrom(sock, data, sizeof(data) - 1, 0, (struct sockaddr*)&sockIn, (socklen_t*)&len);
 
-	sent_bytes = sendto(sock, data, strlen(data), 0, (struct sockaddr*)&sockIn, sizeof(sockIn));
+		if(sent_bytes < 0 || len != sizeof(sockIn))
+		{
+			perror("sendto faild");
+			abort();
+		}
+		
+		printf("Receive: %s\n", data);
+		
+		strcpy(data, "Thanks\n"); 
 
-	if(sent_bytes < 0)
-	{
-		perror("sendto faild");
-		abort();
+		sent_bytes = sendto(sock, data, strlen(data), 0, (struct sockaddr*)&sockIn, sizeof(sockIn));
+
+		if(sent_bytes < 0)
+		{
+			perror("sendto faild");
+			abort();
+		}
 	}
-	
+		
 	return 0;
 }

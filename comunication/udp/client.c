@@ -30,34 +30,46 @@ int main(int argc, char* argv[])
 	sockIn.sin_family = AF_INET;	
 	sockIn.sin_addr.s_addr = inet_addr(argv[1]);
 	sockIn.sin_port = htons(atoi(argv[2]));
-	
-	printf("Please enter srting to send\n");
-	
-	if(fgets(data, 1024, stdin) == NULL)
+	while(1)
 	{
-		perror("fgets faild");
-		abort();
-	}
 	
-	sent_bytes = sendto(sock, data, strlen(data), 0, (struct sockaddr*)&sockIn, sizeof(sockIn));
+		printf("Please enter srting to send (Q to quit)\n");
+		
+		if(fgets(data, 1024, stdin) == NULL)
+		{
+			perror("fgets faild");
+			abort();
+		}
+		
+		if(!strcmp(data, "Q\n"))
+		{
+			printf("Good by\n");
+			close(sockIn);
+			return 0;
+			
+		}
+		
+		sent_bytes = sendto(sock, data, strlen(data), 0, (struct sockaddr*)&sockIn, sizeof(sockIn));
 
-	if(sent_bytes < 0)
-	{
-		perror("sendto faild");
-		abort();
+		if(sent_bytes < 0)
+		{
+			perror("sendto faild");
+			abort();
+		}
+
+		memset(data, 0, sizeof(data));
+		len = sizeof(sockIn);
+
+		sent_bytes = recvfrom(sock, data, sizeof(data) - 1, 0, (struct sockaddr*)&sockIn, (socklen_t*)&len);
+
+		if(sent_bytes < 0 || len != sizeof(sockIn))
+		{
+			perror("sendto faild");
+			abort();
+		}
+		
+		printf("%s\n", data);
 	}
-
-	memset(data, 0, sizeof(data));
-	
-	sent_bytes = recvfrom(sock, data, sizeof(data) - 1, 0, (struct sockaddr*)&sockIn, (socklen_t*)&len);
-
-	if(sent_bytes < 0)
-	{
-		perror("sendto faild");
-		abort();
-	}
-	
-	printf("%s\n", data);
 	
 	return 0;
 }
