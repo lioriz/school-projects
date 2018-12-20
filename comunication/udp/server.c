@@ -27,6 +27,7 @@ int main(int argc, char* argv[])
 	
 	
 	memset(&sockIn, 0, sizeof(sockIn));
+	memset(data, 0, sizeof(data));
 	
 	sockIn.sin_family = AF_INET;	
 	sockIn.sin_addr.s_addr = INADDR_ANY;
@@ -38,7 +39,7 @@ int main(int argc, char* argv[])
 		abort();
 	}
 
-	sent_bytes = recvfrom(sock, data, sizeof(data) - 1, 0, (struct sockaddr*)&sockIn,  (socklen_t*)&len);
+	sent_bytes = recvfrom(sock, data, sizeof(data) - 1, 0, (struct sockaddr*)&sockIn, (socklen_t*)&len);
 
 	if(sent_bytes < 0)
 	{

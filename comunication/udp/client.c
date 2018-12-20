@@ -15,6 +15,8 @@ int main(int argc, char* argv[])
 	char data[1024];
 	struct sockaddr_in sockIn;
 	
+	len = sizeof(sockIn);
+	
 	sock = socket(AF_INET, SOCK_DGRAM, 0);
 	
 	if(sock < 0)
@@ -22,8 +24,6 @@ int main(int argc, char* argv[])
 		perror("socket faild");
 		abort();
 	}
-	
-	
 	
 	memset(&sockIn, 0, sizeof(sockIn));
 	
