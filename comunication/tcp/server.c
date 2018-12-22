@@ -65,26 +65,50 @@ int main(int argc, char* argv[])
 	
 		sent_bytes = recv(retval, data, sizeof(data) - 1, 0);
 
-		printf("accepted- %d, original- %lu\n", len, sizeof(sockIn));
-	
 		if(sent_bytes < 0)
 		{
-			perror("sendto faild");
+			perror("recv faild");
 			abort();
 		}
 		
 		printf("Receive: %s\n", data);
-		
-		strcpy(data, "Thanks\n"); 
-
-		sent_bytes = send(retval, data, strlen(data), 0);
-
-		if(sent_bytes < 0)
+			
+		if(!strcmp(data, "Q\n"))
 		{
-			perror("sendto faild");
-			abort();
-		}
+			strcpy(data, "Please enter password\n"); 
+
+			sent_bytes = send(retval, data, strlen(data), 0);
+			
+			memset(data, 0, sizeof(data));
 		
+			sent_bytes = recv(retval, data, sizeof(data) - 1, 0);
+
+			if(sent_bytes < 0)
+			{
+				perror("recv faild");
+				abort();
+			}
+			
+			if(!strcmp(data, "1234\n"))
+			{
+				printf("Good by\n");
+				return 0;
+			}
+						
+			printf("Wrong password\n");
+		}
+		else
+		{
+			strcpy(data, "Thanks\n"); 
+
+			sent_bytes = send(retval, data, strlen(data), 0);
+
+			if(sent_bytes < 0)
+			{
+				perror("sendto faild");
+				abort();
+			}
+		}		
 	}
 	
 	return 0;

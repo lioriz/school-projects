@@ -46,13 +46,6 @@ int main(int argc, char* argv[])
 			abort();
 		}
 		
-		if(!strcmp(data, "Q\n"))
-		{
-			printf("Good by\n");
-			return 0;
-			
-		}
-		
 		sent_bytes = send(sock, data, strlen(data), 0);
 
 		if(sent_bytes < 0)
@@ -61,12 +54,41 @@ int main(int argc, char* argv[])
 			abort();
 		}
 
+		if(!strcmp(data, "Q\n"))
+		{
+			sent_bytes = recv(sock, data, sizeof(data) - 1, 0);
+
+			if(sent_bytes < 0)
+			{
+				perror("recv faild");
+				abort();
+			}
+			
+			printf("%s\n", data);
+			
+			if(fgets(data, 1024, stdin) == NULL)
+			{
+				perror("fgets faild");
+				abort();
+			}
+			
+			sent_bytes = send(sock, data, strlen(data), 0);
+			
+			if(sent_bytes < 0)
+			{
+				perror("sendto faild");
+				abort();
+			}
+
+			printf("Good by\n");
+			return 0;
+			
+		}
+		
 		memset(data, 0, sizeof(data));
 		len = sizeof(sockIn);
 
 		sent_bytes = recv(sock, data, sizeof(data) - 1, 0);
-
-printf("ret val- %lu, accepted- %d, original- %lu\n", sent_bytes, len, sizeof(sockIn));
 
 		if(sent_bytes < 0 || len != sizeof(sockIn))
 		{
