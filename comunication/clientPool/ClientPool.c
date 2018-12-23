@@ -10,7 +10,8 @@
 #include <arpa/inet.h> /*inet_addr*/
 
 #define CONECT_PROBABILITY 		30
-#define DISCONECT_PROBABILITY 	30
+#define DISCONECT_PROBABILITY 	10
+#define SEND_PROBABILITY 		40
 #define NUM_OF_CLIENTS 			2
 
 void SockInit(int* _sock)
@@ -48,7 +49,7 @@ int main(int argc, char* argv[])
 	SockInit(sock);
 	
 	
-	while(atoi(argv[3]))
+	while(round < atoi(argv[3]))
 	{
 		for(i = 0 ; i < NUM_OF_CLIENTS ; ++i)
 		{
@@ -82,11 +83,13 @@ int main(int argc, char* argv[])
 			{
 				if(Probability(DISCONECT_PROBABILITY))
 				{
+					shutdown(sock[i], SHUT_RDWR);
+
 					close(sock[i]);
 					
 					sock[i] = -1;
 				}
-				else
+				else if(Probability(SEND_PROBABILITY))
 				{
 					memset(data, 0, sizeof(data));
 					
