@@ -1,6 +1,5 @@
 # this is my target
 TARGET1 = ClientPool.out
-TARGET2 = client.out
 TARGET3 = server.out
 .PHONY: run clean gdb
 
@@ -23,24 +22,19 @@ CFLAGS += -I$(INC_DIR)
 
 # All .c files in this directory are my sources
 SOURCE1 = ClientPool.c
-SOURCE2 = client.c
 SOURCE3 = server.c
  
 
 # All .o files in this directory are my objects
 OBJECT1 = ClientPool.o
-OBJECT2 = client.o
 OBJECT3 = server.o
 
 # The default command, compile all the sources
 
-all: clientPool client server
+all: clientPool server
 
 clientPool: $(OBJECT1)
 	$(CC) $(OBJECT1) -o $(TARGET1)   
-
-client: $(OBJECT2)
-	$(CC) $(OBJECT2) -o $(TARGET2)    
 
 server: $(OBJECT3)
 	$(CC) $(OBJECT3) -o $(TARGET3) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -l ADS   
@@ -55,7 +49,7 @@ depends:
 	$(CC) -MM -I$(INC_DIR) $(SOURCE1) $(SOURCE2) $(SOURCE3) > depends
 
 clean:
-	-rm $(TARGET1) $(TARGET2) $(TARGET3) *.o depends
+	-rm $(TARGET1) $(TARGET3) *.o depends
 
 gdb:  $(TARGET)
 	 gdb -q ./$(TARGET)

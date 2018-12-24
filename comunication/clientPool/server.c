@@ -23,7 +23,7 @@
 #define MAX_ACCEPT 	256
 #define DATA_SIZE 	1024
 
-volatile int run;
+int run;
 
 typedef struct 
 {
@@ -43,7 +43,6 @@ enum
 
 typedef struct
 {
-    char* 	m_ip;
     int 	m_port;
 }Info;
 
@@ -58,39 +57,36 @@ sigint_handler
 **************/
 void sigint_handler(int sig)
 {
+    write(0, "  SIGINIT\n", 10); 
+    
     run = 0;
 }
 
 /*******************
 InitArg
 *******************/
-static int InitArg(const int _argc, char* const* _argv, Info* _info)
+int InitArg(const int _argc, char* const* _argv, Info* _info)
 {
     int opt = 0;
     
-    _info->m_ip = "127.0.0.1";
     _info->m_port = 8080;
 
-    while((opt = getopt(_argc, _argv, "i:p:")) != -1)
+    while((opt = getopt(_argc, _argv, "p:")) != -1)
     {
         switch(opt)
         {
-            case 'i':
-                _info->m_ip = optarg;
-                break;
-                
             case 'p':
                 _info->m_port = atoi(optarg);
                 break;
 
             default:
  
-                printf("Usage: %s, -i IP, -p Port\n", _argv[0]);
+                printf("Usage: %s -p Port\n", _argv[0]);
                 return -1;
         }
     }
     
-    printf("ip %s, port %d\n", _info->m_ip, _info->m_port);
+    printf("port %d\n", _info->m_port);
 
     return 0;
 }
@@ -219,27 +215,31 @@ int SocketInit(Server* _server)
 /*************
 InitFunc
 **************/
-int InitFunc(struct sigaction* _sigHandle, Server* _server, Info _info)
+void InitFunc(struct sigaction* _sigHandle, Server* _server, const int _argc, char* const* _argv)
 {
+	Info info;
 	int retval = 0;
-	run = 1;
 
+	InitArg(_argc, _argv, &info);
+	
 	retval = SignalInit(_sigHandle);
 
 	if(retval == -1)
 	{
 		perror("SignalInit faild");
-		return -1;
+		run = 0;
+		return;
 	}
 	
-	SinInit(&(_server->m_sockIn), _info.m_port);
+	SinInit(&(_server->m_sockIn), info.m_port);
 	
 	_server->m_clientList = List_Create();
 	
 	if(_server->m_clientList == NULL)
 	{
 		perror("List_Create faild");
-		return -1;
+		run = 0;
+		return;
 	}
 
 	retval = SocketInit(_server);
@@ -247,10 +247,11 @@ int InitFunc(struct sigaction* _sigHandle, Server* _server, Info _info)
 	if(retval == -1)
 	{
 		perror("SocketInit faild");
-		return -1;
+		run = 0;
+		return;
 	}
 	
-	return 0;
+	run = 1;
 }
 
 /*************
@@ -262,7 +263,8 @@ int ConectToNew(Server _server)
 	unsigned int len = 1;
 	List_Result listStat;
 	
-	for(i = 0 ; i < MAX_ACCEPT && List_Size(_server.m_clientList) < MAX_SIZE ; ++i)
+	
+	for(i = 0 ; i < MAX_ACCEPT ; ++i)
 	{
 		sock = accept(_server.m_sock, (struct sockaddr*) &(_server.m_sockIn), &len);
 
@@ -274,6 +276,13 @@ int ConectToNew(Server _server)
 		
 		if(sock == -1)
 		{
+			break;
+		}
+		
+		if(List_Size(_server.m_clientList) == MAX_SIZE)
+		{
+			close(sock);
+			/*write(0, "Max num of sockets\n", 19);*/
 			break;
 		}
 		
@@ -289,8 +298,6 @@ int ConectToNew(Server _server)
 		
 		if(listStat != LIST_SUCCESS)
 		{
-			printf("%d\n", listStat);
-			
 			perror("List_PushHead faild");
 			
 			close(sock);
@@ -324,6 +331,10 @@ void Receivemessage(Server _server)
 		{
 			perror("recv faild");
 			close(sock);
+			
+			remove = ListItr_Prev(it);
+			
+			ListItr_Remove(remove);
 		}
 
 		if(recv_bytes > 0)
@@ -332,14 +343,16 @@ void Receivemessage(Server _server)
 			
 			printf("Receive: %s\n", data);
 			
-			strcpy(data, "Thanks\n\0"); 
-
-			sent_bytes = send(sock, data, strlen(data), 0);
+			sent_bytes = send(sock, "Thanks\n\0", strlen("Thanks\n\0"), 0);
 
 			if(sent_bytes == -1)
 			{
 				perror("sendto faild");
 				close(sock);
+				
+				remove = ListItr_Prev(it);
+			
+				ListItr_Remove(remove);
 			}
 		}
 		
@@ -376,35 +389,42 @@ void CloseAll(Server _server)
 }
 
 /*************
+Run
+**************/
+void Run(Server _server)
+{
+	while(run)
+	{
+
+		ConectToNew(_server);
+	
+		Receivemessage(_server);
+	}
+}
+
+/*************
+Finish
+**************/
+void Finish(Server _server)
+{
+	CloseAll(_server);
+	
+	List_Destroy(&(_server.m_clientList), NULL);
+}
+
+/*************
 main
 **************/
 int main(int argc, char* argv[])
 {
-	Info info;
 	Server server = {0};
 	struct sigaction sigHandle[SigNum];
-	int retval = 0;
 	
-	InitArg(argc, argv, &info);
-	
-	retval = InitFunc(sigHandle, &server, info);
-	
-	if(retval == -1)
-	{
-		run = 0;
-	}
+	InitFunc(sigHandle, &server, argc, argv);
 
-	while(run)
-	{
-
-		ConectToNew(server);
+	Run(server);
 	
-		Receivemessage(server);
-	}
-	
-	CloseAll(server);
-	
-	List_Destroy(&(server.m_clientList), NULL);
+	Finish(server);
 
 	return 0;
 }
