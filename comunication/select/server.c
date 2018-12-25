@@ -184,15 +184,11 @@ int SocketInit(Server* _server)
 
 	_server->m_sock = socket(AF_INET, SOCK_STREAM, 0);
 	
-	close(_server->m_sock);
-
 	if(_server->m_sock == -1)
 	{
 		perror("socket faild");
 		return -1;
 	}
-	
-	FdSetInit(_server);
 	
 	retval = setsockopt(_server->m_sock, SOL_SOCKET, SO_REUSEADDR, &len, sizeof(len));
 	
@@ -201,6 +197,8 @@ int SocketInit(Server* _server)
 		perror("setsockopt faild");
 		return -1;
 	}
+	
+	FdSetInit(_server);
 	
 	retval = NoBlock(_server->m_sock);
 
