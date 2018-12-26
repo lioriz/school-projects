@@ -10,14 +10,15 @@ class Streamer
 {
 	public:
 		
-		virtual ~Streamer() {}
-		Streamer(istream _stream);
+		virtual ~Streamer();
+		Streamer(const istream& _stream, const Processor& _pro);
 		
 		virtual string load() const;
 		
 	private:
 	
-		istream&     m_stream;
+		const istream&     	m_stream;
+		const Processor&	m_pro;
 };
 
 #endif // __STREAMER_H__

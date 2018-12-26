@@ -4,15 +4,10 @@
 class Processor
 {
 	public:
-		
 		virtual ~Processor() = 0;
 		Processor();
 		
-		virtual Process() = 0;
-		
-	private:
-		
-
+		void virtual Process() = 0;
 };
 
 

@@ -1,11 +1,14 @@
 #include "Tokenizer.h"
 
-Tokenizer::Tokenizer(const string& _delimiter)
+Tokenizer::Tokenizer(const std::string& _delimiter)
 {
 	m_delimiter = _delimiter;
 }
 		
-Tokenizer::string GetToken() const; 
+std::string Tokenizer::GetToken()
+{
+	return "";
+}
 
 
 
