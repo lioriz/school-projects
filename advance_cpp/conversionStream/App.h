@@ -5,18 +5,18 @@
 
 #include "SourceI.h"
 #include "DestinationI.h"
-#include "ConversionI.h"
+#include "ConvContainer.h"
 
 class App
 {
 public:
 	App(int argc, char* argv[]);
 	~App();
-	void Convert();
+	void AppConvert();
 	
 private:
 	SourceI* m_source;
-	ConversionI* m_convert;
+	ConvContainer m_convert;
 	DestinationI* m_dest;
 	
 private:

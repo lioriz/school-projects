@@ -17,13 +17,13 @@ $(TARGET): $(OBJECTS) libs
 	$(CC) $(OBJECTS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -l SOUR -l DEST -l CONVER
 
 libs:
-	make -C Convertopn $@
-	make -C Dest $@
+	make -C conversion $@
+	make -C dest $@
 	make -C Source $@
 
 clean:
-	make -C Convertopn $@
-	make -C Dest $@
+	make -C conversion $@
+	make -C dest $@
 	make -C Source $@
 	-rm $(TARGET) *.o depends
 

@@ -13,7 +13,6 @@
 #include "CharConversion.h"
 #include "Lower.h"
 #include "Upper.h"
-#include "ConvContainer.h"
 #include "FileDest.h"
 #include "ScreanDest.h"
 #include "FileSource.h"
@@ -22,7 +21,6 @@
 App::~App()
 {
 	delete m_source;
-	delete m_convert;
 	delete m_dest;
 	//memory leak in convert container
 }
@@ -73,12 +71,11 @@ void App::ConverInit(int argc, char* argv[])
         }
     }
 */
-    m_convert = new ConvContainer;
     WordConversion* convW = new WordConversion("aa", "bb"); 
     CharAdvance* convA = new CharAdvance(2);
     
-    AddConvertor(convW);
-    AddConvertor(convA);
+    m_convert.AddConvertor(convW);
+    m_convert.AddConvertor(convA);
 
 	m_source = new KeybordSource;
 	m_dest = new ScreanDest;
@@ -94,13 +91,15 @@ App::App(int argc, char* argv[])
 }
 	
 
-App::Convert()
+void App::AppConvert()
 {
 	std::string str;
 	
 	do
 	{
-		
+		str = m_source->Read();
+		str = m_convert.Convert(str);
+		m_dest->Write(str);
 	}while(str != "");
 }
 	
