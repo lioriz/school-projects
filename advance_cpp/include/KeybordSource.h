@@ -3,10 +3,10 @@
 
 #include "SourceI.h"
 
-class KeybordSource: SourceI
+class KeybordSource: public SourceI
 {
 public:
-	virtual string Read();
+	virtual std::string Read();
 private:
 	
 };

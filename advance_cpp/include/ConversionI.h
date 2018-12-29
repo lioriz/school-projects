@@ -7,7 +7,7 @@ class ConversionI
 {
 public:
 	virtual ~ConversionI() = 0;
-	virtual string Convert(const &string _str) = 0;
+	virtual std::string Convert(const std::string& _str) = 0;
 };
 
 #endif // __CONVERTIONI_H__

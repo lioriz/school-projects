@@ -1,13 +1,13 @@
 #ifndef __CHARCONVERTION_H__
 #define __CHARCONVERTION_H__
 
-#include <ConversionI.h>
+#include "ConversionI.h"
 
-class CharConversion: ConversionI
+class CharConversion: public ConversionI
 {
 public:
 	CharConversion(char _from, char _to);
-	virtual string Convert(const &string _str);
+	virtual std::string Convert(const std::string& _str);
 	
 private:
 	char	m_from;

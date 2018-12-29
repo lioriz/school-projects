@@ -3,11 +3,11 @@
 
 #include "SourceI.h"
 
-class SocketSource: SourceI
+class SocketSource: public SourceI
 {
 public:
 	explicit virtual SocketSource(int _sock);
-	virtual string Read();
+	virtual std::string Read();
 	
 private:
 	int m_sock;

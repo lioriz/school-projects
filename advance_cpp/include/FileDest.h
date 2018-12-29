@@ -5,14 +5,14 @@
 
 #include "DestinationI.h"
 
-class FileDest: DestinationI
+class FileDest: public DestinationI
 {
 public:
-	virtual FileDest(const ofstream& _file);
-	virtual void Write(const &string  _str);
+	FileDest(std::ofstream& _file);
+	virtual void Write(const std::string&  _str);
 	
 private:
-	const ofstream& m_file;
+	std::ofstream& m_file;
 };
 
 #endif // __FILEDEST_H__

@@ -3,10 +3,10 @@
 
 #include "DestinationI.h"
 
-class ScreanDest: DestinationI
+class ScreanDest: public DestinationI
 {
 public:
-	virtual void Write(const &string _str) = 0;
+	virtual void Write(const std::string&  _str);
 };
 
 #endif // __SCREANDEST_H__
