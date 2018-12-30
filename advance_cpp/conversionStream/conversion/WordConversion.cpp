@@ -18,8 +18,8 @@ private:
 Replace::Replace(const std::string& _from,const std::string& _to, std::string& _str): 
 m_str(_str)
 {
-	m_from = _from;
-	m_to = _to;
+	m_from = (_from == "") ? " " : _from;
+	m_to = (_to == "") ? " " : _to;
 	m_index = 0;
 }
 

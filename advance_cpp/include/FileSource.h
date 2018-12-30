@@ -1,6 +1,7 @@
 #ifndef __FILESOURCE_H__
 #define __FILESOURCE_H__
 
+#include <string>
 #include <fstream>
 #include "SourceI.h"
 #include "Uncopible.h"
@@ -8,11 +9,11 @@
 class FileSource: public SourceI//, private Uncopible
 {
 public:
-	explicit FileSource(std::ifstream& _file);
-	virtual std::string Read();
+	explicit FileSource(const char* _file);
+	virtual void Read(std::string& str);
 
 private:
-	std::ifstream& m_file;
+	std::ifstream m_file;
 };
 
 #endif // __FILESOURCE_H__

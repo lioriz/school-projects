@@ -6,7 +6,7 @@
 class KeybordSource: public SourceI
 {
 public:
-	virtual std::string Read();
+	virtual void Read(std::string& str);
 private:
 	
 };

@@ -1,23 +1,15 @@
-//#ifndef _XOPEN_SOURCE
-//#define _XOPEN_SOURCE 500
-//#endif
+#ifndef _XOPEN_SOURCE
+#define _XOPEN_SOURCE 500
+#endif
 
-//#include <unistd.h>
+#include <unistd.h>
+#include <string.h>
 #include <iostream>
-#include <string>
-#include <fstream>
 
 #include "App.h"
-#include "WordConversion.h"
-#include "CharAdvance.h"
-#include "CharConversion.h"
-#include "Lower.h"
-#include "Upper.h"
-#include "FileDest.h"
-#include "ScreanDest.h"
-#include "SourceI.h"
-#include "FileSource.h"
-#include "KeybordSource.h"
+#include "sourceFactory.h"
+#include "destFactory.h"
+#include "convertFactory.h"
 
 App::~App()
 {
@@ -28,72 +20,77 @@ App::~App()
 
 void App::ConverInit(int argc, char* argv[])
 {
-
-/*
     int opt = 0;
     
+    ConvertionFactory cFact;
+    SourceFactory sFact;
+    DestFactory dFact;
     
-    while((opt = getopt(argc, argv, "s:d:waclu")) != -1)
+    while((opt = getopt(argc, argv, "s:d:w:a:c:lu")) != -1)
     {
         switch(opt)
         {
-            case 'w':
-            	WordConversion* convW = new WordConversion("aa", "bb"); 
-                break;
-            case 'a':
-				CharAdvance* convA = new CharAdvance(2);
-                break;
-            case 'c':
-                CharConversion* convC = new CharConversion('a', 'b');
-                break;
-            case 'l':
-                Lower* convL = new Lower;
-                break;
-            case 'u':
-                Upper* convL = new Upper;
-                break;
             case 's':
-                if(optarg == "file");
-                {
-                	ifstream filein("textin.txt");
-                	m_source = new FileSource(file);
+                if(!strcmp(optarg, "console"))
+                {	
+                	m_source = sFact.GetSource(SourceFactory::KEY_SOURCE, optarg);
                 }
                 else
                 {
-                	m_source = new KeybordSource;
+                	m_source = sFact.GetSource(SourceFactory::FILE_SUORCE, optarg);
                 }
                 break;
-            case 's':
-                _info->m_eofMessage = 1;
+                
+            case 'd':
+                if(!strcmp(optarg, "console"))
+                {	
+                	m_dest = dFact.GetDest(DestFactory::SCREAN_DEST, optarg) ;
+                }
+                else
+                {
+                	m_dest = dFact.GetDest(DestFactory::FILE_DEST, optarg);
+                }
                 break;
-            default:
-                std::cout << "invalid input." << _argv[0] << std::endl;
+                
+            case 'w':
+            	m_convert.AddConvertor(cFact.GetConv(ConvertionFactory::WORD_CONVERTION, optarg)); 
                 break;
+                
+            case 'a':
+				m_convert.AddConvertor(cFact.GetConv(ConvertionFactory::CHAR_ADVANCE, optarg)); 
+                break;
+                
+            case 'c':
+                m_convert.AddConvertor(cFact.GetConv(ConvertionFactory::CHAR_CONVERSION, optarg)); 
+                break;
+                
+            case 'l':
+                 m_convert.AddConvertor(cFact.GetConv(ConvertionFactory::LOWER, "")); 
+                break;
+                
+            case 'u':
+                m_convert.AddConvertor(cFact.GetConv(ConvertionFactory::UPPER, "")); 
+                break;
+                
         }
     }
-*/
-    WordConversion* convW = new WordConversion("test", " success "); 
-    Lower* convL = new Lower;
-    CharConversion* convC = new CharConversion('a', 'e');
-    
-    m_convert.AddConvertor(convW);
-    m_convert.AddConvertor(convL);
-    m_convert.AddConvertor(convC);
-
-	m_fileIn = open("test.txt", std::ifstream::std::in);
-	
-	m_source = new FileSource(m_fileIn);
-	m_dest = new ScreanDest;
 }
 
 App::App(int argc, char* argv[])
 {
-	if(argc < 3)
+	m_dest = 0;
+	m_source = 0;
+	ConverInit(argc, argv);
+	
+	if(!m_dest)
 	{
-		std::cout << "invalid input, expect: source convert1... dest" << std::endl;
+		throw;
 	}
 	
-	ConverInit(argc, argv);
+	if(!m_source)
+	{
+		throw;
+	}
 }
 	
 
@@ -103,7 +100,7 @@ void App::AppConvert()
 	
 	do
 	{
-		str = m_source->Read();
+		m_source->Read(str);
 		str = m_convert.Convert(str);
 		m_dest->Write(str);
 	}while(str != "");

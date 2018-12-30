@@ -7,8 +7,7 @@
 #include "ScreanDest.h"
 
 UNIT(FILEDEST)
-	std::ofstream file("test.txt");
-    FileDest dFile(file);
+    FileDest dFile("test.txt");
     
     dFile.Write("line 1");
     dFile.Write("line 2");

@@ -8,11 +8,11 @@
 class FileDest: public DestinationI
 {
 public:
-	FileDest(std::ofstream& _file);
+	FileDest(const char* _file);
 	virtual void Write(const std::string&  _str);
 	
 private:
-	std::ofstream& m_file;
+	std::ofstream m_file;
 };
 
 #endif // __FILEDEST_H__

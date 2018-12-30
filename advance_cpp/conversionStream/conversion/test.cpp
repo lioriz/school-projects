@@ -11,7 +11,9 @@
 
 UNIT(WORDCONVERSION)
 
-    WordConversion wConv("AA", "BBBBBB");
+    WordConversion wConv("AA", "");
+    WordConversion wConv1("AA", "cc");
+    WordConversion wConv2("AA", "cccccccc");
     
     std::string str;
     
@@ -19,16 +21,22 @@ UNIT(WORDCONVERSION)
     ASSERT_THAT(str == "ccc"); 
     
     str = wConv.Convert("AA");
-    ASSERT_THAT(str == "BBBBBB"); 
+    ASSERT_THAT(str == " "); 
     
     str = wConv.Convert("AAAA");
-    ASSERT_THAT(str == "BBBBBBBBBBBB");
+    ASSERT_THAT(str == "  ");
+    
+    str = wConv1.Convert("AAAA");
+    ASSERT_THAT(str == "cccc");
+    
+    str = wConv2.Convert("AAAA");
+    ASSERT_THAT(str == "cccccccccccccccc");
     
     str = wConv.Convert("cAAc");
-    ASSERT_THAT(str == "cBBBBBBc");
+    ASSERT_THAT(str == "c c");
     
     str = wConv.Convert("AA AA A A AA ");
-    ASSERT_THAT(str == "BBBBBB BBBBBB A A BBBBBB ");  
+    ASSERT_THAT(str == "    A A   ");  
 
 END_UNIT
 

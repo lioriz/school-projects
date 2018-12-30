@@ -1,22 +1,15 @@
+#include <fstream>
+
 #include "FileSource.h"
 
-FileSource::FileSource(std::ifstream& _file):
-m_file(_file)
-{
+FileSource::FileSource(const char* _file)
+{						
+	m_file.open(_file, std::ifstream::in);
 }
 
 
-std::string FileSource::Read()
+void FileSource::Read(std::string& str)
 {
-	std::string str;
-	
 	std::getline(m_file, str);
-	
-	if(m_file.fail())
-	{
-		return "";
-	}
-	
-	return str;
 }
 

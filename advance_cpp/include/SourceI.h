@@ -7,7 +7,7 @@ class SourceI
 {
 public:
 	virtual ~SourceI() = 0;
-	virtual std::string Read() = 0;
+	virtual void Read(std::string& str) = 0;
 };
 
 #endif // __SOURCEI_H__

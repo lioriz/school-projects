@@ -9,13 +9,13 @@
 
 UNIT(FILESOURCE)
 
-    std::ifstream file("test.txt");
-    FileSource sFile(file);
+    FileSource sFile("test.txt");
     std::string str;
     
     do
     {
-    	str = sFile.Read();	
+    	sFile.Read(str);	
+    	std::cout << str << std::endl;
     }
     while(str != "");
     
@@ -31,7 +31,7 @@ UNIT(KEYBORDSOURCE)
     do
     {
     	std::cout << "enter line" << std::endl;
-    	str = key.Read();	
+    	key.Read(str);	
     	std::cout << str << std::endl;
     }
     while(str != "");
