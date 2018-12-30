@@ -21,10 +21,7 @@ void Advance::operator()(char& _c)
 {
 	if( _c != ' ')
 	{
-		for(size_t i =0 ; i < m_adv ; ++i)
-		{
-			++_c;
-		}
+		_c = static_cast<char>(_c + m_adv);
 	}
 }
 

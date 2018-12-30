@@ -17,7 +17,9 @@ public:
 private:
 	SourceI* m_source;
 	ConvContainer m_convert;
+	std::ifstream m_fileIn;
 	DestinationI* m_dest;
+	std::ofstream m_fileOut;
 	
 private:
 	void ConverInit(int argc, char* argv[]);

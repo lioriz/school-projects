@@ -15,6 +15,7 @@
 #include "Upper.h"
 #include "FileDest.h"
 #include "ScreanDest.h"
+#include "SourceI.h"
 #include "FileSource.h"
 #include "KeybordSource.h"
 
@@ -71,15 +72,20 @@ void App::ConverInit(int argc, char* argv[])
         }
     }
 */
-    WordConversion* convW = new WordConversion("aa", "bb"); 
-    CharAdvance* convA = new CharAdvance(2);
+    WordConversion* convW = new WordConversion("test", " success "); 
+    Lower* convL = new Lower;
+    CharConversion* convC = new CharConversion('a', 'e');
     
     m_convert.AddConvertor(convW);
-    m_convert.AddConvertor(convA);
+    m_convert.AddConvertor(convL);
+    m_convert.AddConvertor(convC);
 
-	m_source = new KeybordSource;
+	m_fileIn = open("test.txt", std::ifstream::std::in);
+	
+	m_source = new FileSource(m_fileIn);
 	m_dest = new ScreanDest;
 }
+
 App::App(int argc, char* argv[])
 {
 	if(argc < 3)
