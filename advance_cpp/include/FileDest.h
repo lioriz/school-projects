@@ -8,7 +8,7 @@
 class FileDest: public DestinationI
 {
 public:
-	FileDest(const char* _file);
+	FileDest(const std::string& _file);
 	virtual void Write(const std::string&  _str);
 	
 private:

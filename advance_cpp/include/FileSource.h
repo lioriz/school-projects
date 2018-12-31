@@ -9,7 +9,7 @@
 class FileSource: public SourceI//, private Uncopible
 {
 public:
-	explicit FileSource(const char* _file);
+	explicit FileSource(const std::string& _file);
 	virtual void Read(std::string& str);
 
 private:

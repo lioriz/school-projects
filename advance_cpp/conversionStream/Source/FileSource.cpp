@@ -1,10 +1,8 @@
-#include <fstream>
-
 #include "FileSource.h"
 
-FileSource::FileSource(const char* _file)
+FileSource::FileSource(const std::string& _file)
 {						
-	m_file.open(_file, std::ifstream::in);
+	m_file.open(_file.c_str(), std::ifstream::in);
 }
 
 

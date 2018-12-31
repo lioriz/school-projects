@@ -1,6 +1,7 @@
 #ifndef __DESTFACTORY_H__
 #define __DESTFACTORY_H__
 
+#include <string>
 #include "DestinationI.h"
 
 class DestFactory
@@ -13,7 +14,7 @@ public:
 	}DestType;	
 	
 public:
-	DestinationI* GetDest(DestFactory::DestType _type, const char* _str) const;	
+	DestinationI* GetDest(DestFactory::DestType _type, const std::string& _str) const;	
 };
 
 

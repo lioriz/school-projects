@@ -1,8 +1,8 @@
 #include "FileDest.h"
 
-FileDest::FileDest(const char* _file)
+FileDest::FileDest(const std::string& _file)
 {
-	m_file.open(_file, std::fstream::out);
+	m_file.open(_file.c_str(), std::fstream::out);
 }
 
 void FileDest::Write(const std::string&  _str)

@@ -1,8 +1,8 @@
-#include "destFactory.h"
 #include "ScreanDest.h"
 #include "FileDest.h"
+#include "destFactory.h"
 
-DestinationI* DestFactory::GetDest(DestFactory::DestType _type, const char* _str) const
+DestinationI* DestFactory::GetDest(DestFactory::DestType _type, const std::string& _str) const
 {
 	DestinationI* dest;
 	

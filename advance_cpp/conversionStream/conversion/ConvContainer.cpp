@@ -1,13 +1,6 @@
-#include <typeinfo>
 #include <algorithm>
 
 #include "ConvContainer.h"
-#include "WordConversion.h"
-#include "CharAdvance.h"
-#include "CharConversion.h"
-#include "Lower.h"
-#include "Upper.h"
-
 
 class ContainerFunc
 {
@@ -32,16 +25,15 @@ void ContainerFunc::operator()(ConversionI* conver)
 //#################################################################################3
 
 
-void ConvContainer::AddConvertor(ConversionI* conver)
+void ConvContainer::PushBack(ConversionI* conver)
 {
-	if(typeid(*conver) == typeid(WordConversion))
-	{
-		m_container.push_back(conver);
-	}
-	else
-	{
- 		m_container.insert(m_container.begin(), conver);
-	}
+	m_container.push_back(conver);
+}
+
+
+void ConvContainer::Add(ConversionI* conver)
+{
+	m_container.insert(m_container.begin(), conver);
 }
 
 std::string ConvContainer::Convert(const std::string& _str)

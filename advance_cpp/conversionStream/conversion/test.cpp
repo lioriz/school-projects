@@ -104,18 +104,18 @@ UNIT(CONVCONTAINER)
 	ConvContainer cont;
 	std::string str;
 	
-	cont.AddConvertor(conv1);
+	cont.Add(conv1);
     
     str = cont.Convert("A B C A ");
     ASSERT_THAT(str == "B B C B ");
 
-	cont.AddConvertor(conv2);
+	cont.Add(conv2);
 	
 	str = cont.Convert("a b c a ");
     ASSERT_THAT(str == "B B C B ");
 
 
-	cont.AddConvertor(wConv);
+	cont.PushBack(wConv);
 	
 	str = cont.Convert(" testaa@@aa");
 	std::cout << str << std::endl;

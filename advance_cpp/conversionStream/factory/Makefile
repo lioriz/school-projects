@@ -27,7 +27,7 @@ LIB_OBJ=$(LIB_SRC:.cpp=.o)
 
 # The default command, compile all the sources
 $(TARGET): $(OBJECTS) libs
-	$(CC) $(OBJECTS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -l SOUR -l DEST -l CONVER -l FCT
+	$(CC) $(OBJECTS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -lCONVER -lDEST -lSOUR -lFCT
 
 #let's link library files into a static library
 libs: mklibs libFCT 
@@ -37,7 +37,7 @@ mklibs:
 	
 libFCT: $(LIB_OBJ) 
 	ar rcs $(LIB_PATH)/libFCT.a $(LIB_OBJ)
-	gcc -shared $(LIB_SRC) -I$(INC_DIR) -fPIC -o $(LIB_PATH)/libFCT.so
+	g++ -shared $(LIB_SRC) -I$(INC_DIR) -fPIC -o $(LIB_PATH)/libFCT.so
 
 # Built-in recipe for link("include" is MAKE command), include call "depends"
 

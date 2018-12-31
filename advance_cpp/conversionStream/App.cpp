@@ -53,30 +53,30 @@ void App::ConverInit(int argc, char* argv[])
                 break;
                 
             case 'w':
-            	m_convert.AddConvertor(cFact.GetConv(ConvertionFactory::WORD_CONVERTION, optarg)); 
+            	m_convert.Add(cFact.GetConv(ConvertionFactory::WORD_CONVERTION, optarg)); 
                 break;
                 
             case 'a':
-				m_convert.AddConvertor(cFact.GetConv(ConvertionFactory::CHAR_ADVANCE, optarg)); 
+				m_convert.Add(cFact.GetConv(ConvertionFactory::CHAR_ADVANCE, optarg)); 
                 break;
                 
             case 'c':
-                m_convert.AddConvertor(cFact.GetConv(ConvertionFactory::CHAR_CONVERSION, optarg)); 
+                m_convert.Add(cFact.GetConv(ConvertionFactory::CHAR_CONVERSION, optarg)); 
                 break;
                 
             case 'l':
-                 m_convert.AddConvertor(cFact.GetConv(ConvertionFactory::LOWER, "")); 
+                 m_convert.Add(cFact.GetConv(ConvertionFactory::LOWER, "")); 
                 break;
                 
             case 'u':
-                m_convert.AddConvertor(cFact.GetConv(ConvertionFactory::UPPER, "")); 
+                m_convert.Add(cFact.GetConv(ConvertionFactory::UPPER, "")); 
                 break;
                 
         }
     }
 }
 
-App::App(int argc, char* argv[])
+App::App(int argc, char* argv[]): m_t1("t1"), m_t2("t2")
 {
 	m_dest = 0;
 	m_source = 0;

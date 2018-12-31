@@ -27,7 +27,7 @@ LIB_OBJ=$(LIB_SRC:.cpp=.o)
 
 # The default command, compile all the sources
 $(TARGET): $(OBJECTS) libs
-	$(CC) $(OBJECTS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -l SOUR   
+	$(CC) $(OBJECTS) -o $(TARGET) -Wl,-rpath=$(LIB_PATH) -L$(LIB_PATH) -lSOUR   
 
 #let's link library files into a static library
 libs: mklibs libSOUR 
@@ -37,7 +37,7 @@ mklibs:
 	
 libSOUR: $(LIB_OBJ) 
 	ar rcs $(LIB_PATH)/libSOUR.a $(LIB_OBJ)
-	gcc -shared $(LIB_SRC) -I$(INC_DIR) -fPIC -o $(LIB_PATH)/libSOUR.so
+	g++ -shared $(LIB_SRC) -I$(INC_DIR) -fPIC -o $(LIB_PATH)/libSOUR.so
 
 # Built-in recipe for link("include" is MAKE command), include call "depends"
 

@@ -3,6 +3,10 @@
 
 #include <string>
 
+#include "destFactory.h"
+#include "ScreanDest.h"
+#include "FileDest.h"
+
 #include "ConversionI.h"
 
 class ConvertionFactory
