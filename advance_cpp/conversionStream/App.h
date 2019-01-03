@@ -5,9 +5,7 @@
 
 #include "SourceI.h"
 #include "DestinationI.h"
-#include "ConvContainer.h"
-#include "FileDest.h"
-#include "FileSource.h"
+#include "ConversionI.h"
 
 class App
 {
@@ -18,10 +16,8 @@ public:
 	
 private:
 	SourceI* m_source;
-	ConvContainer m_convert;
+	ConversionI* m_convert;
 	DestinationI* m_dest;
-	FileDest m_t1;
-	FileSource m_t2;
 	
 private:
 	void ConverInit(int argc, char* argv[]);

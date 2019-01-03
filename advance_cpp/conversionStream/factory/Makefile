@@ -36,8 +36,8 @@ mklibs:
 	mkdir -p $(LIB_PATH)
 	
 libFCT: $(LIB_OBJ) 
-	ar rcs $(LIB_PATH)/libFCT.a $(LIB_OBJ)
-	g++ -shared $(LIB_SRC) -I$(INC_DIR) -fPIC -o $(LIB_PATH)/libFCT.so
+#	ar rcs $(LIB_PATH)/libFCT.a $(LIB_OBJ)
+	g++ -shared $(LIB_SRC) -I$(INC_DIR) -g -fPIC -o $(LIB_PATH)/libFCT.so
 
 # Built-in recipe for link("include" is MAKE command), include call "depends"
 

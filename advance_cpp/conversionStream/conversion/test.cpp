@@ -13,24 +13,24 @@ UNIT(WORDCONVERSION)
 
     WordConversion wConv("AA", "");
     WordConversion wConv1("AA", "cc");
-    WordConversion wConv2("AA", "cccccccc");
+    WordConversion wConv2("lior", "izrael");
     
     std::string str;
-    
+
     str = wConv.Convert("ccc");
     ASSERT_THAT(str == "ccc"); 
-    
+
     str = wConv.Convert("AA");
     ASSERT_THAT(str == " "); 
-    
+
     str = wConv.Convert("AAAA");
     ASSERT_THAT(str == "  ");
-    
+
     str = wConv1.Convert("AAAA");
     ASSERT_THAT(str == "cccc");
-    
-    str = wConv2.Convert("AAAA");
-    ASSERT_THAT(str == "cccccccccccccccc");
+
+    str = wConv2.Convert("lior");
+    ASSERT_THAT(str == "izrael");
     
     str = wConv.Convert("cAAc");
     ASSERT_THAT(str == "c c");

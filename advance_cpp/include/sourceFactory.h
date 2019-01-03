@@ -15,7 +15,7 @@ public:
 	}SourceType;	
 	
 public:
-	SourceI* GetSource(SourceFactory::SourceType _type, const std::string& _str) const;	
+	static SourceI* GetSource(SourceFactory::SourceType _type, const std::string& _str);	
 };
 
 #endif //__SOURCEFACTORY_H__

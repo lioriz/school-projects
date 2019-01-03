@@ -2,7 +2,7 @@
 #include "KeybordSource.h"
 #include "sourceFactory.h"
 
-SourceI* SourceFactory::GetSource(SourceFactory::SourceType _type, const std::string& _str) const
+SourceI* SourceFactory::GetSource(SourceFactory::SourceType _type, const std::string& _str)
 {
 	SourceI* source;
 	

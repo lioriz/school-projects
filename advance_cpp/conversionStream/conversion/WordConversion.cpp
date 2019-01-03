@@ -25,6 +25,11 @@ m_str(_str)
 
 void Replace::operator()(char _c)
 {
+	if(m_index == m_str.size())
+	{
+		return;
+	}
+	
 	if(m_str.compare(m_index, m_from.size(), m_from) == 0)
 	{
 		m_str.replace(m_index, m_from.size(), m_to);
@@ -33,7 +38,7 @@ void Replace::operator()(char _c)
 		
 		return;
 	}
-	
+
 	++m_index;
 }
 

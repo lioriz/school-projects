@@ -22,8 +22,17 @@ void ContainerFunc::operator()(ConversionI* conver)
 	m_str = conver->Convert(m_str);
 }
 
+void DeleteFunc(ConversionI* conver)
+{
+	delete conver;
+}
+
 //#################################################################################3
 
+ConvContainer::~ConvContainer()
+{
+	for_each (m_container.begin(), m_container.end(), DeleteFunc);
+}
 
 void ConvContainer::PushBack(ConversionI* conver)
 {

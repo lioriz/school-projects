@@ -4,7 +4,7 @@
 class Uncopible
 {
 public:
-	Uncopible();
+	Uncopible() {};
 private:
 	Uncopible(const Uncopible& _copy);
 	Uncopible operator=(const Uncopible& _copy);

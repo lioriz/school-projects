@@ -7,7 +7,7 @@ TARGET = test.out
 # The compiler will be gcc("CC" is MAKE variable)
 CC = g++
 # The compiler flags will be... ("CFLAGS" is MAKE variable)
-CPPFLAGS = -ansi -pedantic -Wall -Werror -Wconversion -g -std=c++03
+CPPFLAGS = -ansi -pedantic -Wall -Werror -Wconversion -g -std=c++03 -fPIC
 # The debugger flags will be... ("LDFLAGS" is MAKE variable)
 LDFLAGS = -g
 
@@ -18,7 +18,7 @@ LIB_PATH = ../../LIB
 CPPFLAGS += -I$(INC_DIR)
 
 # All .c files in this directory are my sources
-SOURCES=test.cpp
+SOURCES=test.cpp WordConversion.cpp 
 LIB_SRC=WordConversion.cpp CharAdvance.cpp CharConversion.cpp ConvContainer.cpp IConversion.cpp Lower.cpp Upper.cpp
 
 # All .o files in this directory are my objects
@@ -32,12 +32,13 @@ $(TARGET): $(OBJECTS) libs
 #let's link library files into a static library
 libs: mklibs libCONVER 
 
+
 mklibs:
 	mkdir -p $(LIB_PATH)
 	
 libCONVER: $(LIB_OBJ) 
-	ar rcs $(LIB_PATH)/libCONVER.a $(LIB_OBJ)
-	g++ -shared $(LIB_SRC) -I$(INC_DIR) -fPIC -o $(LIB_PATH)/libCONVER.so
+#	ar rcs $(LIB_PATH)/libCONVER.a $(LIB_OBJ)
+	g++ -shared $(LIB_SRC) -I$(INC_DIR) -g -fPIC -o $(LIB_PATH)/libCONVER.so
 
 # Built-in recipe for link("include" is MAKE command), include call "depends"
 

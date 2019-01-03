@@ -14,7 +14,7 @@ public:
 	}DestType;	
 	
 public:
-	DestinationI* GetDest(DestFactory::DestType _type, const std::string& _str) const;	
+	static  DestinationI* GetDest(DestFactory::DestType _type, const std::string& _str);	
 };
 
 

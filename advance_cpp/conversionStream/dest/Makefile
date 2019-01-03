@@ -36,8 +36,8 @@ mklibs:
 	mkdir -p $(LIB_PATH)
 	
 libDEST: $(LIB_OBJ) 
-	ar rcs $(LIB_PATH)/libDEST.a $(LIB_OBJ)
-	g++ -shared $(LIB_SRC) -I$(INC_DIR) -fPIC -o $(LIB_PATH)/libDEST.so
+#	ar rcs $(LIB_PATH)/libDEST.a $(LIB_OBJ)
+	g++ -shared $(LIB_SRC) -I$(INC_DIR) -g -fPIC -o $(LIB_PATH)/libDEST.so
 
 # Built-in recipe for link("include" is MAKE command), include call "depends"
 
