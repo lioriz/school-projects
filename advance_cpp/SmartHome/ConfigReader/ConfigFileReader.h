@@ -1,0 +1,3 @@
+#ifndef __CONFIGFILEREADER_H__
+#define __CONFIGFILEREADER_H__
+#endif // __CONFIGFILEREADER_H__
