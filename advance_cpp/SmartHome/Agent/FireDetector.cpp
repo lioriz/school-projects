@@ -5,8 +5,6 @@
 
 #include "IServer.h"
 
-extern "C"
-
 IAgent* Create()
 {
 	return FireDetector::FCreate();

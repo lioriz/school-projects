@@ -6,8 +6,15 @@ FileSource::FileSource(const std::string& _file)
 }
 
 
-void FileSource::Read(std::string& str)
+bool FileSource::Read(std::string& str)
 {
 	std::getline(m_file, str);
+	
+	if(m_file.fail())
+	{
+		return false;
+	} 
+	
+	return true;
 }
 

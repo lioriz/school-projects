@@ -2,3 +2,6 @@
 
 Processor::~Processor()
 {}
+
+Processor::Processor()
+{}

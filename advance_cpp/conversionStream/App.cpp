@@ -78,10 +78,9 @@ void App::AppConvert()
 {
 	std::string str;
 	
-	do
+	while(m_source->Read(str))
 	{
-		m_source->Read(str);
 		str = m_convert->Convert(str);
 		m_dest->Write(str);
-	}while(str != "");
+	}
 }

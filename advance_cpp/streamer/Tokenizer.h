@@ -7,14 +7,14 @@
 class Tokenizer
 {
 	public:
-		virtual ~Tokenizer();
 		Tokenizer(const std::string& _delimiter);
-		
-		virtual std::string GetToken(); 
+		void Init(const std::string& _str);
+		bool GetToken(std::string& buff); 
 		
 	private:
 	
 		std::string 				m_delimiter;
+		std::string					m_str;
 		std::string::size_type		m_begin;
 		std::string::size_type		m_end;
 

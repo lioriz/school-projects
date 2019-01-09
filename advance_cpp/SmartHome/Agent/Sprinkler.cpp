@@ -9,19 +9,30 @@ IAgent* Create()
 	return Sprinkler::SCreate();
 }
 
-
-bool Sprinkler::Init(const AgentConfig& config, IServer* server)
+bool Sprinkler::Config(const std::string& configStr)
 {
-	std::cout << "Sprinkler::Init" << std::endl;
-	
 	return true;
 }
-
-extern "C" IAgent* Sprinkler::SCreate()
-{
-	Sprinkler* spr = new Sprinkler;
 	
-	return spr;
+
+// to init the config line must be "type.floor.room.type.floor.room..."
+bool Sprinkler::Init(const AgentConfig& config, IServer* server)
+{
+	std::cout << "Sprinkler::Init" << std::endl; //debug
+	
+	m_iD = config.m_id;
+	m_type = config.m_type;
+	m_room = config.m_room;
+	m_floor = config.m_floor;
+	m_log = config.m_log;
+	m_server = server;	
+	
+	return Config(config.m_configData);
+}
+
+IAgent* Sprinkler::SCreate()
+{
+	return new Sprinkler;
 }
 
 void Sprinkler::Destroy()

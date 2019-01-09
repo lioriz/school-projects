@@ -7,16 +7,12 @@
 
 typedef IAgent* (*create)();
 
-//config line: id|room|floor|type|log|config
-IAgent* AgentFactory::AgentCreate(const std::string& config)
+bool AgentConfigFill(const std::string& config, AgentConfig& agConfig)
 {
 	size_t begin = 0, end = 0;
 	int count = 0;
-	AgentConfig agConfig;
 	std::string configStr;
-	create createFunc;
-	void* handle;
-	
+
   	while(end != std::string::npos)
 	{
 		end = config.find_first_of("|", begin + 1);
@@ -31,11 +27,29 @@ IAgent* AgentFactory::AgentCreate(const std::string& config)
 			configStr = config.substr(begin, end - begin);
 		}
 		
-		agConfig.Init(configStr, count);
+		if(agConfig.Init(configStr, count) == false)
+		{
+			return false;
+		}
 		
 		begin = end + 1;
 		
 		++count;
+	}
+	
+	return true;
+}
+
+//config line: id|room|floor|type|log|config
+IAgent* AgentFactory::AgentCreate(const std::string& config, IServer* server)
+{
+	AgentConfig agConfig;
+	create createFunc;
+	void* handle;
+	
+	if(!server || AgentConfigFill(config, agConfig) == false)
+	{
+		return 0;
 	}
 	
 	std::string typePath = agConfig.m_type;

@@ -19,7 +19,7 @@ LIB_PATH=../LIB
 CPPFLAGS+=-I$(INC_DIR) 
 
 # All .c files in this directory are my sources
-SOURCES= Test.cpp Age
+SOURCES= Test.cpp AgentFactory.cpp ../Server/Server.cpp AgentConfig.cpp
 
 # All .o files in this directory are my objects
 OBJECTS=$(SOURCES:.cpp=.o)

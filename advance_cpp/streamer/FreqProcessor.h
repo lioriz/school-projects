@@ -4,21 +4,20 @@
 #include <string>
 #include <map> 
 
+#include "Processor.h"
 #include "Tokenizer.h"
 
-class FreqProcessor
+class FreqProcessor: public Processor
 {
 	public:
-		virtual ~FreqProcessor();
-		FreqProcessor(const Tokenizer& _token);
+		FreqProcessor(Tokenizer& _token);
 		
 		virtual void Process(const std::string& _str);
-		virtual void Clean();
 		virtual void printBest(int _num) const;
 		
 	private:
 		
-		const Tokenizer&						m_tok;
+		Tokenizer&				m_tok;
 		std::map<std::string, int> 		m_words;
 };
 

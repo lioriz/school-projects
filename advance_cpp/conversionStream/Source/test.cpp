@@ -12,12 +12,10 @@ UNIT(FILESOURCE)
     FileSource sFile("test.txt");
     std::string str;
     
-    do
+    while(sFile.Read(str))
     {
-    	sFile.Read(str);	
     	std::cout << str << std::endl;
     }
-    while(str != "");
     
     ASSERT_THAT(str == "");  
 
@@ -28,13 +26,13 @@ UNIT(KEYBORDSOURCE)
     KeybordSource key;
     std::string str;
     
-    do
+    std::cout << "enter line" << std::endl;
+    
+    while(key.Read(str))
     {
-    	std::cout << "enter line" << std::endl;
-    	key.Read(str);	
     	std::cout << str << std::endl;
+    	std::cout << "enter line" << std::endl;
     }
-    while(str != "");
     
     ASSERT_THAT(str == "");  
 

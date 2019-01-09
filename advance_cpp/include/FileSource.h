@@ -10,7 +10,7 @@ class FileSource: public SourceI//, private Uncopible
 {
 public:
 	explicit FileSource(const std::string& _file);
-	virtual void Read(std::string& str);
+	virtual bool Read(std::string& str);
 
 private:
 	std::ifstream m_file;

@@ -3,6 +3,7 @@
 
 #include <istream>
 #include <string> 
+#include "Processor.h"
 
 using namespace std;
 
@@ -10,15 +11,14 @@ class Streamer
 {
 	public:
 		
-		virtual ~Streamer();
-		Streamer(const istream& _stream, const Processor& _pro);
+		Streamer(istream& _stream, Processor& _pro);
 		
-		virtual string load() const;
+		void load(std::string& buff);
 		
 	private:
 	
-		const istream&     	m_stream;
-		const Processor&	m_pro;
+		istream&    m_stream;
+		Processor&	m_pro;
 };
 
 #endif // __STREAMER_H__

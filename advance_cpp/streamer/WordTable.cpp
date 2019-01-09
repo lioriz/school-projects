@@ -7,25 +7,20 @@
 
 int main()
 {
-	std::ifstream file("test.txt", std::ifstream::in);
+	std::ifstream file("file.txt", std::ifstream::in);
 	if(file.fail())
 	{
 		return -1;
 	}
 	
-	std::string delimiters(" \t\n,./!-_");
-	Tokenizer* tok = new Tokenizer(delimiters);
-	FreqProcessor* pro = new FreqProcessor(tok);
+	std::string buff, delimiters(" \t\n,./!-_()[]{}\"\\0123456789");
+	Tokenizer tok(delimiters);
+	FreqProcessor pro(tok);
 	Streamer stream(file, pro);
 	
-	stream.load();
+	stream.load(buff);
 	
 	pro.printBest(10);	
-	
-	
-	delete tok;
-	delete pro;
-		
 	
 	return 0;
 }

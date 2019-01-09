@@ -5,16 +5,21 @@
 #include "AgentFactory.h"
 #include "IAgent.h"
 #include "ABCAgent.h"
-
+#include "Server.h"
 
 
 UNIT(Agent)
+	
+	Server server;
 
-    IAgent* agent = AgentFactory::AgentCreate("id|room|floor|Sprinkler|log|config");
+    IAgent* agent1 = AgentFactory::AgentCreate("id|room|floor|Sprinkler|log|config", &server);
+	
+	IAgent* agent2 = AgentFactory::AgentCreate("id|room|floor|FireDetector|log|config", &server);
 
-    ASSERT_THAT(agent != 0);
+    ASSERT_THAT(agent1 != 0);
     
-    agent->Connect();
+    agent1->Connect();
+    agent2->Connect();
 
 END_UNIT
 
