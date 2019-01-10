@@ -7,7 +7,7 @@ class Server: public IServer
 {
 public:
 	virtual bool Publish(Event event);
-	virtual bool Subscribe(IAgent* agent, EventKey key);
+	virtual bool Subscribe(IAgent* agent, const EventKey& key);
 };
 
 #endif // __SERVER_H__

@@ -70,6 +70,8 @@ IAgent* AgentFactory::AgentCreate(const std::string& config, IServer* server)
 
 	IAgent* agent = createFunc();
 	
+	agent->Init(agConfig, server);
+	
 	return agent;
 }
 

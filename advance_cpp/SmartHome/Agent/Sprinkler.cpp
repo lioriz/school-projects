@@ -9,8 +9,62 @@ IAgent* Create()
 	return Sprinkler::SCreate();
 }
 
+bool GetNextWord(size_t& begin, size_t& end, const std::string& configStr, std::string& word)
+{
+	if(end == std::string::npos)
+	{
+		return false;
+	}
+	
+	end = configStr.find_first_of(".", begin);
+	
+	if(end == std::string::npos)
+	{
+		word = configStr.substr(begin);
+	}
+	
+	word = configStr.substr(begin, end - begin);
+	
+	begin = end + 1;
+	
+	return true;
+}
+
 bool Sprinkler::Config(const std::string& configStr)
 {
+	EventKey key;
+	std::string word;
+	size_t begin = 0, end = 0;
+	
+	while(1)
+	{
+		if(!GetNextWord(begin, end, configStr, word))
+		{
+			break;
+		}
+		
+		key.m_type = word;
+		
+		if(!GetNextWord(begin, end, configStr, word))
+		{
+			break;
+		}
+		
+		key.m_floor = word;
+		
+		if(!GetNextWord(begin, end, configStr, word))
+		{
+			break;
+		}
+		
+		key.m_room = word;
+		
+		if(m_server->Subscribe(this, key) == false)
+		{
+			return false;
+		}
+	}
+	
 	return true;
 }
 	
@@ -43,14 +97,21 @@ void Sprinkler::Destroy()
 
 bool Sprinkler::Connect()
 {
-	std::cout << "Sprinkler::Connect" << std::endl;
+	std::cout << "Sprinkler::Connect" << std::endl; //debug
 		
 	return true;
 }
 
 bool Sprinkler::HandleEvent(Event event)
 {
-	std::cout << "Sprinkler::HandleEvent" << std::endl;
+	std::cout << "Sprinkler::HandleEvent" << std::endl; //debug
+	std::cout << event.m_time << " " << event.m_data << " " << event.m_key.m_type << " " << event.m_key.m_floor << " " << event.m_key.m_room << std::endl; //debug
 		
 	return true;
 }
+
+
+
+
+
+

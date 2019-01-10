@@ -7,11 +7,6 @@
 class Event
 {
 public:
-	Event();
-	Event(const Event& event);
-	Event operator=(const Event& event);
-	
-public:
     std::string     m_time;
     std::string     m_data;
 	EventKey    	m_key;

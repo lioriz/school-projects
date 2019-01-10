@@ -19,15 +19,23 @@ LIB_PATH=../LIB
 CPPFLAGS+=-I$(INC_DIR) 
 
 # All .c files in this directory are my sources
-SOURCES= Test.cpp AgentFactory.cpp ../Server/Server.cpp AgentConfig.cpp
+SOURCES= Test.cpp 
+LIB_SRC= AgentFactory.cpp AgentConfig.cpp
 
 # All .o files in this directory are my objects
 OBJECTS=$(SOURCES:.cpp=.o)
-
+LIB_OBJ=$(LIB_SRC:.cpp=.o)
 # The default command, compile all the sources
-$(TARGET): $(OBJECTS) lib
-	$(CC) $(OBJECTS) -o $(TARGET)  -ldl   
+$(TARGET): $(OBJECTS) libs
+	$(CC) $(OBJECTS) -o $(TARGET) -L$(LIB_PATH) -lSMART -ldl
 
+libs: mklibs libSMART 
+
+mklibs:
+	mkdir -p $(LIB_PATH)
+	
+libSMART: $(LIB_OBJ) 
+	ar rcs $(LIB_PATH)/libSMART.a $(LIB_OBJ)
 
 
 # Built-in recipe for link("include" is MAKE command), include call "depends"
@@ -40,8 +48,8 @@ depends:
 	$(CC) -MM $(SOURCES) -I$(INC_DIR) $(LIB_SRC) > depends
 
 lib:
-	g++ -shared Sprinkler.cpp -I$(INC_DIR) -g -fPIC -o $(LIB_PATH)/libSprinkler.so
-	g++ -shared FireDetector.cpp -I$(INC_DIR) -g -fPIC -o $(LIB_PATH)/libFireDetector.so
+	$(CC) -shared Sprinkler.cpp -I$(INC_DIR) -g -fPIC -o $(LIB_PATH)/libSprinkler.so
+	$(CC) -shared FireDetector.cpp -I$(INC_DIR) -g -fPIC -o $(LIB_PATH)/libFireDetector.so
 
 clean:
 	-rm $(TARGET) *.o depends

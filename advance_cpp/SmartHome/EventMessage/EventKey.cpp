@@ -1,0 +1,33 @@
+#include "EventKey.h"
+
+bool EventKey::operator<(const EventKey& event)  const
+{
+	if(m_type != event.m_type)
+	{
+		return m_type < event.m_type;
+	}	
+	
+	if(m_floor != event.m_floor)
+	{
+		return m_floor < event.m_floor;
+	}	
+	
+	if(m_room != event.m_room)
+	{
+		return m_room < event.m_room;
+	}	
+	
+	return false;
+}
+
+bool EventKey::operator==(const EventKey& event)
+{
+	if(m_type  != event.m_type  ||
+	   m_floor != event.m_floor ||
+	   m_room  != event.m_room    )
+	{
+		return false;
+	}	
+	
+	return true;
+}

@@ -6,10 +6,8 @@
 class EventKey
 {
 public:
-	EventKey();
-	EventKey(const EventKey& event);
-	EventKey operator=(const EventKey& event);
-	bool operator<(const EventKey& event);
+	bool operator<(const EventKey& event) const;
+	bool operator==(const EventKey& event);
 	
 public:
     std::string  m_type;
