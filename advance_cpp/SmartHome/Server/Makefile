@@ -26,7 +26,7 @@ OBJECTS=$(SOURCES:.cpp=.o)
 LIB_OBJ=$(LIB_SRC:.cpp=.o)
 # The default command, compile all the sources
 $(TARGET): $(OBJECTS) libs
-	$(CC) $(OBJECTS) -o $(TARGET) -L$(LIB_PATH) -lSMART
+	$(CC) $(OBJECTS) -o $(TARGET) -L$(LIB_PATH) -lSMART -ldl
 
 #let's link library files into a static library
 libs: mklibs libSMART 

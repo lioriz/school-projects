@@ -13,7 +13,7 @@ class EventHandler
 public:
 	bool PublishEvent( const Event& event );
 	bool Add( IAgent* agent, const EventKey& key );
-	bool Remove( IAgent* agent );
+//	bool Remove( IAgent* agent );
 	
 private:
 	std::map<EventKey, std::vector<IAgent*> >	m_eventMap;

@@ -43,21 +43,21 @@ bool Sprinkler::Config(const std::string& configStr)
 			break;
 		}
 		
-		key.m_type = word;
+		key.SetType(word);
 		
 		if(!GetNextWord(begin, end, configStr, word))
 		{
 			break;
 		}
 		
-		key.m_floor = word;
+		key.SetFloor(word);
 		
 		if(!GetNextWord(begin, end, configStr, word))
 		{
 			break;
 		}
 		
-		key.m_room = word;
+		key.SetRoom(word);
 		
 		if(m_server->Subscribe(this, key) == false)
 		{
@@ -105,7 +105,7 @@ bool Sprinkler::Connect()
 bool Sprinkler::HandleEvent(Event event)
 {
 	std::cout << "Sprinkler::HandleEvent" << std::endl; //debug
-	std::cout << event.m_time << " " << event.m_data << " " << event.m_key.m_type << " " << event.m_key.m_floor << " " << event.m_key.m_room << std::endl; //debug
+	std::cout << event.GetTime() << " " << event.GetData() << " " << (event.GetKey()).GetType() << " " << (event.GetKey()).GetFloor() << " " << (event.GetKey()).GetRoom() << std::endl; //debug
 		
 	return true;
 }

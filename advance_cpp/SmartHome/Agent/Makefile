@@ -36,7 +36,8 @@ mklibs:
 	
 libSMART: $(LIB_OBJ) 
 	ar rcs $(LIB_PATH)/libSMART.a $(LIB_OBJ)
-
+	$(CC) -shared Sprinkler.cpp -I$(INC_DIR) -g -fPIC -o $(LIB_PATH)/libSprinkler.so
+	$(CC) -shared FireDetector.cpp -I$(INC_DIR) -g -fPIC -o $(LIB_PATH)/libFireDetector.so
 
 # Built-in recipe for link("include" is MAKE command), include call "depends"
 
@@ -46,10 +47,6 @@ include depends
 # In the next time, if there where no changes in the h.files thet are needed, the depends file will be exist so the include will go to the file instead of build new one. 
 depends:
 	$(CC) -MM $(SOURCES) -I$(INC_DIR) $(LIB_SRC) > depends
-
-lib:
-	$(CC) -shared Sprinkler.cpp -I$(INC_DIR) -g -fPIC -o $(LIB_PATH)/libSprinkler.so
-	$(CC) -shared FireDetector.cpp -I$(INC_DIR) -g -fPIC -o $(LIB_PATH)/libFireDetector.so
 
 clean:
 	-rm $(TARGET) *.o depends

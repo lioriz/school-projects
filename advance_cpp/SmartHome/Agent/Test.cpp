@@ -21,6 +21,9 @@ UNIT(Agent)
     
     ASSERT_THAT(agent1->Connect());
     ASSERT_THAT(agent2->Connect());
+    
+    agent1->Destroy();
+    agent2->Destroy();
 
 END_UNIT
 

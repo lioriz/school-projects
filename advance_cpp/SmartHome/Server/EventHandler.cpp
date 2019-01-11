@@ -30,9 +30,9 @@ bool EventHandler::PublishEvent( const Event& event )
 {
 	std::map<EventKey, std::vector<IAgent*> >::iterator it;
 	
-	it = m_eventMap.find( event.m_key );
+	it = m_eventMap.find( event.GetKey() );
   	
-  	if( it != m_eventMap.end() )
+  	if( it == m_eventMap.end() )
   	{
 		return false;
   	}
@@ -48,4 +48,6 @@ bool EventHandler::Add( IAgent* agent, const EventKey& key )
 	
 	return true;
 }
-//bool Remove( IAgent* agent );
+
+//bool Remove( IAgent* agent )
+		

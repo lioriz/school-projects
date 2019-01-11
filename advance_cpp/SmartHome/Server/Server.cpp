@@ -9,6 +9,6 @@ bool Server::Publish( Event event )
 
 bool Server::Subscribe( IAgent* agent, const EventKey& key )
 {
-	std::cout << key.m_type << " " << key.m_floor << " " << key.m_room << std::endl;  //debug
+	std::cout << key.GetType() << " " << key.GetFloor() << " " << key.GetRoom() << std::endl;  //debug
 	return true;
 }

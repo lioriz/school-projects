@@ -1,5 +1,12 @@
 #include "EventKey.h"
 
+EventKey::EventKey(const std::string& type, const std::string& floor, const std::string& room)
+{
+	m_type = type;
+	m_floor = floor;
+	m_room = room;
+}
+
 bool EventKey::operator<(const EventKey& event)  const
 {
 	if(m_type != event.m_type)
