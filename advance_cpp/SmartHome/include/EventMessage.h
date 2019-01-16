@@ -1,18 +1,19 @@
 #ifndef __EVENTMESSAGE_H__
 #define __EVENTMESSAGE_H__
 
-#include "TheTime.h"
+#include <string>
+
+#include "Event.h"
 
 class EventMessage
 {
 public:
-	EventMessage();
+	bool Init(const std::string& path, int id);
 	bool Send(const Event& event);
 	bool Receive(Event& event);
 	
 private:
 	int m_msid;
-	TheTime m_time;
 };
 
 #endif // __EVENTMESSAGE_H__

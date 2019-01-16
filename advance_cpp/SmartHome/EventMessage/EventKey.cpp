@@ -1,4 +1,5 @@
 #include "EventKey.h"
+#include <iostream>
 
 EventKey::EventKey(const std::string& type, const std::string& floor, const std::string& room)
 {
@@ -27,7 +28,7 @@ bool EventKey::operator<(const EventKey& event)  const
 	return false;
 }
 
-bool EventKey::operator==(const EventKey& event)
+bool EventKey::operator==(const EventKey& event) const
 {
 	if(m_type  != event.m_type  ||
 	   m_floor != event.m_floor ||
@@ -37,4 +38,21 @@ bool EventKey::operator==(const EventKey& event)
 	}	
 	
 	return true;
+}
+
+bool EventKey::operator!=(const EventKey& event) const
+{
+	if(m_type  != event.m_type  ||
+	   m_floor != event.m_floor ||
+	   m_room  != event.m_room    )
+	{
+		return true;
+	}	
+	
+	return false;
+}
+
+void EventKey::Print()
+{
+	std::cout << m_type << " " << m_floor << " " << m_room << std::endl;
 }

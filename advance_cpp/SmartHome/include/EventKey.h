@@ -10,7 +10,8 @@ public:
 	EventKey(const std::string& type, const std::string& floor, const std::string& room);
 	
 	bool operator<(const EventKey& event) const;
-	bool operator==(const EventKey& event);
+	bool operator==(const EventKey& event) const;
+	bool operator!=(const EventKey& event) const;
 	
 	inline const std::string& GetType() 	const;
 	inline const std::string& GetFloor() 	const;
@@ -19,6 +20,8 @@ public:
 	inline void SetType(const std::string& type);
 	inline void SetFloor(const std::string& floor);
 	inline void SetRoom(const std::string& room);
+	
+	void Print();
 	
 private:
     std::string  m_type;

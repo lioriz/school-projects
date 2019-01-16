@@ -9,11 +9,15 @@ class Event
 public:
 	inline const std::string& GetTime() 	const;
 	inline const std::string& GetData() 	const;
-	inline const EventKey&    GetKey() 	const;
+	inline const EventKey&    GetKey()  	const;
 	
 	inline void SetTime(const std::string& time);
 	inline void SetData(const std::string& data);
 	inline void SetKey(const EventKey& key);
+
+	bool operator==(const Event& event) const;
+	
+	void Print();
 
 private:
     std::string     m_time;

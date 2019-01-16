@@ -5,11 +5,11 @@ TARGET = test.out
 # General compilation flags
 
 # The compiler will be gcc("CC" is MAKE variable)
-CC = g++
+CC = g++ -pthread
 # The compiler flags will be... ("CFLAGS" is MAKE variable)
 CPPFLAGS = -ansi -pedantic -Wall -Werror -g
 # The debugger flags will be... ("LDFLAGS" is MAKE variable)
-LDFLAGS = -g
+LDFLAGS = -g 
 
 # Include directory
 
@@ -20,7 +20,7 @@ CPPFLAGS+=-I$(INC_DIR)
 
 # All .c files in this directory are my sources
 SOURCES= Test.cpp 
-LIB_SRC= EventKey.cpp
+LIB_SRC= EventKey.cpp EventMessage.cpp Event.cpp
 
 # All .o files in this directory are my objects
 OBJECTS=$(SOURCES:.cpp=.o)

@@ -10,7 +10,10 @@
 
 UNIT(Agent)
 	
-	Server server;
+	EventHandler handler; 
+	EventMessage mesage;
+	
+	Server server (&handler, &mesage);
 
     IAgent* agent1 = AgentFactory::AgentCreate("id|room|floor|Sprinkler|log|a.1.2.b.2.3", &server);
 	

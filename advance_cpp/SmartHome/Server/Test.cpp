@@ -3,6 +3,7 @@
 #include "mu_test.h" 
 
 #include "EventHandler.h"
+#include "EventMessage.h"
 #include "Server.h"
 #include "IAgent.h"
 #include "AgentFactory.h"
@@ -17,7 +18,8 @@ void EventInit(Event& event, const std::string& time, const std::string& data, c
 UNIT( eventhandler )
 	
 	EventHandler handl;
-	Server server( &handl );
+	EventMessage mesage;
+	Server server( &handl, &mesage );
 	
 	IAgent* ag1 = AgentFactory::AgentCreate("id|room|floor|Sprinkler|log|config", &server);
 	IAgent* ag2 = AgentFactory::AgentCreate("id|room|floor|Sprinkler|log|config", &server);
@@ -55,8 +57,9 @@ END_UNIT
 
 UNIT( server )
 
+	EventMessage mesage;
 	EventHandler handl;
-	Server server( &handl );
+	Server server( &handl, &mesage );
 	
 	IAgent* ag1 = AgentFactory::AgentCreate("id|room|floor|Sprinkler|log|config", &server);
 	IAgent* ag2 = AgentFactory::AgentCreate("id|room|floor|Sprinkler|log|config", &server);

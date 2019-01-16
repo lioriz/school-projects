@@ -12,8 +12,13 @@ public:
 	virtual bool Init(const AgentConfig& config, IServer* server);
 	virtual bool Connect();
 	virtual bool HandleEvent(Event event);
+	void Stop();
 
 	static IAgent* FCreate();
+
+private:
+	IServer* m_server;
+	bool m_run;
 };
 
 extern "C"
