@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "ThreadPool.h"
 #include "IAgent.h"
 
 class Server;
@@ -19,6 +20,7 @@ public:
 private:
 	Server* m_server;
 	std::vector<IAgent*> m_agentContainer;
+	ThreadPool m_pool;
 };
 
 #endif // __SMARTHOME_H__

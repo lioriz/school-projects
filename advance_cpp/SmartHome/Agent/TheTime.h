@@ -39,7 +39,7 @@ void TheTime::SetTime()
 
 int TheTime::GetYear() const      {return m_time->tm_year + 1900;}
 int TheTime::GetMonth() const     {return m_time->tm_mon + 1;}
-int TheTime::GetDay() const       {return m_time->tm_yday;}
+int TheTime::GetDay() const       {return m_time->tm_yday + 1;}
 int TheTime::GetHour() const      {return m_time->tm_hour;}
 int TheTime::GetMin() const       {return m_time->tm_min;}
 int TheTime::GetSec() const       {return m_time->tm_sec;}
@@ -54,6 +54,8 @@ void TheTime::SetSec(int _sec)   {m_time->tm_sec = _sec;}
 void TheTime::GetTime(std::string& time)
 {
 	std::ostringstream ostr;
+	
+	SetTime();
 	
 	ostr << "Date: " << m_time->tm_yday << "." << m_time->tm_mon + 1 << "." << m_time->tm_year + 1900 << " Time: " << m_time->tm_hour << ":" << m_time->tm_min << ":" << m_time->tm_sec << std::endl;
 

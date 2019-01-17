@@ -27,7 +27,7 @@ OBJECTS=$(SOURCES:.cpp=.o)
 LIB_OBJ=$(LIB_SRC:.cpp=.o)
 # The default command, compile all the sources
 $(TARGET): $(OBJECTS) libs
-	$(CC) $(OBJECTS) -o $(TARGET) -L$(LIB_PATH) -lSMART -ldl
+	$(CC) $(OBJECTS) -o $(TARGET) -L$(LIB_PATH) -lSMART -ldl -pthread 
 
 libs: mklibs libSMART 
 

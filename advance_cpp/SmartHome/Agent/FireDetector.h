@@ -10,9 +10,9 @@ class FireDetector: public ABCAgent
 public:
 	virtual void Destroy();
 	virtual bool Init(const AgentConfig& config, IServer* server);
-	virtual bool Connect();
+	virtual bool Run();
+	virtual void Stop();
 	virtual bool HandleEvent(Event event);
-	void Stop();
 
 	static IAgent* FCreate();
 

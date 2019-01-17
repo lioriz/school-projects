@@ -8,7 +8,8 @@ class Sprinkler: public ABCAgent
 {
 public:
 	virtual void Destroy();
-	virtual bool Connect();
+	virtual bool Run();
+	virtual void Stop();
 	virtual bool HandleEvent(Event event);
 	virtual bool Init(const AgentConfig& config, IServer* server);// to init the config line must be "type.floor.room.type.floor.room..."
 

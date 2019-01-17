@@ -1,8 +1,17 @@
+#include <algorithm>
+
 #include "ThreadPool.h"
 
-//	int pthread_create(pthread_t *thread, const pthread_attr_t *attr, void *(*start_routine) (void *), void *arg);
-//	int pthread_join(pthread_t thread, void **retval);
-//	int pthread_cancel(pthread_t thread);
+void JoinFunc(pthread_t thread)
+{
+	pthread_join(thread, NULL);
+}
+
+void CancelFunc(pthread_t thread)
+{
+	pthread_cancel(thread);
+}
+
 
 bool ThreadPool::Run(void *(*start_routine)(void *), void *arg)
 {
@@ -22,20 +31,12 @@ void ThreadPool::Cancel()
 {
 	std::vector<pthread_t>::iterator it;
 	
-	for(it = m_thread.begin() ; it != m_thread.end() ; ++it)
-	{
-		pthread_cancel(*it);
-	}
+	for_each(m_thread.begin(), m_thread.end(), CancelFunc);
 }
 
 void ThreadPool::Join()
 {
 	std::vector<pthread_t>::iterator it;
 	
-	for(it = m_thread.begin() ; it != m_thread.end() ; ++it)
-	{
-		pthread_join(*it, NULL);
-	}
+	for_each(m_thread.begin(), m_thread.end(), JoinFunc);
 }
-
-//	std::vector<pthread_t> m_thread

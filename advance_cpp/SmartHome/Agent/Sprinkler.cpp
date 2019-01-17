@@ -94,8 +94,11 @@ void Sprinkler::Destroy()
 	delete this;
 }
 
+void Sprinkler::Stop()
+{
+}
 
-bool Sprinkler::Connect()
+bool Sprinkler::Run()
 {
 	std::cout << "Sprinkler::Connect" << std::endl; //debug
 		

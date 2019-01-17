@@ -1,5 +1,6 @@
 #include "FireDetector.h"
 
+#include <unistd.h>
 #include <signal.h>
 #include <iostream> //debug
 
@@ -61,7 +62,7 @@ bool FireDetector::Init(const AgentConfig& config, IServer* server)
 	return true;
 }
 
-bool FireDetector::Connect()
+bool FireDetector::Run()
 {
 	struct sigaction sa;
 	
@@ -77,6 +78,7 @@ bool FireDetector::Connect()
 	
 	while(m_run)
 	{
+		sleep(1);
 		if(got_usr2)
 		{
 			m_server->Publish(event);
