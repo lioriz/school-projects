@@ -218,6 +218,14 @@ const T* SharedPtr<T>::operator->() const
 	std::cout<<"inside const operator->\n";
 	return m_refCount.operator->();
 }
+
+void swap(SharedPtr<int>& a, SharedPtr<int>& b)
+{
+	int tmp = *a;
+	*a = *b;
+	*b = tmp;
+}
+
 int main()
 {
 	i = 0;
@@ -229,7 +237,12 @@ int main()
 	NUM; *ptr3 = 7;
 	NUM; const int a = *ptr3;
 	NUM; const int b = *ptr2;
+	NUM; SharedPtr<int> c = new int(100);
+	NUM; SharedPtr<int> d = new int(200);
+	NUM; swap(c, d);
+	NUM;std::cout<<*c<<" "<<*d<<std::endl;
 	NUM;
+	
 	return 0;
 	/*
 	*/
