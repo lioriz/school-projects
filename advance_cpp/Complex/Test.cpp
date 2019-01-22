@@ -7,6 +7,7 @@ int main()
 	Complex<double> comp2(2.0, 2.0);
 	Complex<double> tmp;
 	double abs;
+	Complex<double> f = 5.0;
 
 	tmp = comp1 + comp2;	
 	std::cout<<tmp<<std::endl;
@@ -25,6 +26,22 @@ int main()
 	
 	tmp = comp1.Norm();	
 	std::cout<<tmp<<std::endl;
+	
+	tmp = 10.0 + comp1;	
+	std::cout<<tmp<<std::endl;
+	
+	tmp = comp1 + 10.0;	
+	std::cout<<tmp<<std::endl;
+	tmp = comp1 - 10;	
+	std::cout<<tmp<<std::endl;
+	
+	tmp = comp1 * 10;	
+	std::cout<<tmp<<std::endl;
+	
+	tmp = comp1 / 10;	
+	std::cout<<tmp<<std::endl;
+/*
+*/	
 	
 	return 0;
 }

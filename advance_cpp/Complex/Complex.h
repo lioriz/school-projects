@@ -7,6 +7,8 @@ class Complex
 {
 public:
 	Complex(const T& real  = 0, const T& img  = 0);
+	//Complex(const T& real, const T& img);
+	//Complex(const T& real  = 0);
 	
 	const T& GetReal() const;
 	const T& GetImg() const;
@@ -27,11 +29,43 @@ public:
 	
 	double Abs() const;
 	Complex Norm() const;
+
+friend Complex<T> operator+(Complex<T> first, const Complex<T>& second)
+{
+	return first += second;
+}
+
+friend Complex<T> operator-(Complex<T> first, const Complex<T>& second)
+{
+	return first -= second;
+}
+
+friend Complex<T> operator*(Complex<T> first, const Complex<T>& second)
+{
+	return first *= second;
+}
+
+friend Complex<T> operator/(Complex<T> first, const Complex<T>& second)
+{
+	return first /= second;
+}
 	
 private:
 	T m_real;
 	T m_img;
 };
+/*
+template<class T>
+Complex<T>::Complex(const T& real): m_real(real), m_img(0)
+{
+}
+
+template<class T>
+operator Complex<T>(T t)
+{
+	return Complex<T>(t);
+}
+
 
 template<class T>
 Complex<T> operator+(Complex<T> first, const Complex<T>& second)
@@ -56,12 +90,12 @@ Complex<T> operator/(Complex<T> first, const Complex<T>& second)
 {
 	return first /= second;
 }
-
+*/
 template<class T>
 Complex<T>::Complex(const T& real, const T& img)
+: m_real(real)
+, m_img(img)
 {
-	m_real = real;
-	m_img = img;
 }
 	
 
@@ -195,7 +229,12 @@ template<class T>
 std::ostream& operator<<(std::ostream& _os, Complex<T>& comp)
 {
 
-    _os << comp.GetReal() << " + i * " << comp.GetImg();
+    _os << comp.GetReal();
+    
+    if(comp.GetImg())
+    {
+		_os << " + " << comp.GetImg() << "i";
+    }
 
     return _os;
 } 
