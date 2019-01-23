@@ -48,7 +48,7 @@ public:
 		draw();
 		Color::setColor(Color::DEFAULT);
 	}
-	
+			
 	virtual void scale(double f = 1) { 
 		std::printf("Shape::scale(%f)\n", f);
 	}
@@ -91,7 +91,7 @@ public:
 	void draw() const { 
 		std::printf("Circle::draw()  - %d, r:%f\n", m_id, m_radius);
 	}
-
+	
 	void scale(double f = 2) {
 		std::printf("Circle::scale(%f)\n", f);
 		m_radius *= f;
@@ -157,12 +157,12 @@ private:
 
 void report(const Shape& s) {
 	std::puts("-----report-----");
-	s.draw(Color::GREEN); 
+	s.draw(); 
 	Shape::printInventory();
 	std::puts("-----report-----");
 }
 
-
+/**************************************************************************************/
 inline void draw(Shape& obj) { 
 	std::puts("-----draw(Shape&)-----");
 	obj.scale();
