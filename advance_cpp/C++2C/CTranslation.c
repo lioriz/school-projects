@@ -259,11 +259,11 @@ void VShapeScale(Shape* shape)
 
 double ShapeArea(Shape* shape) 
 { 
-	double(*ShapeAreaFunc)(void);
+	double(*ShapeAreaFunc)(Shape*);
 	
-	ShapeAreaFunc = ( double(*)(void) ) VTableGet(shape->scale.VT, SCALE);
+	ShapeAreaFunc = ( double(*)(Shape*) ) VTableGet(shape->scale.VT, AREA);
 	
-	return ShapeAreaFunc(); 
+	return ShapeAreaFunc(shape); 
 }
 
 double VShapeArea(Shape* shape) 
@@ -569,14 +569,15 @@ void disappear()
 
 /*******************************************************************
 TEMPLATE DIFFWHENDOUBLED
-double diffWhenDoubled(T& shape)
+********************************************************************/
+double diffWhenDoubled(Shape* shape)
 {
-	double a0 = shape.area();
-	shape.scale(2);
-	double a1 = shape.area();
+	double a0, a1;
+	a0 = ShapeArea(shape);
+	ShapeScaleDouble(shape, 2);
+	a1 = ShapeArea(shape);
 	return a1 - a0;
 }
-********************************************************************/
 
 
 /*******************************************************************
@@ -584,17 +585,21 @@ DOPOINTERARRAY
 ********************************************************************/
 void doPointerArray()
 {
-	std::puts("-----doPointerArray-----");
-	
 	Circle circle0;
 	Rectangle rec3;
 	Circle circle4;
-	Shape *array[] =  { &circle0, &rec3, &circle4 };
+	Shape *array[3];
 	int i;
+	
+	array[0] = (Shape*)&circle0;
+	array[1] = (Shape*)&rec3;
+	array[2] = (Shape*)&circle4;
+
+	puts("-----doPointerArray-----");
 
 	CircleCreate(&circle0);
-	RectangleCreateInt(rec3, 3);
-	CircleCreateDouble(circle4, 4);
+	RectangleCreateInt(&rec3, 3);
+	CircleCreateDouble(&circle4, 4);
 
 
     for(i = 0; i < 3; ++i)
@@ -603,59 +608,180 @@ void doPointerArray()
 		ShapeDraw(array[i]);
 	}
 
-	std::printf("area: %f\n", diffWhenDoubled(*array[2]));
-
-    for(int i = 0; i < 3; ++i) { 
+	printf("area: %f\n", diffWhenDoubled(array[2]));
+/*
+    for(i = 0; i < 3; ++i) 
+    { 
 		delete array[i]; 
 		array[i] = 0; 
 	}
+*/
+	CircleDestroy(&circle0);
+	RectangleDestroy(&rec3);
+	CircleDestroy(&circle4);
 
-	std::puts("-----doPointerArray-----");
+	puts("-----doPointerArray-----");
 }
+
+void dispose(Rectangle** p, int num)
+{
+  int i;
+  
+  for(i = 0 ; i < num ; ++i)
+  {
+  	RectangleDestroy(p[i]);
+  	free(p[i]);
+  }
+}
+
+
+typedef struct  
+{
+	char m_emp;
+}Empty;
+
+void EmptyCreate(Empty* emp) 
+{ 
+	int id = 0;
+	printf("Empty::Empty(%d)\n", id); 
+}
+
+
+void EmptyCreateInt(Empty* emp, int id) 
+{ 
+	printf("Empty::Empty(%d)\n", id); 
+}
+   
+   
+void EmptyDestroy(Empty* emp) 
+{ 
+	puts("Empty::~Empty()");
+}	
+
+typedef struct  
+{
+	Empty m_emp;
+	int m_i;
+}EmptyEmpty;
+
+void EmptyEmptyCreate(EmptyEmpty* emp, int id)
+{
+		 emp->m_i = id;
+		 printf("EmptyEmpty::EmptyEmpty(%d)\n", emp->m_i); 
+}
+
+void EmptyEmptyDestroy(EmptyEmpty* emp)
+{
+		 EmptyDestroy(&emp->m_emp); 
+}
+
+
+typedef struct  
+{
+	Empty e1;
+	Empty e2;
+	EmptyEmpty ee;
+}EmptyBag;
+
+void EmptyBagCreate(EmptyBag* emp) 
+{
+		EmptyCreateInt(&emp->e2, 2);
+		EmptyCreateInt(&emp->e2, 1);
+		EmptyEmptyCreate(&emp->ee, 2);
+		puts("EmptyBag::EmptyBag()");
+}
+
+void EmptyBagDestroy(EmptyBag* emp)
+{
+		puts("EmptyBag::~EmptyBag");
+		EmptyEmptyDestroy(&emp->ee);
+		EmptyDestroy(&emp->e2);
+		EmptyDestroy(&emp->e1);
+}	
 
 
 
 /*******************************************************************
 MAIN
 ********************************************************************/
-int main()
-{
+int main(int argc, char **argv, char **envp)
+{	
+	Circle c, c2;
+	Rectangle s;
+	Circle olympics[5];
+	Rectangle *fourRectangles[4];
+	int i;
+	EmptyBag eb;
 	
-	Shape shape;
-	Circle circle;
-	Rectangle rec;
-	
-	puts("********************************CTOR*************************");
-	ShapeCreate(&shape);
-	CircleCreate(&circle);
-	RectangleCreate(&rec);
+	printf("---------------Start----------------\n");
+    
+    CircleCreate(&c);
+	RectangleCreateInt(&s, 4);
 
-	puts("********************************REPORT*************************");
-	report(&shape);
-	report((Shape*)&circle);
-	report((Shape*)&rec);
+	printf("0.-------------------------------\n");		
+	drawCircle(&c);
+
+	printf("+..............\n");		
+	drawCircle(&c);
+
+	printf("+..............\n");		
+    draw((Shape*)&s);
+
+	printf("+..............\n");		
+	report((Shape*)&c);
+
+	printf("1.-------------------------------\n");	
 	
-	puts("********************************DRAW*************************");
-	draw(&shape);
-	draw((Shape*)&circle);
-	draw((Shape*)&rec);	
+    doPointerArray();
+
+	printf("2.-------------------------------\n");
+
+    doObjArray();
+
+	printf("3.-------------------------------\n");
+
+    printInventory();
+    CircleCopy(&c2, &c);
+    printInventory();
+
+	printf("4.-------------------------------\n");
+   
+    for(i = 0 ; i < 5 ; ++i)
+    {
+    	CircleCreate(&olympics[i]);	
+    }
+
+	printf("olympic diff %f\n", diffWhenDoubled((Shape*)&olympics[1]));
+
+	printf("5.-------------------------------\n");
+
+    for(i = 0 ; i < 4 ; ++i)
+    {
+		fourRectangles[i] = malloc(sizeof(Rectangle));
+		RectangleCreate(fourRectangles[i]);
+    }
+    dispose(fourRectangles, 4);
+
+	printf("6.-------------------------------\n");
+	EmptyBagCreate(&eb);
+	printf("Empty things are: %lu %lu %lu", sizeof(Empty), sizeof(EmptyEmpty), sizeof(EmptyBag) );
 	
-	puts("********************************DRAWCIRCLE*************************");
-	drawCircle(&circle);
+	printf("7.-------------------------------\n");
+	disappear();	
+
+	printf("---------------END----------------\n");
 	
-	puts("********************************DOOBJARRAY*************************");
-	doObjArray();
+	EmptyBagDestroy(&eb);
+	for(i = 4 ; i >= 0 ; --i)
+    {
+    	CircleDestroy(&olympics[i]);	
+    }
+	CircleDestroy(&c2);
+	RectangleDestroy(&s);
+	CircleDestroy(&c);
 	
-	puts("********************************DTOR*************************");	
-	ShapeDestroy(&shape);
-	CircleDestroy(&circle);
-	RectangleDestroy(&rec);
-	
-	return 0;
+    return 0;
 }
-
-
-
 
 
 

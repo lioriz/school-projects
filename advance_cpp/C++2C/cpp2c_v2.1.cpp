@@ -162,7 +162,6 @@ void report(const Shape& s) {
 	std::puts("-----report-----");
 }
 
-/**************************************************************************************/
 inline void draw(Shape& obj) { 
 	std::puts("-----draw(Shape&)-----");
 	obj.scale();
@@ -236,6 +235,7 @@ void doPointerArray(){
 
 	std::puts("-----doPointerArray-----");
 }
+/**************************************************************************************/
 
 
 void dispose(Rectangle* p){
