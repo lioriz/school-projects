@@ -1,10 +1,19 @@
-#include <stdio.h>\
+#include <stdio.h>
+
+    typedef struct
+    {
+    	char a;
+    	char b;
+    	char c;
+    	char d;
+    }sc;
 
     union Endian_u
     {
         int uInt;
-        char uChar;
+        sc uChar;
     };
+    
 
 int main()
 {
@@ -15,18 +24,22 @@ int main()
 
     if((char)endian == 0x12)
     {
-        printf("big\n");
+        printf("big ,%x\n" ,endian);
     }
     else if((char)endian == 0x78)
     {
-        printf("little\n");
+        printf("little,%x\n" ,endian);
+        printf("%x\n" ,endian_u.uChar.a);
+        printf("%x\n" ,endian_u.uChar.b);
+        printf("%x\n" ,endian_u.uChar.c);
+        printf("%x\n" ,endian_u.uChar.d);
     }
 
-    if(endian_u.uChar == 0x12)
+    if(endian_u.uChar.a == 0x12)
     {
         printf("big\n");
     }
-    else if(endian_u.uChar == 0x78)
+    else if(endian_u.uChar.a == 0x78)
     {
         printf("little\n");
     }
