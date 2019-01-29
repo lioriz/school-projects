@@ -1,4 +1,6 @@
-#include "Thread.h"
+#include "WQ.h"
+#include "Producer.h"
+#include "Consumer.h"
 
 int main()
 {

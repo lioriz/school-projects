@@ -1,0 +1,38 @@
+#include <algorithm>
+
+template<class T>
+class ProFunc
+{
+public:
+	ProFunc(WaitableQueue<T>& q);
+	void operator()(const T& element);
+private:
+	WaitableQueue<T>& m_queue;
+};
+
+template<class T>
+ProFunc<T>::ProFunc(WaitableQueue<T>& q)
+: m_queue(q)
+{
+}
+
+template<class T>
+void ProFunc<T>::operator()(const T& element)
+{
+	m_queue.push(element);
+}
+
+template<class T>
+Producer<T>::Producer(const std::vector<T>& v, WaitableQueue<T>& q)
+: m_queue(q)
+, m_vec(v)
+{	
+}
+
+template<class T>
+void* Producer<T>::Run()
+{
+	foreach(m_vec.begin(), m_vec.end(), ProFunc<T>(m_queue));
+	return 0;
+}
+
