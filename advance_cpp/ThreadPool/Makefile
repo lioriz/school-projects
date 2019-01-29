@@ -2,8 +2,10 @@ TARGET= Test
 
 CC= g++
 
-CPPFLAGS= -ansi -pedantic -Werror -Wall -Wconversion -pthread -g 
-
+CFLAGS = -ansi -pedantic -Werror -Wall -Wconversion -g 
+CFLAGS += -pthread 
+CXXFLAGS = $(CFLAGS) -std=c++03
+CPPFLAGS = -I../include
 LDFLAGS= -g -pthread 
 
 SOURCE= $(wildcard *.cpp)
@@ -14,7 +16,7 @@ $(TARGET): $(OBJECT)
 include depends
 
 depends:
-	$(CC) -MM $(SOURCES) > depends
+	$(CC) -MM $(CPPFLAGS) $(CXXFLAGS) $(SOURCE) > depends
 
 
 run:$(TARGET)

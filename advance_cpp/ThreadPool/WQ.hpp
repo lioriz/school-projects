@@ -25,16 +25,15 @@ bool Pre<T>::operator()(void)
 template<class T>
 void WaitableQueue<T>::Push(const T& elemant)
 {
-	try{
-		m_mutex.Lock();
-	} catch(...){
-	}
 	
-	m_queue.push(elemant);
-	
-	try{
+	m_mutex.Lock();
+
+	try {	
+		m_queue.push(elemant);		
 		m_mutex.Unlock();
-	} catch(...){
+	catch(...){
+		m_mutex.Unlock();
+		throw;
 	}
 }
 
