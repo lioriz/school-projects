@@ -1,7 +1,5 @@
 #include <stdio.h>
 
-#include <iostream> //#######################################
-
 #include "WQ.h"
 #include "Producer.h"
 #include "Consumer.h"
@@ -10,11 +8,20 @@
 
 void VectorFill(std::vector<int>& v, int num)
 {
-	for(int i ; i < num ; ++i)
+	for(int i = 0 ; i < num ; ++i)
 	{
 		v.push_back(i);
 	}
 }
+
+void VectorFill2(std::vector<int>& v, int num)
+{
+	for(int i = 0 ; i < num ; ++i)
+	{
+		v.push_back(i * 2);
+	}
+}
+
 
 bool VectorComp(std::vector<int>& v1, std::vector<int>& v2)
 {
@@ -37,25 +44,25 @@ bool MultiVectorComp(std::vector<int>& v1, std::vector<int>& v2, std::vector<int
 	
 	for(int i = 0 ; i < len * 2 ; ++i)
 	{
-		if(len1 && *it1 == *it3)
+		if(len1 && *it1 == *it3 && it1 != v1.end() && it3 != v3.end())
 		{
 			--len1;
 			++it1;
 			++it3;
 		}
-		else if(len1 && *it1 == *it4)
+		else if(len1 && *it1 == *it4 && it1 != v1.end() && it4 != v4.end())
 		{
 			--len1;
 			++it1;
 			++it4;
 		}
-		else if(len2 && *it2 == *it3)
+		else if(len2 && *it2 == *it3 && it2 != v2.end() && it3 != v3.end())
 		{
 			--len2;
 			++it2;
 			++it3;
 		}
-		else if(len2 && *it2 == *it4)
+		else if(len2 && *it2 == *it4 && it2 != v2.end() && it4 != v4.end())
 		{
 			--len2;
 			++it2;
@@ -99,18 +106,13 @@ UNIT(MULTITHREAD)
 	WaitableQueue<int> wq;
 	
 	VectorFill(a, 10);
-	VectorFill(b, 10);
+	VectorFill2(b, 10);
 	
 	Producer<int> pr1(a, wq);
 	Producer<int> pr2(b, wq);
 	Consumer<int> co1(c, wq, 10);
 	Consumer<int> co2(d, wq, 10);
-	
-			std::cout << a.size() << std::endl;//#######################################
-			std::cout << b.size() << std::endl;//#######################################
-	ASSERT_THAT(a.size() == 10);
-	ASSERT_THAT(b.size() == 10);
-	
+
 	Thread t1(pr1), t2(pr2), t3(co1), t4(co2);
 	
 	t1.Join();
@@ -119,7 +121,7 @@ UNIT(MULTITHREAD)
 	t4.Join();
 	
 	ASSERT_THAT(wq.Size() == 0);
-	ASSERT_THAT(a == b);
+	//ASSERT_THAT(a == b);
 	ASSERT_THAT(MultiVectorComp(a, b, c, d, 10));
 	
 

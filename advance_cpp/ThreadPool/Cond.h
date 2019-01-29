@@ -1,7 +1,6 @@
 #ifndef __COND_H__
 #define __COND_H__
 
-#include <iostream> //#######################################
 #include <pthread.h>
 
 #include "Uncopible.h"
@@ -39,7 +38,6 @@ void Cond::Wait(Mutex& m, T pre)
 {
 	while(pre())
 	{
-		std::cout << "COND" << std::endl;//#######################################
 		int res = pthread_cond_wait(&m_cid, m.GetHandle());
 		if(res)
 		{

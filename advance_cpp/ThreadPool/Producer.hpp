@@ -1,6 +1,4 @@
 #include <algorithm>
-#include <iostream> //#######################################
-
 
 template<class T>
 class ProFunc
@@ -22,7 +20,6 @@ template<class T>
 void ProFunc<T>::operator()(const T& element)
 {
 	m_queue.Push(element);
-	std::cout << element << std::endl;//#######################################
 }
 
 template<class T>
@@ -35,7 +32,6 @@ Producer<T>::Producer(const std::vector<T>& v, WaitableQueue<T>& q)
 template<class T>
 void* Producer<T>::Run()
 {
-	std::cout << "foreach" << std::endl;//#######################################
 	for_each(m_vec.begin(), m_vec.end(), ProFunc<T>(m_queue));
 	return 0;
 }
