@@ -6,7 +6,7 @@
 #include "Runable.h"
 
 template<class T>
-class Producer: Runable
+class Producer: public Runable
 {
 public:
 	Producer(const std::vector<T>& v, WaitableQueue<T>& q);

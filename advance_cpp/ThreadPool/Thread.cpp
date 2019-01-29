@@ -1,6 +1,5 @@
 #include <signal.h>
 #include "Thread.h"
-#include "Exception.h"
 
 
 Thread::~Thread()

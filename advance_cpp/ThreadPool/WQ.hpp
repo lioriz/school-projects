@@ -4,14 +4,14 @@ template<class T>
 class Pre
 {
 public:
-	Pre(std::queue<T> q);
+	Pre(std::queue<T>& q);
 	bool operator()(void);	
 private:
 	std::queue<T>& m_queue;
 };
 
 template<class T>
-Pre<T>::Pre(std::queue<T> q): m_queue(q)
+Pre<T>::Pre(std::queue<T>& q): m_queue(q)
 {
 }
 
@@ -28,10 +28,14 @@ void WaitableQueue<T>::Push(const T& elemant)
 	
 	m_mutex.Lock();
 
-	try {	
-		m_queue.push(elemant);		
+	try 
+	{	
+		m_queue.push(elemant);
+		m_cond.SignalOne();		
 		m_mutex.Unlock();
-	catch(...){
+	}
+	catch(...)
+	{
 		m_mutex.Unlock();
 		throw;
 	}
@@ -40,20 +44,33 @@ void WaitableQueue<T>::Push(const T& elemant)
 template<class T>
 T WaitableQueue<T>::pop()
 {
-	try{
-		m_mutex.Lock();
-	} catch(...){
-		
-	}
+	T ret;
 	
+	m_mutex.Lock();
+		
 	m_cond.Wait(m_mutex, Pre<T>(m_queue));
 	
-	T ret = m_queue.front();
-	m_queue.pop();
-	
-	try{
+	try
+	{
+		ret = m_queue.front();
+		m_queue.pop();
 		m_mutex.Unlock();
-	} catch(...){
-		
+	} 
+	catch(...)
+	{
+		m_mutex.Unlock();
+		throw;
 	}
+		
+	return ret;
 }
+
+template<class T>
+size_t WaitableQueue<T>::Size()
+{
+	return m_queue.size();
+}
+
+
+
+
