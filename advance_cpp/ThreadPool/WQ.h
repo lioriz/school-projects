@@ -12,8 +12,9 @@ class WaitableQueue: Uncopible
 {
 public:
 	void Push(const T& elemant);
-	T pop();
+	void pop(T& ret);
 	size_t Size();
+	bool IsEmpty();
 	
 private:
 	Mutex m_mutex;

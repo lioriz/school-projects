@@ -12,7 +12,8 @@ void* Consumer<T>::Run()
 {
 	for(size_t i = 0 ; i < m_nElements ; ++i)
 	{
-		T ret = m_queue.pop();
+		T ret; 
+		m_queue.pop(ret);
 		m_vec.push_back(ret);	
 	}
 	

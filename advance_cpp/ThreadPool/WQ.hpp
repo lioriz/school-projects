@@ -42,16 +42,13 @@ void WaitableQueue<T>::Push(const T& elemant)
 }
 
 template<class T>
-T WaitableQueue<T>::pop()
+void WaitableQueue<T>::pop(T& ret)
 {
-	T ret;
-	
 	m_mutex.Lock();
-		
-	m_cond.Wait(m_mutex, Pre<T>(m_queue));
 	
 	try
 	{
+		m_cond.Wait(m_mutex, Pre<T>(m_queue));
 		ret = m_queue.front();
 		m_queue.pop();
 		m_mutex.Unlock();
@@ -61,7 +58,17 @@ T WaitableQueue<T>::pop()
 		m_mutex.Unlock();
 		throw;
 	}
-		
+}
+
+template<class T>
+bool WaitableQueue<T>::IsEmpty()
+{
+	m_mutex.Lock();
+	
+	bool ret = m_queue.empty();
+	
+	m_mutex.Unlock();
+	
 	return ret;
 }
 
