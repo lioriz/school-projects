@@ -149,7 +149,7 @@ UNIT(THREETHREAD)
 
 END_UNIT
 
-
+/*
 UNIT(THREETHREADTWOPRO)
 	
 	std::vector<int> a, b, c;
@@ -173,7 +173,7 @@ UNIT(THREETHREADTWOPRO)
 	
 
 END_UNIT
-
+*/
 
 
 
