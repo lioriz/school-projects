@@ -1,4 +1,5 @@
 #include <signal.h>
+
 #include "Thread.h"
 
 
@@ -10,7 +11,7 @@ Thread::~Thread()
 	}
 }
 
-Thread::Thread(Runable& r): m_run(r)
+Thread::Thread(shared_ptr<Runable> r): m_run(r)
 {
 	int res;
 	
@@ -27,7 +28,7 @@ void* Thread::Work(void* p)
 {
 	Thread* pthis = (Thread*)p;
 	
-	return pthis->m_run.Run();
+	return pthis->m_run->Run();
 }
 
 void Thread::Join()

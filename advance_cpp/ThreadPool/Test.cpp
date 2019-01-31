@@ -148,11 +148,12 @@ UNIT(THREAD)
 	
 	std::vector<int> a, b;
 	WaitableQueue<int> wq;
+	int size = 1000000;
 	
-	VectorFill(a, 10000);
+	VectorFill(a, size);
 	
-	Producer<int> p(a, wq);
-	Consumer<int> c(b, wq, 10000);
+	shared_ptr<Producer<int> > p (new Producer<int>(a, wq));
+	shared_ptr<Consumer<int> > c (new Consumer<int>(b, wq, size));
 	
 	Thread t1(p), t2(c);
 	
@@ -172,13 +173,14 @@ UNIT(THREETHREAD)
 	
 	std::vector<int> a, b, c;
 	WaitableQueue<int> wq;
+	int size = 1000000;
 	
-	VectorFill(a, 2000);
+	VectorFill(a, size * 2);
 	
-	Producer<int> pr1(a, wq);
-	Consumer<int> co1(b, wq, 1000);
-	Consumer<int> co2(c, wq, 1000);
-
+	shared_ptr<Producer<int> > pr1 (new Producer<int>(a, wq));
+	shared_ptr<Consumer<int> > co1 (new Consumer<int>(b, wq, size));
+	shared_ptr<Consumer<int> > co2 (new Consumer<int>(c, wq, size));
+	
 	Thread t1(pr1), t2(co1), t3(co2);
 	
 	t1.Join();
@@ -186,7 +188,7 @@ UNIT(THREETHREAD)
 	t3.Join();
 	
 	ASSERT_THAT(wq.Size() == 0);
-	ASSERT_THAT(ThreeVectorComp(a, b, c, 1000));
+	ASSERT_THAT(ThreeVectorComp(a, b, c, size));
 	
 
 END_UNIT
@@ -195,14 +197,15 @@ UNIT(THREETHREADTWOPRO)
 	
 	std::vector<int> a, b, c;
 	WaitableQueue<int> wq;
+	int size = 1000000;
 	
-	VectorFill(a, 1000);
-	VectorFill(b, 1000);
+	VectorFill(a, size);
+	VectorFill(b, size);
 	
-	Producer<int> pr1(a, wq);
-	Producer<int> pr2(b, wq);
-	Consumer<int> co1(c, wq, 2000);
-
+	shared_ptr<Producer<int> > pr1 (new Producer<int>(a, wq));
+	shared_ptr<Producer<int> > pr2 (new Producer<int>(b, wq));
+	shared_ptr<Consumer<int> > co1 (new Consumer<int>(c, wq, size * 2));
+	
 	Thread t1(pr1), t2(pr2), t3(co1);
 	
 	t1.Join();
@@ -210,7 +213,7 @@ UNIT(THREETHREADTWOPRO)
 	t3.Join();
 	
 	ASSERT_THAT(wq.Size() == 0);
-	ASSERT_THAT(ThreeVectorCompTwoPro(a, b, c, 1000));
+	ASSERT_THAT(ThreeVectorCompTwoPro(a, b, c, size));
 	
 
 END_UNIT
@@ -221,15 +224,16 @@ UNIT(MULTITHREAD)
 	
 	std::vector<int> a, b, c, d;
 	WaitableQueue<int> wq;
-	int size = 10000000;
+	int size = 1000000;
+	
 	VectorFill(a, size);
 	VectorFill2(b, size);
 	
-	Producer<int> pr1(a, wq);
-	Producer<int> pr2(b, wq);
-	Consumer<int> co1(c, wq, size);
-	Consumer<int> co2(d, wq, size);
-
+	shared_ptr<Producer<int> > pr1 (new Producer<int>(a, wq));
+	shared_ptr<Producer<int> > pr2 (new Producer<int>(b, wq));
+	shared_ptr<Consumer<int> > co1 (new Consumer<int>(c, wq, size));
+	shared_ptr<Consumer<int> > co2 (new Consumer<int>(d, wq, size));
+	
 	Thread t1(pr1), t2(pr2), t3(co1), t4(co2);
 	
 	t1.Join();

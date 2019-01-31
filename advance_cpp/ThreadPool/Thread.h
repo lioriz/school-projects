@@ -3,9 +3,12 @@
 
 #include <pthread.h>
 #include <exception>
+#include <tr1/memory>
 
 #include "Runable.h"
 #include "Uncopible.h"
+
+using std::tr1::shared_ptr;
 
 class ExeptionTread: public std::exception
 {
@@ -26,7 +29,7 @@ class Thread: private Uncopible
 {
 public:
 	~Thread();
-	Thread(Runable& r);
+	Thread(shared_ptr<Runable> r);
 	void Join();
 	void Detach();
 	void Kill();
@@ -34,7 +37,7 @@ public:
 	
 private:
 	pthread_t m_pid;
-	Runable& m_run;
+	shared_ptr<Runable> m_run;
 	bool WasJoin;
 	
 	
