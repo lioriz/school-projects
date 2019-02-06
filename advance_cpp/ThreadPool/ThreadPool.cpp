@@ -13,9 +13,10 @@ private:
 
 ThreadRun::ThreadRun(WaitableQueue<shared_ptr<Runable> >& q)
 : m_queue(q)
+, m_run(true)
 {
-	m_run = true;
 }
+
 void* ThreadRun::Run()
 {
 	shared_ptr<Runable> run; 
@@ -23,6 +24,10 @@ void* ThreadRun::Run()
 	while(m_run)
 	{
 		m_queue.pop(run);
+		if(!run)
+		{
+			break;
+		}
 		run->Run();
 	}
 	
@@ -38,8 +43,12 @@ ThreadPool::ThreadPool(size_t nThreads)
 		m_vRun.push_back(ptr);
 	}
 }
+
+void ThreadPool::Submit(shared_ptr<Runable> r)
+{
+	m_queue.Push(r);
+}
 /*
-	void Submit(shared_ptr<Runable> r);
 	ThreadPool();
 	void AddThreads(size_t nThreads);
 	void RemoveThreads(size_t nThreads);
